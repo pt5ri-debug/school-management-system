@@ -86,7 +86,11 @@ ESM-only, so the API package is `"type": "module"` and uses `NodeNext` module re
    ```
 
    Set `POSTGRES_PASSWORD` and the matching password inside `DATABASE_URL`. The two values must
-   match. Never commit `.env`.
+   match. Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL, so use
+   URL-safe characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose password, or set
+   `COMPOSE_DATABASE_URL` to an internal URL with percent-encoded credentials. For a host-run
+   PostgreSQL instance, percent-encode special characters inside `DATABASE_URL`. Never commit
+   `.env`.
 
 2. Install dependencies:
 
@@ -160,6 +164,9 @@ in the process take precedence over file values.
 | `npm run prisma:migrate`        | Create/apply a development migration (`prisma migrate dev`)              |
 | `npm run prisma:migrate:deploy` | Apply committed migrations (`prisma migrate deploy`)                     |
 
+Run `npm run build` with `NODE_ENV` unset or set to `production`. If a shell has exported
+`NODE_ENV=development` from a sourced `.env`, Next.js refuses to create a production build.
+
 ## Health and status endpoints
 
 | Endpoint             | Service | Behavior                                                                                            |
@@ -187,6 +194,7 @@ The integration tests exercise a real PostgreSQL database and verify:
 - That the same branch code can exist in two organizations.
 - That a duplicate branch code inside one organization is rejected.
 - That academic year names are scoped per organization.
+- That a branch cannot be read or mutated through another organization's scope.
 
 GitHub Actions runs install, Prisma generation, migrations, formatting, lint, typecheck, unit tests,
 API integration tests, and builds in `.github/workflows/ci.yml` with `contents: read` permissions

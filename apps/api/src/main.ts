@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
-import { parseCorsOrigins, type AppEnvironment } from './config/env.js';
+import { loggerLevelsFor, parseCorsOrigins, type AppEnvironment } from './config/env.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -12,6 +12,7 @@ async function bootstrap(): Promise<void> {
   const nodeEnv = config.getOrThrow<AppEnvironment['NODE_ENV']>('NODE_ENV');
   const isProduction = nodeEnv === 'production';
 
+  app.useLogger(loggerLevelsFor(config.getOrThrow<AppEnvironment['LOG_LEVEL']>('LOG_LEVEL')));
   app.use(
     helmet({
       hsts: isProduction,

@@ -106,10 +106,16 @@ Any of those capabilities require a separately designed solution.
 | `POSTGRES_PASSWORD`        | Compose | Must be supplied through `.env` or secret injection     |
 | `POSTGRES_DB`              | Compose | PostgreSQL database name                                |
 | `POSTGRES_PORT`            | Compose | Host port mapping                                       |
+| `COMPOSE_DATABASE_URL`     | Compose | Optional internal URL override for encoded passwords    |
 
 Secrets must be injected at deployment time. Do not bake them into images, Docker Compose files,
 source code, build arguments, or documentation. `NEXT_PUBLIC_*` values are public by definition and
 must never contain secrets.
+
+Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL. Use URL-safe
+password characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose profile, or set
+`COMPOSE_DATABASE_URL` to an internal URL with percent-encoded credentials. Host-run PostgreSQL
+connection strings must percent-encode reserved URL characters in `DATABASE_URL`.
 
 ## 6. Container images
 
