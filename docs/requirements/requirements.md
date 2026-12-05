@@ -10,10 +10,13 @@ workflows are outside Phase 0.
 ## 2. Audiences in scope for future phases
 
 - Organization administrators.
-- Branch administrators and school staff.
+- Branch administrators.
+- Employees (administrative, support, and operational staff).
 - Teachers.
 - Parents and guardians.
 - Students.
+
+These audiences map to future administrator, employee, teacher, parent, and student portals.
 
 Phase 0 does not implement user accounts or role-based access. The audience list defines future
 requirements only.
