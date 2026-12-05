@@ -111,6 +111,10 @@ Secrets must be injected at deployment time. Do not bake them into images, Docke
 source code, build arguments, or documentation. `NEXT_PUBLIC_*` values are public by definition and
 must never contain secrets.
 
+Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL. Use URL-safe
+password characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose profile. Host-run PostgreSQL
+connection strings must percent-encode reserved URL characters in `DATABASE_URL`.
+
 ## 6. Container images
 
 - **API image** (`apps/api/Dockerfile`):

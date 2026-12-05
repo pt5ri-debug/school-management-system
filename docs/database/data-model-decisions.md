@@ -92,28 +92,32 @@ Rationale:
 - A precision override supports currencies whose presentation differs from the organization default
   without changing ISO reference data.
 - The composite primary key prevents duplicate organization/currency rows.
+- The schema does not automatically add the organization base currency to this allowlist. Tenant
+  administration must enforce that the base currency is enabled; this is an application-level
+  invariant rather than a cross-table database constraint.
 
 ## 5. Organization
 
 `organizations` is the tenant root.
 
-| Column                     | Type                        | Notes                                     |
-| -------------------------- | --------------------------- | ----------------------------------------- |
-| `id`                       | `UUID` PK                   | Tenant identifier                         |
-| `slug`                     | `VARCHAR(64)` unique        | Stable external identifier                |
-| `name_en`, `name_ar`       | `VARCHAR(200)`              | Bilingual display names                   |
-| `default_locale`           | `VARCHAR(5)` default `ar`   | Validated by the application; not an enum |
-| `time_zone`                | `VARCHAR(64)` default `UTC` | IANA time zone name                       |
-| `base_currency_code`       | `CHAR(3)` FK                | Base currency                             |
-| `currency_precision`       | `INTEGER`                   | Default precision                         |
-| `rounding_mode`            | enum                        | Default rounding policy                   |
-| `is_active`                | `BOOLEAN`                   | Soft availability flag                    |
-| `created_at`, `updated_at` | `TIMESTAMPTZ(6)`            | Audit timestamps                          |
+| Column                     | Type                        | Notes                                               |
+| -------------------------- | --------------------------- | --------------------------------------------------- |
+| `id`                       | `UUID` PK                   | Tenant identifier                                   |
+| `slug`                     | `VARCHAR(64)` unique        | Stable external identifier                          |
+| `name_en`, `name_ar`       | `VARCHAR(200)`              | Bilingual display names                             |
+| `default_locale`           | `VARCHAR(5)` default `ar`   | Intended locale; application validation is deferred |
+| `time_zone`                | `VARCHAR(64)` default `UTC` | IANA time zone name                                 |
+| `base_currency_code`       | `CHAR(3)` FK                | Base currency                                       |
+| `currency_precision`       | `INTEGER`                   | Default precision                                   |
+| `rounding_mode`            | enum                        | Default rounding policy                             |
+| `is_active`                | `BOOLEAN`                   | Soft availability flag                              |
+| `created_at`, `updated_at` | `TIMESTAMPTZ(6)`            | Audit timestamps                                    |
 
 Decisions:
 
 - **Locale is a string, not an enum.** This avoids a database migration for every future locale.
-  Phase 0 validates `ar` and `en` in the application.
+  Phase 0 has no tenant-administration endpoint; `ar` and `en` are defined in the shared validation
+  package and will be enforced when tenant CRUD is implemented.
 - **Slug is globally unique.** It is the stable identifier used by future URLs and integrations.
 - **Time zone is stored as an IANA name.** It is not inferred from locale.
 - **No soft-delete timestamp in Phase 0.** `is_active` is a simple availability flag; retention and
@@ -172,6 +176,8 @@ Decisions:
 - **Date-only columns.** Academic-year boundaries are calendar dates, not instants.
 - **No term/semester table.** Term structure and holidays are future requirements.
 - **Composite tenant key.** `UNIQUE (organization_id, id)` supports future composite foreign keys.
+- **Active-year uniqueness is not enforced.** Whether an organization may have more than one active
+  academic year is a product decision; the schema currently permits multiple active rows.
 
 ## 8. Tenant isolation and composite keys
 

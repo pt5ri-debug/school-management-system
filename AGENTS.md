@@ -142,6 +142,8 @@ Redis is intentionally absent; add it only after a documented Phase 0+ need.
 - Integration tests require a migrated PostgreSQL database. Start one with
   `docker compose up -d postgres`, set `DATABASE_URL`, then run
   `npm run prisma:migrate:deploy` before `npm run test:e2e`.
+- Run production builds with `NODE_ENV` unset or set to `production`. A shell that exported
+  `NODE_ENV=development` from a sourced `.env` makes Next.js refuse the production build.
 - Do not disable, skip, or weaken tests to make CI pass. Fix the code or document a real limitation.
 
 ## Branch and pull-request workflow

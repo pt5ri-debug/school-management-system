@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { LivenessResponse, ReadinessCheck, ReadinessResponse } from '@sms/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -11,7 +10,6 @@ export interface SystemStatusResponse {
   service: string;
   version: string;
   phase: string;
-  environment: string;
   locales: readonly string[];
   capabilities: readonly string[];
   timestamp: string;
@@ -22,10 +20,7 @@ export class HealthService {
   private readonly logger = new Logger(HealthService.name);
   private readonly startedAt = Date.now();
 
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   getLiveness(): LivenessResponse {
     return {
@@ -64,7 +59,6 @@ export class HealthService {
       service: SERVICE_NAME,
       version: API_VERSION,
       phase: PHASE,
-      environment: this.config.get<string>('NODE_ENV') ?? 'unknown',
       locales: ['ar', 'en'],
       capabilities: [
         'organization-scoping',

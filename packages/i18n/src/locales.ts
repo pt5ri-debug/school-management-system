@@ -38,19 +38,43 @@ export function replaceLocaleInPath(pathname: string, locale: Locale): string {
   return `/${segments.join('/')}`;
 }
 
-/** Picks the first supported language from an Accept-Language header. */
+/** Picks the supported language with the highest quality from an Accept-Language header. */
 export function matchLocaleFromAcceptLanguage(header: string | null | undefined): Locale {
   if (!header) {
     return DEFAULT_LOCALE;
   }
 
-  for (const part of header.split(',')) {
-    const tag = part.split(';').at(0)?.trim().toLowerCase();
-    const primary = tag?.split('-').at(0);
-    if (isLocale(primary)) {
-      return primary;
-    }
-  }
+  const preferences: Array<{ locale: Locale; quality: number; order: number }> = [];
 
-  return DEFAULT_LOCALE;
+  header.split(',').forEach((part, order) => {
+    const [tagPart, ...parameters] = part.split(';');
+    const tag = tagPart?.trim().toLowerCase();
+    if (!tag) {
+      return;
+    }
+
+    const primary = tag.split('-').at(0);
+    if (!isLocale(primary)) {
+      return;
+    }
+
+    let quality = 1;
+    for (const parameter of parameters) {
+      const [key, value] = parameter.split('=');
+      if (key?.trim().toLowerCase() !== 'q' || value === undefined) {
+        continue;
+      }
+      const parsed = Number(value.trim());
+      if (Number.isFinite(parsed)) {
+        quality = Math.min(1, Math.max(0, parsed));
+      }
+    }
+
+    if (quality > 0) {
+      preferences.push({ locale: primary, quality, order });
+    }
+  });
+
+  preferences.sort((left, right) => right.quality - left.quality || left.order - right.order);
+  return preferences[0]?.locale ?? DEFAULT_LOCALE;
 }

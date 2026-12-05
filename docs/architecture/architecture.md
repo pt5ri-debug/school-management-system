@@ -128,8 +128,9 @@ The locale list, direction mapping, dictionaries, and `Accept-Language` parser a
 
 - Tailwind CSS 4 is configured through `@tailwindcss/postcss`.
 - Design tokens are declared in `app/globals.css` with `@theme`.
-- Components use logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) so
-  layouts mirror correctly in RTL.
+- Components use direction-neutral flex/grid spacing and avoid physical left/right utilities. When
+  directional spacing is needed, use logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`,
+  `text-start`, `text-end`) so layouts mirror correctly in RTL.
 - Flex/grid `gap-*` is preferred over direction-sensitive margins.
 
 ### 5.4 Web health route
@@ -167,7 +168,7 @@ The API validates:
 - `API_PORT` — integer in the valid port range.
 - `DATABASE_URL` — `postgresql://` or `postgres://`.
 - `CORS_ORIGINS` — comma-separated HTTP/HTTPS origins.
-- `LOG_LEVEL` — supported Nest logger level.
+- `LOG_LEVEL` — supported Nest logger level, applied at bootstrap.
 
 Invalid configuration fails startup with a message that lists invalid keys only. Values are not
 echoed. CORS rejects `*` in production. Helmet is enabled; HSTS and CSP are enabled only in
@@ -335,8 +336,8 @@ driver errors or connection strings.
 - `@sms/shared`, `@sms/i18n`, and `@sms/validation` use Vitest unit tests.
 - The web app uses Vitest with jsdom for component tests and a route-handler smoke test.
 - The API uses Vitest for unit tests and PostgreSQL-backed integration tests.
-- Integration tests verify tenant-scoped uniqueness and academic-year scoping against a real
-  database.
+- Integration tests verify tenant-scoped uniqueness, cross-tenant read/write filtering, and
+  academic-year scoping against a real database.
 - GitHub Actions runs install, Prisma generation, migrations, formatting, lint, typecheck, unit
   tests, API integration tests, and builds with a PostgreSQL service container.
 

@@ -120,4 +120,27 @@ describe('organization and branch scoping (e2e)', () => {
       }),
     ).rejects.toMatchObject({ code: 'P2002' });
   });
+
+  it('does not read or mutate a branch through another organization scope', async () => {
+    const branchA = await prisma.branch.findFirst({
+      where: { organizationId: organizationAId, code: sharedBranchCode },
+    });
+    if (!branchA) {
+      throw new Error('Expected branch A to exist');
+    }
+
+    const crossTenantRead = await prisma.branch.findFirst({
+      where: { organizationId: organizationBId, id: branchA.id },
+    });
+    expect(crossTenantRead).toBeNull();
+
+    const crossTenantWrite = await prisma.branch.updateMany({
+      where: { organizationId: organizationBId, id: branchA.id },
+      data: { nameEn: 'Cross-tenant mutation' },
+    });
+    expect(crossTenantWrite.count).toBe(0);
+
+    const unchanged = await prisma.branch.findUnique({ where: { id: branchA.id } });
+    expect(unchanged?.nameEn).toBe('Main Branch');
+  });
 });

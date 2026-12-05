@@ -1,11 +1,9 @@
-import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { HealthService } from './health.service.js';
 
 function createHealthService(ping: () => Promise<void>): HealthService {
   const prisma = { ping } as unknown as PrismaService;
-  const config = { get: () => 'test' } as unknown as ConfigService;
-  return new HealthService(prisma, config);
+  return new HealthService(prisma);
 }
 
 describe('HealthService', () => {
@@ -47,6 +45,8 @@ describe('HealthService', () => {
 
     expect(status.phase).toBe('phase-0');
     expect(status.locales).toEqual(['ar', 'en']);
+    expect(status).not.toHaveProperty('environment');
+    expect(serialized).not.toContain('NODE_ENV');
     expect(serialized).not.toContain('DATABASE_URL');
     expect(serialized).not.toContain('postgresql://');
   });

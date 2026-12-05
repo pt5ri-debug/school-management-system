@@ -31,6 +31,13 @@ describe('locale helpers', () => {
     expect(matchLocaleFromAcceptLanguage(null)).toBe(DEFAULT_LOCALE);
   });
 
+  it('honours quality values and rejects q=0 languages', () => {
+    expect(matchLocaleFromAcceptLanguage('fr-FR,en-US;q=0.7,ar;q=0.9')).toBe('ar');
+    expect(matchLocaleFromAcceptLanguage('en-US;q=0.9,ar;q=0.8')).toBe('en');
+    expect(matchLocaleFromAcceptLanguage('en;q=0, ar;q=0.5')).toBe('ar');
+    expect(matchLocaleFromAcceptLanguage('fr;q=1, en;q=0.4, ar;q=0.8')).toBe('ar');
+  });
+
   it('replaces or prefixes the locale segment safely', () => {
     expect(replaceLocaleInPath('/ar/status', 'en')).toBe('/en/status');
     expect(replaceLocaleInPath('/status', 'ar')).toBe('/ar/status');
