@@ -62,6 +62,7 @@ ESM-only, so the API package is `"type": "module"` and uses `NodeNext` module re
 │   ├── database            # data-model-decisions.md
 │   ├── requirements        # requirements.md
 │   └── roadmap             # implementation-phases.md
+├── infrastructure          # Deployment entry point and operational notes
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml
 ├── .env.example
@@ -279,6 +280,7 @@ synchronization solution must pass before it can be approved.
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
 - [Data-model decisions](docs/database/data-model-decisions.md)
 - [Implementation phases](docs/roadmap/implementation-phases.md)
+- [Infrastructure](infrastructure/README.md)
 - [Engineering agent guidance](AGENTS.md)
 
 ## Phase discipline
