@@ -143,21 +143,21 @@ in the process take precedence over file values.
 
 ## Root scripts
 
-| Command                         | What it does                                                      |
-| ------------------------------- | ----------------------------------------------------------------- |
-| `npm run dev`                   | Build shared packages and run API + web in watch mode             |
-| `npm run build:packages`        | Compile `@sms/shared`, `@sms/i18n`, `@sms/validation` to `dist`   |
-| `npm run build`                 | Build packages, API, and web                                      |
-| `npm run lint`                  | ESLint across the repository                                      |
-| `npm run lint:fix`              | ESLint with automatic fixes                                       |
-| `npm run typecheck`             | Build packages, then typecheck API (including tests) and web      |
-| `npm run test`                  | Build packages, then run all unit/component tests                 |
-| `npm run test:e2e`              | Build packages, then run API integration tests against PostgreSQL |
-| `npm run format`                | Format with Prettier                                              |
-| `npm run format:check`          | Verify formatting without writing                                 |
-| `npm run prisma:generate`       | Generate the Prisma client                                        |
-| `npm run prisma:migrate`        | Create/apply a development migration (`prisma migrate dev`)       |
-| `npm run prisma:migrate:deploy` | Apply committed migrations (`prisma migrate deploy`)              |
+| Command                         | What it does                                                             |
+| ------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                   | Build shared packages and run API + web in watch mode                    |
+| `npm run build:packages`        | Compile `@sms/shared`, `@sms/i18n`, `@sms/validation` to `dist`          |
+| `npm run build`                 | Build packages, API, and web                                             |
+| `npm run lint`                  | ESLint across the repository                                             |
+| `npm run lint:fix`              | ESLint with automatic fixes                                              |
+| `npm run typecheck`             | Build packages, generate Next.js route types, then typecheck API and web |
+| `npm run test`                  | Build packages, then run all unit/component tests                        |
+| `npm run test:e2e`              | Build packages, then run API integration tests against PostgreSQL        |
+| `npm run format`                | Format with Prettier                                                     |
+| `npm run format:check`          | Verify formatting without writing                                        |
+| `npm run prisma:generate`       | Generate the Prisma client                                               |
+| `npm run prisma:migrate`        | Create/apply a development migration (`prisma migrate dev`)              |
+| `npm run prisma:migrate:deploy` | Apply committed migrations (`prisma migrate deploy`)                     |
 
 ## Health and status endpoints
 
@@ -268,6 +268,9 @@ synchronization solution must pass before it can be approved.
   `eslint-plugin-react-hooks`, plus Next.js type checking during `next build`.
 - The Prisma client is generated into `apps/api/src/generated/` and is gitignored. Run
   `npm run prisma:generate` after installing dependencies or changing the schema.
+- Next.js generates `apps/web/next-env.d.ts` and `.next/types`; both are gitignored. The web
+  `typecheck` script runs `next typegen` before `tsc` so a clean checkout can typecheck without a
+  prior build.
 
 ## Documentation
 
