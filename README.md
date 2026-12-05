@@ -87,7 +87,8 @@ ESM-only, so the API package is `"type": "module"` and uses `NodeNext` module re
 
    Set `POSTGRES_PASSWORD` and the matching password inside `DATABASE_URL`. The two values must
    match. Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL, so use
-   URL-safe characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose password; for a host-run
+   URL-safe characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose password, or set
+   `COMPOSE_DATABASE_URL` to an internal URL with percent-encoded credentials. For a host-run
    PostgreSQL instance, percent-encode special characters inside `DATABASE_URL`. Never commit
    `.env`.
 
