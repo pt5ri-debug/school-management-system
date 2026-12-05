@@ -1,0 +1,128 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SchoolStage {
+  kindergarten
+  primary
+  preparatory
+  secondary
+
+  @@map("school_stage")
+}
+
+enum RoundingMode {
+  half_up
+  half_even
+  down
+  up
+
+  @@map("rounding_mode")
+}
+
+/// ISO 4217 reference data. Organizations select from this table.
+model Currency {
+  code       String  @id @db.Char(3)
+  nameEn     String  @map("name_en") @db.VarChar(100)
+  nameAr     String  @map("name_ar") @db.VarChar(100)
+  minorUnits Int     @map("minor_units")
+  isActive   Boolean @default(true) @map("is_active")
+
+  baseCurrencyOrganizations Organization[]         @relation("OrganizationBaseCurrency")
+  organizationCurrencies    OrganizationCurrency[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("currencies")
+}
+
+/// Tenant root. Every tenant-owned record must be traceable to one organization.
+model Organization {
+  id              String       @id @default(uuid()) @db.Uuid
+  slug            String       @unique @db.VarChar(64)
+  nameEn          String       @map("name_en") @db.VarChar(200)
+  nameAr          String       @map("name_ar") @db.VarChar(200)
+  defaultLocale   String       @default("ar") @map("default_locale") @db.VarChar(5)
+  timeZone        String       @default("UTC") @map("time_zone") @db.VarChar(64)
+  baseCurrencyCode String      @map("base_currency_code") @db.Char(3)
+  currencyPrecision Int        @default(2) @map("currency_precision")
+  roundingMode    RoundingMode @default(half_up) @map("rounding_mode")
+  isActive        Boolean      @default(true) @map("is_active")
+
+  baseCurrency     Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  enabledCurrencies OrganizationCurrency[]
+  branches         Branch[]
+  academicYears    AcademicYear[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([baseCurrencyCode])
+  @@map("organizations")
+}
+
+/// Organization-level currency configuration. Exchange-rate snapshots belong to future finance transactions, not this table.
+model OrganizationCurrency {
+  organizationId  String  @map("organization_id") @db.Uuid
+  currencyCode    String  @map("currency_code") @db.Char(3)
+  isEnabled       Boolean @default(true) @map("is_enabled")
+  precisionOverride Int?  @map("precision_override")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  currency     Currency     @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([organizationId, currencyCode])
+  @@index([currencyCode])
+  @@map("organization_currencies")
+}
+
+/// Branch is the second tenancy boundary. Codes are unique per organization, never globally.
+model Branch {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  code           String        @db.VarChar(32)
+  nameEn         String        @map("name_en") @db.VarChar(200)
+  nameAr         String        @map("name_ar") @db.VarChar(200)
+  stages         SchoolStage[] @default([])
+  timeZone       String?       @map("time_zone") @db.VarChar(64)
+  isActive       Boolean       @default(true) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("branches")
+}
+
+/// Organization-level academic year. Branch-specific calendars are a future decision.
+model AcademicYear {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String   @db.VarChar(32)
+  startsOn       DateTime @map("starts_on") @db.Date
+  endsOn         DateTime @map("ends_on") @db.Date
+  isActive       Boolean  @default(false) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("academic_years")
+}
