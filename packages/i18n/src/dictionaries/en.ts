@@ -20,7 +20,7 @@ export const en = {
     primary: 'Primary navigation',
   },
   home: {
-    eyebrow: 'Local-first · Bilingual · LAN-ready',
+    eyebrow: 'Local-first · Bilingual · LAN-capable',
     title: 'A dependable school system that runs on your school network.',
     description:
       'Phase 0 establishes a single local application: strict organization and branch scoping, Arabic and English layouts with full RTL support, ISO 4217 currency configuration, SQLite storage, and Windows start, stop, and backup scripts. No cloud service or internet connection is required.',
@@ -28,7 +28,7 @@ export const en = {
       'Arabic + English',
       'Organization and branch isolation',
       'ISO 4217 currency model',
-      'LAN-ready · no cloud',
+      'Local-only default · no cloud',
     ],
     pillarsTitle: 'Foundation capabilities',
     pillars: {

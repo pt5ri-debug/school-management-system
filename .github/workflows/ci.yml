@@ -22,9 +22,10 @@ jobs:
     name: Install, lint, typecheck, test and build
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: file:./data/ci.db
-      UPLOAD_DIR: data/uploads
-      BACKUP_DIR: backups
+      DATABASE_URL: file:../../SchoolData/database/ci.db
+      UPLOAD_DIR: ../../SchoolData/documents
+      BACKUP_DIR: ../../SchoolData/backups
+      LOG_DIR: ../../SchoolData/logs
       NEXT_TELEMETRY_DISABLED: '1'
 
     steps:
@@ -38,7 +39,7 @@ jobs:
           cache: npm
 
       - name: Prepare local data directories
-        run: mkdir -p apps/web/data apps/web/data/uploads apps/web/backups
+        run: mkdir -p SchoolData/database SchoolData/documents SchoolData/backups SchoolData/logs
 
       - name: Install dependencies
         run: npm ci

@@ -9,7 +9,7 @@ export function resolveAppRoot(cwd = process.cwd()): string {
 }
 
 export function resolveDatabasePath(url = process.env.DATABASE_URL, cwd = process.cwd()): string {
-  const configured = url ?? 'file:./data/school.db';
+  const configured = url ?? 'file:../../SchoolData/database/school.db';
   if (!configured.startsWith('file:')) {
     throw new Error('DATABASE_URL must be a SQLite file: URL');
   }
@@ -21,6 +21,6 @@ export function resolveDatabasePath(url = process.env.DATABASE_URL, cwd = proces
 }
 
 export function resolveUploadDir(value = process.env.UPLOAD_DIR, cwd = process.cwd()): string {
-  const configured = value?.trim() || 'data/uploads';
+  const configured = value?.trim() || '../../SchoolData/documents';
   return path.isAbsolute(configured) ? configured : path.resolve(resolveAppRoot(cwd), configured);
 }

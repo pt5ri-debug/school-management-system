@@ -29,7 +29,8 @@ export function systemStatus(): SystemStatusResponse {
       'sqlite-local-storage',
       'local-attachments',
       'audit-logging',
-      'lan-ready',
+      'local-only-default',
+      'lan-opt-in',
     ],
     timestamp: new Date().toISOString(),
   };

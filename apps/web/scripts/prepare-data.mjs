@@ -10,7 +10,7 @@ function resolveFromAppRoot(value, base) {
   return path.isAbsolute(value) ? value : path.resolve(appRoot, base, value);
 }
 
-const databaseUrl = process.env.DATABASE_URL ?? 'file:./data/school.db';
+const databaseUrl = process.env.DATABASE_URL ?? 'file:../../SchoolData/database/school.db';
 if (!databaseUrl.startsWith('file:')) {
   throw new Error('DATABASE_URL must be a SQLite file: URL');
 }
@@ -21,8 +21,9 @@ if (databasePath !== ':memory:') {
 }
 
 for (const [key, fallback] of [
-  ['UPLOAD_DIR', 'data/uploads'],
-  ['BACKUP_DIR', 'backups'],
+  ['UPLOAD_DIR', '../../SchoolData/documents'],
+  ['BACKUP_DIR', '../../SchoolData/backups'],
+  ['LOG_DIR', '../../SchoolData/logs'],
 ]) {
   const configured = process.env[key]?.trim() || fallback;
   fs.mkdirSync(resolveFromAppRoot(configured, '.'), { recursive: true });

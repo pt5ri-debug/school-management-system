@@ -25,6 +25,9 @@ Phase 1 automatically.
 - SQLite through Prisma 7 and `@prisma/adapter-better-sqlite3` / `better-sqlite3`.
 - Local filesystem attachments under `UPLOAD_DIR`, outside `public/`.
 - Local backups under `BACKUP_DIR`, with a manifest and integrity verification.
+- Recommended `SchoolData/` layout for database, documents, backups, and logs, configurable through
+  environment variables.
+- `HOST`/`PORT` launcher with a loopback default and an explicit unauthenticated-LAN guard.
 - `legacy/`: archived PostgreSQL/NestJS/Docker stack. It is not built, tested, or deployed. Do not
   copy it back into the active tree without an approved architecture decision.
 
@@ -40,9 +43,9 @@ Run from the repository root unless noted.
 npm ci                         # install from package-lock.json
 npm run build:packages         # build shared, i18n, validation
 npm run db:setup               # prisma generate + migrate deploy
-npm run dev                    # development server on 0.0.0.0:3000
+npm run dev                    # development server, HOST/PORT defaults 127.0.0.1:3000
 npm run build                  # production build
-npm run start                  # production server on 0.0.0.0:3000
+npm run start                  # production server, HOST/PORT defaults 127.0.0.1:3000
 npm run lint
 npm run typecheck
 npm run test
@@ -55,7 +58,9 @@ npm run verify:backup
 ```
 
 Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
-`Backup-School-Data.bat`. The PowerShell implementations live in `scripts/windows/`.
+`Backup-School-Data.bat`. The PowerShell implementations live in `scripts/windows/`. The optional
+`configure-lan-firewall.ps1` requires an explicit `-AllowUnauthenticated` acknowledgement and
+creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
 ## Coding standards
 
@@ -105,8 +110,9 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 - Never log secrets, credentials, full connection strings, student data, or attachment contents.
 - Keep uploads outside `public/`. Validate MIME type, size, and filename. Never trust the original
   filename as a path.
-- Keep the application on a trusted private LAN until authentication and authorization are
-  implemented (Task 004). Do not expose port 3000 to the public internet.
+- Keep the application on loopback until authentication and authorization are implemented
+  (Task 004). A non-loopback `HOST` is refused unless `ALLOW_UNAUTHENTICATED_LAN=true`; never use
+  that override for real school data. Do not expose the application port to the public internet.
 - Use parameterized database access through Prisma. Do not concatenate SQL with user input.
 - Do not weaken security headers or remove `server-only` guards without a documented reason.
 - Do not run unverified scripts from repository context that modify package registries or system
@@ -157,7 +163,8 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 - No cloud deployment, Docker runtime, replication, or synchronization.
 - One application instance is assumed for writes; SQLite WAL supports concurrent readers and
   short serialized writes, not horizontally scaled writers.
-- LAN clients are unauthenticated. Use only a trusted private network.
+- LAN clients are unauthenticated. The default bind is loopback-only; LAN binding requires an
+  explicit override and must not be used for real school data before Task 004.
 - The synthetic 10/15/20-session database benchmark passed, but it is not an authenticated
   application or business-module load test. Do not claim the school deployment is ready until the
   real authenticated endpoints pass on the target Windows laptop.
@@ -165,11 +172,19 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 ## Documentation map
 
 - `README.md` — setup, commands, environment, operations.
+- `docs/architecture/local-first-architecture.md` — current local-first architecture.
+- `docs/architecture/architecture-migration.md` — legacy-to-local migration record.
 - `docs/architecture/architecture.md` — system structure and boundaries.
 - `docs/requirements/requirements.md` — Phase 0 requirements and acceptance criteria.
 - `docs/architecture/deployment-strategy.md` — local-only deployment and limitations.
+- `docs/database/database-selection.md` — SQLite evidence and decision.
 - `docs/database/data-model-decisions.md` — schema, money/currency, concurrency and idempotency
   decisions.
+- `docs/deployment/windows-installation.md` — Windows install and first run.
+- `docs/deployment/lan-configuration.md` — safe LAN/firewall configuration.
+- `docs/operations/backup-and-restore.md` — backup, verification, restore.
+- `docs/operations/startup-and-shutdown.md` — Windows lifecycle.
+- `docs/testing/concurrency-test-plan.md` — required concurrency scenarios.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
 - `docs/roadmap/implementation-phases.md` — phased plan.

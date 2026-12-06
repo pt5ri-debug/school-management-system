@@ -165,7 +165,7 @@ Phase 0 is accepted when:
 2. `npm run db:setup` creates/applies the SQLite schema.
 3. `npm run dev` and `npm run build && npm run start` serve `/ar` and `/en` with correct direction.
 4. `/api/health/live` returns 200; `/api/health/ready` returns 200 with SQLite available.
-5. `/api/v1/status` reports `local-lan` and `phase-0-local-first`.
+5. `/api/v1/status` reports `local-lan` and `phase-0-local-first`, and does not claim LAN readiness.
 6. Attachment upload/retrieval works with organization/branch scoping and writes an audit row.
 7. `npm run test`, `npm run test:concurrency`, `npm run lint`, `npm run typecheck`, and
    `npm run build` pass.
@@ -178,6 +178,9 @@ Phase 0 is accepted when:
 12. **Deployment gate, not yet met:** the same workload must pass against authenticated real
     student/attendance/invoice/payment/report/upload endpoints on the target Windows 11 laptop.
     Until then the system is not school-ready and must not be declared deployment-ready.
+13. **LAN gate, not yet met:** the application must not bind to a non-loopback interface for real
+    school use until authentication and authorization are implemented and verified. Local
+    pre-authentication LAN testing requires the explicit override and a trusted isolated network.
 
 ## 7. Open decisions
 

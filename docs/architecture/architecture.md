@@ -11,7 +11,8 @@ application and stores the system of record. Other school devices use a browser 
 LAN. The implementation is deliberately a modular monolith, not a microservice system.
 
 The previous Phase 0 stack (Next.js + NestJS + PostgreSQL + Docker Compose) is archived under
-`legacy/`. It is not built or deployed. See `deployment-strategy.md` for the migration rationale.
+`legacy/`. It is not built or deployed. See `deployment-strategy.md` for the migration rationale and
+[local-first-architecture.md](local-first-architecture.md) for the current implementation.
 
 ## 2. System shape
 
@@ -21,12 +22,12 @@ flowchart LR
   subgraph Laptop["School Windows laptop"]
     Next["Next.js 16 App Router\nUI + server route handlers"]
     Shared["@sms/shared\n@sms/i18n\n@sms/validation"]
-    DB[("SQLite\napps/web/data/school.db")]
+    DB[("SQLite\nSchoolData/database/school.db")]
     Files[("Local uploads\nUPLOAD_DIR")]
     Backups[("Verified backups\nBACKUP_DIR")]
     Scripts["Start / Stop / Backup\nPowerShell + batch"]
   end
-  Browser -->|"HTTP on private LAN :3000"| Next
+  Browser -->|"HTTP, loopback by default; LAN only after auth"| Next
   Next --> Shared
   Next -->|"Prisma + better-sqlite3"| DB
   Next -->|"read/write outside public/"| Files
@@ -76,7 +77,9 @@ application. `apps/web` uses Next.js `transpilePackages` for the shared TypeScri
 
 `lib/db.ts` creates one Prisma client with the SQLite driver adapter. It resolves the database path,
 creates the parent directory, sets WAL mode, a 5-second busy timeout, and foreign-key enforcement
-before creating the client. In development it reuses a global client across hot reloads.
+before creating the client. In development it reuses a global client across hot reloads. The
+recommended database path is `SchoolData/database/school.db`; relative paths resolve from
+`apps/web/`.
 
 SQLite is a single-file database. WAL mode allows concurrent readers and serialized short writes.
 The application assumes one application instance owns the database; horizontal multi-writer scaling
@@ -211,7 +214,8 @@ Money representation rules for future phases:
 
 - Liveness: process is up, no database query.
 - Readiness: executes `SELECT 1` through Prisma; returns 503 with a safe message if unavailable.
-- Status: phase, deployment profile, locales, and capability list.
+- Status: phase, deployment profile, locales, and capability list. The capability list reports
+  `local-only-default` and `lan-opt-in`; LAN readiness is not claimed until authentication exists.
 - Logs are local process logs. Do not log secrets, full connection strings, student data, or
   attachment contents.
 - No external telemetry is required. Next.js telemetry can be disabled with

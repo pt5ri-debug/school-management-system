@@ -3,8 +3,9 @@
 ## 1. Decision
 
 Phase 0 targets a **single local deployment** on one Windows 11 laptop. The laptop runs the Next.js
-application and owns the SQLite database, uploaded files, and backups. Other devices in the school
-use a browser over the private LAN.
+application and owns the SQLite database, uploaded files, and backups. The default bind is
+loopback-only. A private-LAN bind is configurable but blocked until the operator explicitly accepts
+the unauthenticated risk; it is not approved for real school data before authentication.
 
 This is a deliberate replacement for the earlier cloud/on-premises dual-profile plan. The previous
 Docker Compose, PostgreSQL, and NestJS API stack is archived under `legacy/` and is not part of the
@@ -12,19 +13,19 @@ active deployment.
 
 ## 2. Deployment profile
 
-| Concern         | Phase 0 decision                                      |
-| --------------- | ----------------------------------------------------- |
-| Host            | One Windows 11 laptop                                 |
-| Application     | One Next.js process (`next start` on `0.0.0.0:3000`)  |
-| Data            | SQLite file under `apps/web/data` by default          |
-| Files           | Local folder under `apps/web/data/uploads` by default |
-| Backups         | Local folder under `apps/web/backups` by default      |
-| Network         | Private school LAN only                               |
-| Internet        | Not required at runtime                               |
-| Containers      | Not used in the active profile                        |
-| Separate API    | Not used; route handlers are the API                  |
-| Replication     | Not implemented                                       |
-| Synchronization | Not implemented                                       |
+| Concern         | Phase 0 decision                                     |
+| --------------- | ---------------------------------------------------- |
+| Host            | One Windows 11 laptop                                |
+| Application     | One Next.js process, `HOST`/`PORT` configurable      |
+| Data            | `SchoolData/database/school.db` by default           |
+| Files           | `SchoolData/documents` by default                    |
+| Backups         | `SchoolData/backups` by default                      |
+| Network         | Loopback by default; private LAN only after approval |
+| Internet        | Not required at runtime                              |
+| Containers      | Not used in the active profile                       |
+| Separate API    | Not used; route handlers are the API                 |
+| Replication     | Not implemented                                      |
+| Synchronization | Not implemented                                      |
 
 ## 3. Local network vs offline-first
 
@@ -65,8 +66,9 @@ The start script:
 - Do not create a public inbound rule.
 - Do not port-forward 3000 on the router.
 - Use a trusted school Wi-Fi/VLAN. Guest networks should not reach the laptop.
-- The start script binds to `0.0.0.0` so LAN clients can connect; this is intentional.
-- There is no TLS termination in Phase 0. Do not use this profile over an untrusted network.
+- The default start script binds to `127.0.0.1`, not the LAN. A non-loopback bind requires
+  `ALLOW_UNAUTHENTICATED_LAN=true` and is for isolated testing only until authentication exists.
+- There is no TLS termination in Phase 0. Do not use a LAN bind over an untrusted network.
 
 ## 6. Capacity and database decision
 
@@ -101,17 +103,17 @@ Do not expose the application to the public internet.
 Default relative locations:
 
 ```text
-apps/web/data/school.db          SQLite database
-apps/web/data/uploads/           attachment files
-apps/web/backups/                verified backup folders
-logs/server.out.log              process stdout
-logs/server.err.log              process stderr
+SchoolData/database/school.db    SQLite database
+SchoolData/documents/            attachment files
+SchoolData/backups/              verified backup folders
+SchoolData/logs/server.out.log   process stdout
+SchoolData/logs/server.err.log   process stderr
 .run/server.pid                  managed process ID
 ```
 
-Use `DATABASE_URL`, `UPLOAD_DIR`, and `BACKUP_DIR` to move data to another drive. Keep uploads and
-backups outside `apps/web/public/`. Grant write access only to the Windows account that runs the
-application. Do not place the database on a network share that multiple machines write to.
+Use `DATABASE_URL`, `UPLOAD_DIR`, `BACKUP_DIR`, and `LOG_DIR` to move data to another drive. Keep
+uploads and backups outside `apps/web/public/`. Grant write access only to the Windows account that
+runs the application. Do not place the database on a network share that multiple machines write to.
 
 ## 9. Backup and restore
 

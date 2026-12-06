@@ -1,12 +1,38 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-$pidFile = Join-Path $root '.run\server.pid'
+Set-Location $root
 
+function Read-DotEnvValue([string]$Name) {
+  $envPath = Join-Path $root '.env'
+  if (-not (Test-Path $envPath)) { return $null }
+  $line = Get-Content $envPath |
+    Where-Object { $_ -match "^\s*$([regex]::Escape($Name))\s*=" } |
+    Select-Object -Last 1
+  if (-not $line) { return $null }
+  $value = $line.Substring($line.IndexOf('=') + 1).Trim()
+  if ($value.Length -ge 2 -and
+      (($value.StartsWith('"') -and $value.EndsWith('"')) -or
+       ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+    $value = $value.Substring(1, $value.Length - 2)
+  }
+  return $value
+}
+
+$portText = Read-DotEnvValue 'PORT'
+if ([string]::IsNullOrWhiteSpace($portText)) { $portText = '3000' }
+$portValue = 0
+if (-not ([int]::TryParse($portText, [ref]$portValue)) -or $portValue -lt 1 -or $portValue -gt 65535) {
+  Write-Host "Invalid PORT in .env: $portText" -ForegroundColor Red
+  exit 1
+}
+$port = $portValue
+
+$pidFile = Join-Path $root '.run\server.pid'
 if (-not (Test-Path $pidFile)) {
-  $listener = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue
+  $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
   if ($listener) {
-    Write-Host "Port 3000 is in use, but no managed PID file was found." -ForegroundColor Yellow
+    Write-Host "Port $port is in use, but no managed PID file was found." -ForegroundColor Yellow
     Write-Host "The application may have been started outside Start-School-System.bat."
     Write-Host "No process was stopped automatically. Close it from its own window or stop its PID explicitly."
     exit 1

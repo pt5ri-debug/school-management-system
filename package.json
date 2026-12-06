@@ -4,7 +4,7 @@
   "private": true,
   "description": "Bilingual enterprise school management and student affairs system",
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.12.0 <26",
     "npm": ">=10.0.0"
   },
   "workspaces": [
