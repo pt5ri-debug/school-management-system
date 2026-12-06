@@ -4,10 +4,10 @@
   "private": true,
   "description": "Local-first bilingual school management application",
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "dev": "node scripts/run-next.mjs dev",
     "build": "cross-env NODE_ENV=production next build",
-    "start": "next start --hostname 0.0.0.0 --port 3000",
-    "start:local": "cross-env NODE_ENV=production next start --hostname 0.0.0.0 --port 3000",
+    "start": "node scripts/run-next.mjs start",
+    "start:local": "cross-env NODE_ENV=production node scripts/run-next.mjs start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:sqlite": "vitest run tests/sqlite",

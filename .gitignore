@@ -37,6 +37,7 @@ Thumbs.db
 *.swp
 
 # Local application data (never commit school data)
+SchoolData/
 apps/web/data/
 apps/web/backups/
 apps/web/logs/

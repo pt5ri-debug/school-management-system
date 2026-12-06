@@ -9,7 +9,7 @@ const appRoot = process.cwd();
 dotenv.config({ path: path.resolve(appRoot, '../../.env') });
 dotenv.config({ path: path.resolve(appRoot, '.env') });
 
-const databaseUrl = process.env.DATABASE_URL ?? 'file:./data/school.db';
+const databaseUrl = process.env.DATABASE_URL ?? 'file:../../SchoolData/database/school.db';
 if (!databaseUrl.startsWith('file:')) {
   throw new Error('DATABASE_URL must be a SQLite file: URL');
 }
@@ -17,8 +17,14 @@ const rawDatabasePath = databaseUrl.replace(/^file:/, '');
 const databasePath = path.isAbsolute(rawDatabasePath)
   ? rawDatabasePath
   : path.resolve(appRoot, rawDatabasePath);
-const uploadDir = path.resolve(appRoot, process.env.UPLOAD_DIR?.trim() || 'data/uploads');
-const backupDir = path.resolve(appRoot, process.env.BACKUP_DIR?.trim() || 'backups');
+const uploadDir = path.resolve(
+  appRoot,
+  process.env.UPLOAD_DIR?.trim() || '../../SchoolData/documents',
+);
+const backupDir = path.resolve(
+  appRoot,
+  process.env.BACKUP_DIR?.trim() || '../../SchoolData/backups',
+);
 const retentionDays = Number(process.env.BACKUP_RETENTION_DAYS ?? 14);
 const timestamp = new Date()
   .toISOString()

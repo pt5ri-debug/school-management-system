@@ -5,7 +5,8 @@ Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 — local-first foundation only.**
 > The application is a single Next.js application backed by a local SQLite database. It is
-> designed to run on one Windows 11 laptop and serve authorized clients on the school LAN.
+> designed to run on one Windows 11 laptop. It binds to loopback by default; LAN binding requires
+> an explicit opt-in and is not safe for real use until authentication is implemented and verified.
 > No student, attendance, examination, finance, accounting, portal, or authentication workflows
 > are implemented yet. Phase 1 must not start without explicit approval.
 
@@ -18,8 +19,11 @@ The active architecture is local-first:
 - one Next.js application with server route handlers;
 - one SQLite database file on the school laptop;
 - local filesystem storage for attachments;
+- configurable `HOST` and `PORT` with a local-only default;
+- a recommended `SchoolData/` layout for database, documents, backups, and logs;
 - Windows start, stop, and backup scripts;
-- LAN access through the laptop's private IPv4 address.
+- opt-in LAN binding through the laptop's private IPv4 address, blocked by default until
+  authentication exists.
 
 Cloud deployment, PostgreSQL, Docker, a separate API process, and synchronization are not
 implemented in this profile. The local deployment is a complete standalone installation, not an
@@ -43,6 +47,7 @@ offline replica of a cloud system.
 - A SQLite online backup script with integrity verification, a manifest, upload copying, and
   retention cleanup.
 - Windows batch entry points for start, stop, and backup.
+- Configurable host/port binding and an explicit unauthenticated-LAN guard.
 - A least-privilege GitHub Actions workflow for install, lint, typecheck, tests, concurrency check,
   and build.
 - A reproducible synthetic SQLite workload harness for 10, 15, and 20 concurrent sessions. It is a
@@ -95,8 +100,9 @@ deprecated or experimental packages directly.
 │   ├── i18n                 # Arabic/English dictionaries, locale and direction helpers
 │   ├── shared               # Domain types, school stages, money and tenant helpers
 │   └── validation           # Shared Zod schemas
-├── scripts/windows          # PowerShell start, stop and backup helpers
-├── docs                     # Architecture, requirements, deployment, data model, roadmap
+├── scripts/windows          # PowerShell start, stop, backup and optional firewall helpers
+├── docs                     # Architecture, requirements, deployment, operations, data model, roadmap
+├── SchoolData               # Created locally; ignored by Git (database, documents, backups, logs)
 ├── legacy                   # Archived PostgreSQL/NestJS/Docker stack; not built
 ├── .github/workflows/ci.yml
 ├── .env.example
@@ -110,7 +116,8 @@ deprecated or experimental packages directly.
 ## Prerequisites
 
 - Windows 11 for the intended deployment target (development can also run on Linux/macOS).
-- Node.js **22.12 or newer** (Node 24 is used in CI).
+- Node.js **22.12 through 25** (Node 24 LTS is recommended and used in CI). Node 26 is currently
+  unsupported by the pinned `better-sqlite3@12.6.0` native module.
 - npm **10 or newer** (npm 12 is used locally).
 - A local folder where the school database and attachments can be stored.
 - No PostgreSQL server, Docker installation, or internet connection is required.
@@ -134,10 +141,13 @@ native install script can run.
    copy .env.example .env
    ```
 
-   The defaults store the database at `apps/web/data/school.db`, attachments at
-   `apps/web/data/uploads`, and backups at `apps/web/backups`. Change `DATABASE_URL` if the school
-   data must live on another drive. Use forward slashes in Windows paths, for example
-   `DATABASE_URL=file:D:/SchoolData/school.db`.
+   The example stores data in a single `SchoolData/` folder at the repository root:
+   `SchoolData/database/school.db`, `SchoolData/documents`, `SchoolData/backups`, and
+   `SchoolData/logs`. Change the paths if the school data must live on another drive. Use forward
+   slashes in Windows paths, for example `DATABASE_URL=file:D:/SchoolData/database/school.db`.
+
+   Existing installations that still use `apps/web/data` can keep their current `.env` paths. Do
+   not move a live database without stopping the application and taking a verified backup first.
 
    Do not add `NODE_ENV` to `.env`. The build and local-start scripts set `NODE_ENV=production`
    explicitly with `cross-env`, so a stale shell value does not break `next build`.
@@ -154,7 +164,8 @@ native install script can run.
    npm run dev
    ```
 
-   Open <http://localhost:3000>. The locale routes are `/ar` and `/en`.
+   Open <http://localhost:3000>. The locale routes are `/ar` and `/en`. `npm run dev` binds to
+   `127.0.0.1` by default and does not expose the unauthenticated app to the LAN.
 
 ## Production build and local start
 
@@ -163,22 +174,29 @@ npm run build
 npm run start
 ```
 
-`npm run start` runs `next start --hostname 0.0.0.0 --port 3000`, so the laptop listens on its LAN
-interfaces. The database must be migrated with `npm run prisma:migrate:deploy` after a fresh
-checkout and after pulling a migration. `npm run db:setup` performs both generation and migration.
+`npm run start` launches Next.js through `apps/web/scripts/run-next.mjs`, honoring `HOST` and
+`PORT`. The default is `HOST=127.0.0.1` and `PORT=3000`, so the app is local-only. LAN binding is
+refused unless `ALLOW_UNAUTHENTICATED_LAN=true` is explicitly set. The database must be migrated
+with `npm run prisma:migrate:deploy` after a fresh checkout and after pulling a migration.
+`npm run db:setup` performs both generation and migration.
 
 ### Windows daily use
 
 After the first successful `npm ci`, `npm run build`, and `npm run db:setup`:
 
 - Double-click `Start-School-System.bat` to check dependencies, apply pending migrations, start the
-  hidden server, wait for port 3000, and print the local and LAN URLs.
+  hidden server, wait for the configured port, and print the local URL. It refuses a non-loopback
+  `HOST` unless `ALLOW_UNAUTHENTICATED_LAN=true`; LAN mode is for isolated testing only until
+  authentication is implemented.
 - Double-click `Stop-School-System.bat` to stop the managed server process. It does not delete data.
 - Double-click `Backup-School-Data.bat` to create a verified online backup while the application is
   running.
 
-The start script writes logs to `logs/server.out.log` and `logs/server.err.log` and a PID file to
-`.run/server.pid`. Do not expose port 3000 to the public internet.
+The start script writes logs to `LOG_DIR` (`SchoolData/logs` by default) and a PID file to
+`.run/server.pid`. Do not expose the application port to the public internet. The opt-in
+private-LAN firewall helper is documented in
+[docs/deployment/lan-configuration.md](docs/deployment/lan-configuration.md); it is not run
+automatically.
 
 ## Health and status routes
 
@@ -193,13 +211,17 @@ The start script writes logs to `logs/server.out.log` and `logs/server.err.log` 
 
 ## Environment variables
 
-| Variable                | Required | Default                 | Notes                                                                                    |
-| ----------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| `DATABASE_URL`          | No       | `file:./data/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.                                     |
-| `UPLOAD_DIR`            | No       | `data/uploads`          | Attachment folder. Relative paths resolve from `apps/web/`. Must stay outside `public/`. |
-| `MAX_UPLOAD_BYTES`      | No       | `10485760`              | Per-file upload limit.                                                                   |
-| `BACKUP_DIR`            | No       | `backups`               | Backup destination. Relative paths resolve from `apps/web/`.                             |
-| `BACKUP_RETENTION_DAYS` | No       | `14`                    | Backup folders older than this are removed after a successful backup.                    |
+| Variable                    | Required | Default                                    | Notes                                                                                    |
+| --------------------------- | -------- | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `HOST`                      | No       | `127.0.0.1`                                | Bind address. Non-loopback values require `ALLOW_UNAUTHENTICATED_LAN=true`.              |
+| `PORT`                      | No       | `3000`                                     | Application port, 1–65535.                                                               |
+| `ALLOW_UNAUTHENTICATED_LAN` | No       | `false`                                    | Explicit pre-authentication LAN test override. Never use for real school data.           |
+| `DATABASE_URL`              | No       | `file:../../SchoolData/database/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.                                     |
+| `UPLOAD_DIR`                | No       | `../../SchoolData/documents`               | Attachment folder. Relative paths resolve from `apps/web/`. Must stay outside `public/`. |
+| `MAX_UPLOAD_BYTES`          | No       | `10485760`                                 | Per-file upload limit.                                                                   |
+| `BACKUP_DIR`                | No       | `../../SchoolData/backups`                 | Backup destination. Relative paths resolve from `apps/web/`.                             |
+| `BACKUP_RETENTION_DAYS`     | No       | `14`                                       | Backup folders older than this are removed after a successful backup.                    |
+| `LOG_DIR`                   | No       | `../../SchoolData/logs`                    | Windows start-script log destination.                                                    |
 
 Never commit `.env`, database files, uploads, backups, or real school data. They are covered by
 `.gitignore`.
@@ -226,8 +248,9 @@ scoping, attachments, audit events, busy retry behavior, and backup verification
 
 ### Concurrency and capacity validation
 
-The target deployment is one Windows 11 laptop serving 10–20 active LAN browsers. The application
-uses SQLite WAL, a 5-second busy timeout, short transactions, and an application-level retry helper
+The target deployment is one Windows 11 laptop serving 10–20 active LAN browsers **after
+authentication is implemented**. The application uses SQLite WAL, a 5-second busy timeout, short
+transactions, and an application-level retry helper
 for `SQLITE_BUSY` / `SQLITE_LOCKED`. The synthetic harness uses `BEGIN IMMEDIATE` for its
 read-then-write transactions; future production modules must do the same.
 
@@ -266,7 +289,8 @@ npm run verify:backup -- backups/20261206-134500
 ```
 
 To restore, stop the application, copy the backup's `school.db` over the configured database path,
-copy the backup's `uploads/` over the configured upload folder, and restart. Keep the old database
+copy the backup's `uploads/` over the configured upload folder, and restart. With the recommended
+layout these are `SchoolData/database/school.db` and `SchoolData/documents`. Keep the old database
 until the restored copy has been verified. Backups are local files; copy them to a separate drive
 according to the school's retention policy.
 
@@ -284,20 +308,22 @@ system is **not** declared school-ready.
 
 ## Deployment profile
 
-This repository implements the **local-only / LAN** profile: one Windows laptop runs the
-application and stores the data; other school devices use a browser over the private network.
-There is no cloud deployment in this profile, no Docker Compose, no separate API service, no
-multi-primary replication, and no automatic bidirectional synchronization. A local installation is
-not an offline-first client that syncs later; it is the system of record for that installation.
+This repository implements the **local-first** profile: one Windows laptop runs the application
+and stores the data. The default bind is loopback-only. The architecture can bind to a private LAN
+address, but unauthenticated LAN exposure is blocked by default and must not be enabled for real
+school data until authentication and authorization are implemented and verified. There is no cloud
+deployment, Docker Compose, separate API service, multi-primary replication, or automatic
+bidirectional synchronization. A local installation is not an offline-first client that syncs
+later; it is the system of record for that installation.
 
 A future cloud or multi-site synchronization design requires a separate approved phase. Do not
 describe or implement synchronization before that design exists.
 
 ## Security and current limitations
 
-- **No authentication or authorization is implemented yet.** Anyone who can reach port 3000 on the
-  LAN can use the available routes. Restrict access to a trusted private network and implement
-  Task 004 before real school data is entered.
+- **No authentication or authorization is implemented yet.** The default bind is `127.0.0.1`.
+  LAN binding is refused unless `ALLOW_UNAUTHENTICATED_LAN=true`; do not enable it for real school
+  data. Implement Task 004 before LAN use.
 - The attachment routes validate organization and branch identifiers, but they do not identify a
   user. This is a Phase 0 foundation, not a production access-control model.
 - No student health data, special-category data, or other sensitive personal data is stored in
@@ -309,10 +335,18 @@ describe or implement synchronization before that design exists.
 
 ## Documentation
 
+- [Local-first architecture](docs/architecture/local-first-architecture.md)
+- [Architecture migration](docs/architecture/architecture-migration.md)
 - [Architecture](docs/architecture/architecture.md)
 - [Requirements](docs/requirements/requirements.md)
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
+- [Database selection](docs/database/database-selection.md)
 - [Data-model decisions](docs/database/data-model-decisions.md)
+- [Windows installation](docs/deployment/windows-installation.md)
+- [LAN configuration](docs/deployment/lan-configuration.md)
+- [Backup and restore](docs/operations/backup-and-restore.md)
+- [Startup and shutdown](docs/operations/startup-and-shutdown.md)
+- [Concurrency test plan](docs/testing/concurrency-test-plan.md)
 - [Concurrency and load-test evidence](docs/testing/concurrency-load-tests.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)
 - [Agent instructions](AGENTS.md)
