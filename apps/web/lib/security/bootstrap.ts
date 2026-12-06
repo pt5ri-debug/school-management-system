@@ -11,6 +11,7 @@ import { SecurityError } from './errors';
 import { normalizeEmail } from './auth';
 import { assertPasswordPolicy, hashPassword } from './password';
 import { ensureSecurityPermissions } from './permissions';
+import { DEFAULT_EDUCATIONAL_STAGES } from '../academic/defaults';
 
 export interface BootstrapInput {
   organization: {
@@ -85,6 +86,25 @@ export async function bootstrapFirstAdministrator(
         },
       }));
 
+    const stages: Array<{ id: string }> = [];
+    for (const stage of DEFAULT_EDUCATIONAL_STAGES) {
+      stages.push(
+        await tx.educationalStage.upsert({
+          where: {
+            organizationId_code: { organizationId: organization.id, code: stage.code },
+          },
+          create: {
+            organizationId: organization.id,
+            code: stage.code,
+            nameEn: stage.nameEn,
+            nameAr: stage.nameAr,
+            displayOrder: stage.displayOrder,
+          },
+          update: {},
+        }),
+      );
+    }
+
     const branch =
       (await tx.branch.findUnique({
         where: {
@@ -99,6 +119,18 @@ export async function bootstrapFirstAdministrator(
           nameAr: input.branch.nameAr,
         },
       }));
+
+    for (const stage of stages) {
+      await tx.branchStage.upsert({
+        where: { branchId_stageId: { branchId: branch.id, stageId: stage.id } },
+        create: {
+          organizationId: organization.id,
+          branchId: branch.id,
+          stageId: stage.id,
+        },
+        update: {},
+      });
+    }
 
     const permissions = await tx.permission.findMany({ select: { id: true, code: true } });
     const adminRole =

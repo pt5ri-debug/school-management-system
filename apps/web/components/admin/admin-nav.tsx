@@ -4,21 +4,43 @@ import type { Dictionary, Locale } from '@sms/i18n';
 export function AdminNav({
   locale,
   labels,
+  academicLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
   canManageProfiles,
+  canViewAcademic,
+  canManageAcademicSettings,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
+  academicLabels: Dictionary['admin']['academic'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
   canManageProfiles: boolean;
+  canViewAcademic: boolean;
+  canManageAcademicSettings: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
     { href: `/${locale}/admin/users`, label: labels.nav.users },
+    ...(canViewAcademic
+      ? [
+          { href: `/${locale}/admin/school`, label: academicLabels.nav.school },
+          { href: `/${locale}/admin/branches`, label: academicLabels.nav.branches },
+          { href: `/${locale}/admin/academic-years`, label: academicLabels.nav.years },
+          { href: `/${locale}/admin/academic-terms`, label: academicLabels.nav.terms },
+          { href: `/${locale}/admin/educational-stages`, label: academicLabels.nav.stages },
+          { href: `/${locale}/admin/grades`, label: academicLabels.nav.grades },
+          { href: `/${locale}/admin/sections`, label: academicLabels.nav.sections },
+          { href: `/${locale}/admin/classrooms`, label: academicLabels.nav.classrooms },
+          { href: `/${locale}/admin/academic-calendar`, label: academicLabels.nav.calendar },
+          ...(canManageAcademicSettings
+            ? [{ href: `/${locale}/admin/academic-settings`, label: academicLabels.nav.settings }]
+            : []),
+        ]
+      : []),
     ...(canManageRoles
       ? [
           { href: `/${locale}/admin/roles`, label: labels.nav.roles },

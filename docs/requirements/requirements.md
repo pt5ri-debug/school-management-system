@@ -90,6 +90,21 @@ of one school organization. Arabic and English are first-class languages from da
 | F-099 | Admin surfaces                 | Bilingual admin pages for dashboard, users, roles, permissions, branch access, sessions, audit log, and profiles; API routes enforce the same server-side rules.                     |
 | F-100 | Sensitive-data boundary        | Phase 0 profiles contain identity-linking metadata only. No health, academic, attendance, financial, or special-category data is stored.                                             |
 
+### 3.3C Academic structure (Task 009)
+
+| ID    | Requirement                 | Acceptance                                                                                                                                   |
+| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-110 | Configurable stages         | Administrators can create/update stages and grades with English/Arabic names; the starter four-stage catalog is seeded but editable.         |
+| F-111 | Branch stage offering       | A branch offers one or more stages through `BranchStage`; a section's grade stage must be offered by that branch.                            |
+| F-112 | Academic years and terms    | One active year per organization; terms stay within the year and do not overlap.                                                             |
+| F-113 | Branch class structure      | Classrooms and sections are branch-scoped; sections reference one year and one grade, with optional classroom and capacity.                  |
+| F-114 | Capacity protection         | Section capacity is positive and cannot be reduced below `enrolled_count`.                                                                   |
+| F-115 | Academic calendar           | Organization-wide or branch-specific events with inclusive dates; branch-scoped users see only their branches plus organization-wide events. |
+| F-116 | Branch working days         | Each branch has a configured working week with at least one working day; no timetable is generated.                                          |
+| F-117 | Isolation and authorization | Every academic read/write is organization-scoped and branch-authorized; cross-organization IDs return 404, unauthorized branches 403.        |
+| F-118 | Audit                       | Academic configuration changes write append-only audit events with the authenticated actor.                                                  |
+| F-119 | No business modules         | Task 009 stores structure only; no student enrollment, attendance, examination, grading, or financial workflow is implemented.               |
+
 ### 3.4 Currency configuration
 
 | ID    | Requirement                   | Acceptance                                                                                                                                                                     |
@@ -104,11 +119,11 @@ of one school organization. Arabic and English are first-class languages from da
 
 ### 3.5 Academic year and branch stages
 
-| ID    | Requirement               | Acceptance                                                                                                                                                                     |
-| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F-040 | Academic year             | Organization-level year with name, start/end dates, active flag, per-organization unique name.                                                                                 |
-| F-041 | Branch stages             | A branch can have multiple stages through `BranchStage`; Phase 0 exposes no branch write route, so future branch writes must validate against the shared four-stage constants. |
-| F-042 | Branch-specific calendars | Deferred; current model is organization-level.                                                                                                                                 |
+| ID    | Requirement               | Acceptance                                                                                                                            |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| F-040 | Academic year             | Organization-level year with name, start/end dates, active flag, per-organization unique name; one active year.                       |
+| F-041 | Branch stages             | A branch offers stages through `BranchStage`; the academic module validates stage offerings before section writes.                    |
+| F-042 | Branch-specific calendars | Implemented as branch working days and organization-wide/branch-specific calendar events; no timetable or holiday policy is inferred. |
 
 ### 3.6 Local documents and audit
 
@@ -223,6 +238,9 @@ Phase 0 is accepted when:
 14. Task 008 user management passes its integration tests, including branch-scoped administration,
     profile ownership/type checks, self-escalation rejection, deactivation/lock session revocation,
     temporary-password enforcement, role copy/status, and dashboard/audit scoping.
+15. Task 009 academic structure passes its integration tests, including stage/grade configuration,
+    one-active-year and term-overlap rules, capacity protection, branch-stage consistency, calendar
+    settings, and branch-scoped read/write isolation.
 
 ## 7. Open decisions
 
@@ -233,8 +251,7 @@ The following require explicit decisions before later phases:
 - TLS termination and certificate management.
 - Break-glass recovery procedure for the last administrator.
 - Student/guardian identity and privacy retention.
-- Academic calendar per branch versus organization.
-- Grading, promotion, and legal rules by jurisdiction.
+- Timetable, holiday, attendance, grading, promotion, and legal rules by jurisdiction.
 - Currency precision/rounding by transaction type.
 - Exchange-rate source and snapshot fields.
 - Backup encryption and off-device retention.

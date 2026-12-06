@@ -15,6 +15,9 @@ let organizationAId: string;
 let organizationBId: string;
 let branchAId: string;
 let branchBId: string;
+let primaryStageAId: string;
+let secondaryStageAId: string;
+let primaryStageBId: string;
 
 const suffix = Math.random().toString(36).slice(2, 10);
 
@@ -53,14 +56,50 @@ beforeAll(async () => {
   organizationAId = organizationA.id;
   organizationBId = organizationB.id;
 
+  const primaryStageA = await prisma.educationalStage.create({
+    data: {
+      organizationId: organizationAId,
+      code: 'primary',
+      nameEn: 'Primary',
+      nameAr: 'الابتدائي',
+      displayOrder: 1,
+    },
+  });
+  const secondaryStageA = await prisma.educationalStage.create({
+    data: {
+      organizationId: organizationAId,
+      code: 'secondary',
+      nameEn: 'Secondary',
+      nameAr: 'الثانوي',
+      displayOrder: 3,
+    },
+  });
+  const primaryStageB = await prisma.educationalStage.create({
+    data: {
+      organizationId: organizationBId,
+      code: 'primary',
+      nameEn: 'Primary',
+      nameAr: 'الابتدائي',
+      displayOrder: 1,
+    },
+  });
+  primaryStageAId = primaryStageA.id;
+  secondaryStageAId = secondaryStageA.id;
+  primaryStageBId = primaryStageB.id;
+
   const branchA = await prisma.branch.create({
     data: {
       organizationId: organizationAId,
       code: `BR-${suffix}`,
       nameEn: 'Main Branch',
       nameAr: 'الفرع الرئيسي',
-      stages: { create: [{ stage: 'primary' }, { stage: 'secondary' }] },
     },
+  });
+  await prisma.branchStage.createMany({
+    data: [
+      { organizationId: organizationAId, branchId: branchA.id, stageId: primaryStageAId },
+      { organizationId: organizationAId, branchId: branchA.id, stageId: secondaryStageAId },
+    ],
   });
   const branchB = await prisma.branch.create({
     data: {
@@ -152,7 +191,13 @@ describe('SQLite local-first database', () => {
     ).rejects.toThrow();
 
     await expect(
-      prisma.branchStage.create({ data: { branchId: branchAId, stage: 'university' } }),
+      prisma.branchStage.create({
+        data: {
+          organizationId: organizationAId,
+          branchId: branchAId,
+          stageId: primaryStageBId,
+        },
+      }),
     ).rejects.toThrow();
 
     await expect(

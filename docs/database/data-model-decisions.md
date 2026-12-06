@@ -275,13 +275,37 @@ These are design requirements for Phase 2–5; they are not implemented in the P
 
 No student, attendance, examination, finance, or accounting table is added by Task 008.
 
+## 12.2 Task 009 academic structure model
+
+- `EducationalStage` is configurable organization data, not a hardcoded enum. The default starter
+  catalog (Kindergarten, Primary, Preparatory, Secondary) is seeded for existing organizations and
+  created during first bootstrap, but administrators can edit it.
+- `Grade` belongs to one `EducationalStage` and is organization-wide. It is not duplicated per
+  branch; a branch offers stages through `BranchStage`.
+- `AcademicYear` is organization-wide. A partial unique index permits at most one active year per
+  organization. `AcademicTerm` belongs to one year, must stay inside the year dates, and terms in the
+  same year must not overlap. The service and database triggers enforce these rules. These are
+  configuration validations, not promotion rules.
+- `Classroom` belongs to one branch. `Section` belongs to one branch, one academic year, and one
+  grade, with an optional classroom. The service requires the grade's stage to be offered by the
+  branch. Section capacity must be positive; reducing capacity below `enrolled_count` is rejected.
+- `AcademicCalendarEvent` may be organization-wide (`branch_id = NULL`) or branch-specific. Event
+  dates are inclusive; the database only enforces `ends_on >= starts_on` because a one-day event is
+  valid.
+- `SchoolCalendar` and `SchoolCalendarDay` store a branch working week. Weekday numbers are 0–6 and
+  at least one working day is required. This is not a timetable, holiday policy, or attendance rule.
+- All academic configuration rows use organization and branch composite foreign keys where
+  applicable. No academic table stores money. Future finance tables must use exact decimal/integer
+  representations and immutable exchange-rate snapshots; no such workflow is implemented here.
+- No student, guardian, enrollment, attendance, examination, or financial table is added by Task 009.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).
 - Exchange-rate provider, snapshot schema, and revaluation policy.
 - Student/guardian identity and privacy retention.
 - Multi-organization identities, MFA/SSO, and a break-glass recovery CLI.
-- Branch-specific academic calendars and grading rules.
+- Grading, promotion, holiday, and attendance rules by branch/jurisdiction.
 - Tax, accounting, and legal rules by jurisdiction.
 - Upload virus scanning and retention.
 - Backup encryption and off-device retention.
@@ -291,8 +315,9 @@ No student, attendance, examination, finance, or accounting table is added by Ta
 
 - Database decision: SQLite remains selected conditionally. See
   [final-database-decision.md](final-database-decision.md).
-- Actual schema: foundation tables plus Task 007 identity/security tables. See
-  [schema-overview.md](schema-overview.md) and [data-dictionary.md](data-dictionary.md).
+- Actual schema: foundation tables, Task 007 identity/security tables, Task 008 user/profile
+  tables, and Task 009 academic structure tables. See [schema-overview.md](schema-overview.md) and
+  [data-dictionary.md](data-dictionary.md).
 - Constraints, triggers, and indexes: [constraints-and-indexes.md](constraints-and-indexes.md).
 - Multi-currency integrity: [multi-currency-data-integrity.md](multi-currency-data-integrity.md).
 - Migration procedure: [migration-strategy.md](migration-strategy.md).

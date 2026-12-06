@@ -3,12 +3,14 @@
 A bilingual (Arabic and English), multi-branch school management platform for Kindergarten,
 Primary, Preparatory, and Secondary stages.
 
-> **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management.**
+> **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
+> Task 009 academic structure.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
-> server-side sessions, permission-based authorization, CSRF protection, and a basic security
-> administration interface are implemented. Student, attendance, examination, finance, accounting,
-> HR, and portal workflows are not implemented. Phase 1 must not start without explicit approval.
+> server-side sessions, permission-based authorization, CSRF protection, a security administration
+> interface, and the academic structure configuration module are implemented. Student enrollment,
+> attendance, examination, finance, accounting, HR, and portal workflows are not implemented.
+> Phase 1b must not start without explicit approval.
 
 ## Active architecture
 
@@ -24,6 +26,29 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 009 delivers
+
+- Configurable academic structure for the school: organization profile view, branches with offered
+  stages, academic years, academic terms, educational stages, grades, classrooms, sections, academic
+  calendar events, and branch working days.
+- Prisma models and a committed SQLite migration for `EducationalStage`, `Grade`, `Classroom`,
+  `Section`, `AcademicTerm`, `SchoolCalendar`, and `AcademicCalendarEvent`, with organization and
+  branch foreign keys, composite uniqueness, and date/capacity check constraints.
+- One-active-academic-year enforcement, non-overlapping terms inside a year, section capacity versus
+  enrolled count, and branch-stage consistency for section grades.
+- Permission-checked service layer and REST route handlers under
+  `/api/v1/admin/academic/*`, with CSRF and same-origin checks on writes.
+- Bilingual admin UI under `/{locale}/admin`: school profile, branches, academic years, terms,
+  stages, grades, sections, classrooms, academic calendar, and branch academic settings.
+- Arabic and English labels for the new screens with RTL/LTR layout support.
+- Integration tests for academic CRUD, term overlap rejection, capacity protection, grade-stage
+  moves with existing sections, calendar settings, and branch-scoped access.
+- Academic audit events for configuration changes.
+
+Task 009 does not implement student enrollment, attendance, examinations, grading rules, finance,
+accounting, payroll, portals, cloud deployment, or offline synchronization. The working-days
+setting is configuration only; timetable generation is not implemented.
 
 ## What Task 008 delivers
 
@@ -101,6 +126,7 @@ the transitive `prebuild-install` dependency used by `better-sqlite3`; it is not
 │       ├── app              # App Router pages and API routes
 │       ├── components       # Login, setup, admin console, user/role/profile administration
 │       ├── lib              # Database, storage, audit, status, environment
+│       │   ├── academic     # Academic structure defaults, schemas, service, HTTP helpers
 │       │   └── security     # Authentication, sessions, CSRF, RBAC, admin services
 │       ├── load-test        # Synthetic database workload harness
 │       ├── prisma           # SQLite schema and committed migrations
@@ -219,6 +245,7 @@ requires `-AllowAuthenticated` plus a trusted private network.
 | `POST /api/v1/auth/password`       | Authenticated password change; requires CSRF.                             |
 | `POST /api/v1/auth/reset-password` | Consume a one-time administrator-issued reset token.                      |
 | `/api/v1/admin/*`                  | Permission-checked user, role, branch, session, and audit administration. |
+| `/api/v1/admin/academic/*`         | Permission-checked academic structure, calendar, and settings routes.     |
 | `POST /api/v1/attachments`         | Authenticated multipart upload with optional `branchId` and `file`.       |
 | `GET /api/v1/attachments/:id`      | Authenticated download with optional `branchId` query parameter.          |
 

@@ -16,24 +16,38 @@
 
 The migration seeds these global permission rows:
 
-| Code                       | Module           | Action |
-| -------------------------- | ---------------- | ------ |
-| `security.user.view`       | security.user    | view   |
-| `security.user.create`     | security.user    | create |
-| `security.user.update`     | security.user    | update |
-| `security.user.deactivate` | security.user    | manage |
-| `security.user.manage`     | security.user    | manage |
-| `security.user.lock`       | security.user    | manage |
-| `security.user.profile`    | security.user    | manage |
-| `security.role.manage`     | security.role    | manage |
-| `security.role.copy`       | security.role    | manage |
-| `security.session.manage`  | security.session | manage |
-| `security.audit.view`      | security.audit   | view   |
-| `security.branch.manage`   | security.branch  | manage |
-| `organization.view`        | organization     | view   |
-| `branch.view`              | branch           | view   |
-| `attachment.view`          | attachment       | view   |
-| `attachment.create`        | attachment       | create |
+| Code                         | Module              | Action                       |
+| ---------------------------- | ------------------- | ---------------------------- |
+| `security.user.view`         | security.user       | view                         |
+| `security.user.create`       | security.user       | create                       |
+| `security.user.update`       | security.user       | update                       |
+| `security.user.deactivate`   | security.user       | manage                       |
+| `security.user.manage`       | security.user       | manage                       |
+| `security.user.lock`         | security.user       | manage                       |
+| `security.user.profile`      | security.user       | manage                       |
+| `security.role.manage`       | security.role       | manage                       |
+| `security.role.copy`         | security.role       | manage                       |
+| `security.session.manage`    | security.session    | manage                       |
+| `security.audit.view`        | security.audit      | view                         |
+| `security.branch.manage`     | security.branch     | manage                       |
+| `organization.view`          | organization        | view                         |
+| `branch.view`                | branch              | view                         |
+| `attachment.view`            | attachment          | view                         |
+| `attachment.create`          | attachment          | create                       |
+| `organization.branch.manage` | organization.branch | manage                       |
+| `academic.year.*`            | academic.year       | view, create, update, manage |
+| `academic.term.*`            | academic.term       | view, create, update, manage |
+| `academic.stage.*`           | academic.stage      | view, create, update, manage |
+| `academic.grade.*`           | academic.grade      | view, create, update, manage |
+| `academic.section.*`         | academic.section    | view, create, update, manage |
+| `academic.classroom.*`       | academic.classroom  | view, create, update, manage |
+| `academic.calendar.*`        | academic.calendar   | view, create, update, manage |
+| `academic.settings.manage`   | academic.settings   | manage                       |
+
+`academic.*.view` permissions are read-only. Organization-wide academic writes also require
+`all_branches`; branch-scoped writes require `UserBranchAccess` to the target branch. The `manage`
+action is used for activate/archive operations. `organization.branch.manage` controls branch
+create/update, while `security.branch.manage` controls user branch-access administration.
 
 Roles are organization-scoped. `RolePermission` links a role to permissions. `UserRole` uses a
 composite `(organization_id, user_id, role_id)` key so a role from another organization cannot be
@@ -44,7 +58,8 @@ assigned. `UserBranchAccess` uses composite organization/user and organization/b
 Bootstrap creates two system roles in the organization:
 
 - `administrator`: every seeded permission, `is_system=true`.
-- `staff`: `organization.view`, `branch.view`, and `attachment.view`, `is_system=true`.
+- `staff`: `organization.view`, `branch.view`, `attachment.view`, and the academic `*.view`
+  permissions, `is_system=true`. Branch scope still limits what staff can see.
 
 System roles cannot be modified through the API. Additional non-system roles can be created with a
 subset of the actor's permissions.
@@ -70,29 +85,51 @@ subset of the actor's permissions.
 
 ## Admin endpoints
 
-| Route                                             | Permission                                                |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| `GET/POST /api/v1/admin/users`                    | `security.user.view` / `security.user.create`             |
-| `GET/PATCH /api/v1/admin/users/:id`               | `security.user.view` / `security.user.update` plus manage |
-| `POST /api/v1/admin/users/:id/roles`              | `security.user.manage`                                    |
-| `POST /api/v1/admin/users/:id/branches`           | `security.user.manage`                                    |
-| `POST/DELETE /api/v1/admin/users/:id/lock`        | `security.user.lock`                                      |
-| `GET /api/v1/admin/users/:id/activity`            | `security.audit.view`                                     |
-| `POST /api/v1/admin/users/:id/password-reset`     | `security.user.manage`                                    |
-| `GET /api/v1/admin/users/:id/sessions`            | `security.session.manage`                                 |
-| `POST /api/v1/admin/users/:id/sessions/revoke`    | `security.session.manage`                                 |
-| `POST /api/v1/admin/sessions/:id/revoke`          | `security.session.manage`                                 |
-| `GET /api/v1/admin/sessions`                      | `security.session.manage`                                 |
-| `GET/POST /api/v1/admin/roles`                    | `security.role.manage`                                    |
-| `PATCH /api/v1/admin/roles/:id`                   | `security.role.manage`                                    |
-| `POST /api/v1/admin/roles/:id/copy`               | `security.role.copy` and `security.role.manage`           |
-| `PATCH /api/v1/admin/roles/:id/status`            | `security.role.manage`                                    |
-| `GET/POST /api/v1/admin/profiles`                 | `security.user.profile`                                   |
-| `POST/DELETE /api/v1/admin/profiles/:id/students` | `security.user.profile`                                   |
-| `GET /api/v1/admin/dashboard`                     | `security.user.view`                                      |
-| `GET /api/v1/admin/branches`                      | `branch.view`                                             |
-| `GET /api/v1/admin/permissions`                   | `security.role.manage`                                    |
-| `GET /api/v1/admin/audit`                         | `security.audit.view`                                     |
+| Route                                              | Permission                                                |
+| -------------------------------------------------- | --------------------------------------------------------- |
+| `GET/POST /api/v1/admin/users`                     | `security.user.view` / `security.user.create`             |
+| `GET/PATCH /api/v1/admin/users/:id`                | `security.user.view` / `security.user.update` plus manage |
+| `POST /api/v1/admin/users/:id/roles`               | `security.user.manage`                                    |
+| `POST /api/v1/admin/users/:id/branches`            | `security.user.manage`                                    |
+| `POST/DELETE /api/v1/admin/users/:id/lock`         | `security.user.lock`                                      |
+| `GET /api/v1/admin/users/:id/activity`             | `security.audit.view`                                     |
+| `POST /api/v1/admin/users/:id/password-reset`      | `security.user.manage`                                    |
+| `GET /api/v1/admin/users/:id/sessions`             | `security.session.manage`                                 |
+| `POST /api/v1/admin/users/:id/sessions/revoke`     | `security.session.manage`                                 |
+| `POST /api/v1/admin/sessions/:id/revoke`           | `security.session.manage`                                 |
+| `GET /api/v1/admin/sessions`                       | `security.session.manage`                                 |
+| `GET/POST /api/v1/admin/roles`                     | `security.role.manage`                                    |
+| `PATCH /api/v1/admin/roles/:id`                    | `security.role.manage`                                    |
+| `POST /api/v1/admin/roles/:id/copy`                | `security.role.copy` and `security.role.manage`           |
+| `PATCH /api/v1/admin/roles/:id/status`             | `security.role.manage`                                    |
+| `GET/POST /api/v1/admin/profiles`                  | `security.user.profile`                                   |
+| `POST/DELETE /api/v1/admin/profiles/:id/students`  | `security.user.profile`                                   |
+| `GET /api/v1/admin/dashboard`                      | `security.user.view`                                      |
+| `GET /api/v1/admin/branches`                       | `branch.view`                                             |
+| `GET /api/v1/admin/permissions`                    | `security.role.manage`                                    |
+| `GET /api/v1/admin/audit`                          | `security.audit.view`                                     |
+| `GET/POST /api/v1/admin/academic/years`            | `academic.year.view` / `academic.year.create`             |
+| `PATCH /api/v1/admin/academic/years/:id`           | `academic.year.update`                                    |
+| `POST /api/v1/admin/academic/years/:id/activate`   | `academic.year.activate`                                  |
+| `GET/POST /api/v1/admin/academic/terms`            | `academic.term.view` / `academic.term.create`             |
+| `PATCH /api/v1/admin/academic/terms/:id`           | `academic.term.update`                                    |
+| `POST /api/v1/admin/academic/terms/:id/archive`    | `academic.term.archive`                                   |
+| `GET/POST /api/v1/admin/academic/stages`           | `academic.stage.view` / `academic.stage.create`           |
+| `PATCH /api/v1/admin/academic/stages/:id`          | `academic.stage.update`                                   |
+| `GET/POST /api/v1/admin/academic/grades`           | `academic.grade.view` / `academic.grade.create`           |
+| `PATCH /api/v1/admin/academic/grades/:id`          | `academic.grade.update`                                   |
+| `GET/POST /api/v1/admin/academic/branches`         | `branch.view` / `organization.branch.manage`              |
+| `PATCH /api/v1/admin/academic/branches/:id`        | `organization.branch.manage`                              |
+| `GET/POST /api/v1/admin/academic/classrooms`       | `academic.classroom.view` / `academic.classroom.create`   |
+| `PATCH /api/v1/admin/academic/classrooms/:id`      | `academic.classroom.update`                               |
+| `GET/POST /api/v1/admin/academic/sections`         | `academic.section.view` / `academic.section.create`       |
+| `PATCH /api/v1/admin/academic/sections/:id`        | `academic.section.update`                                 |
+| `POST /api/v1/admin/academic/sections/:id/archive` | `academic.section.archive`                                |
+| `GET/POST /api/v1/admin/academic/calendar`         | `academic.calendar.view` / `academic.calendar.create`     |
+| `PATCH /api/v1/admin/academic/calendar/:id`        | `academic.calendar.update`                                |
+| `POST /api/v1/admin/academic/calendar/:id/archive` | `academic.calendar.archive`                               |
+| `GET/PUT /api/v1/admin/academic/settings`          | `academic.calendar.view` / `academic.settings.manage`     |
+| `GET /api/v1/admin/academic/organization`          | `organization.view`                                       |
 
 Every unsafe route additionally requires the CSRF token.
 
