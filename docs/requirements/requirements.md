@@ -26,14 +26,14 @@ of one school organization. Arabic and English are first-class languages from da
 
 ### 3.1 Foundation
 
-| ID    | Requirement                        | Acceptance                                                                                                                                    |
-| ----- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| F-001 | npm-workspaces TypeScript monorepo | Root `package.json` defines `packages/*` and `apps/web`; shared packages build before the app.                                                |
-| F-002 | Single local application           | `apps/web` starts with `npm run dev` or `npm run start`; no separate API process is required.                                                 |
-| F-003 | Health endpoints                   | `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status` respond with JSON. Readiness returns 503 when SQLite is unreachable. |
-| F-004 | Smoke and integration tests        | Tests cover health routes, SQLite foreign keys, tenant scoping, attachments, audit, backup, and concurrency.                                  |
-| F-005 | Windows operations                 | Batch files start, stop, and back up the application.                                                                                         |
-| F-006 | CI                                 | GitHub Actions runs install, format check, lint, typecheck, tests, concurrency check, and build with read-only permissions.                   |
+| ID    | Requirement                        | Acceptance                                                                                                                                                       |
+| ----- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-001 | npm-workspaces TypeScript monorepo | Root `package.json` defines `packages/*` and `apps/web`; shared packages build before the app.                                                                   |
+| F-002 | Single local application           | `apps/web` starts with `npm run dev` or `npm run start`; no separate API process is required.                                                                    |
+| F-003 | Health endpoints                   | `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status` respond with JSON. Readiness returns 503 when SQLite is unreachable.                    |
+| F-004 | Smoke and integration tests        | Tests cover health routes, SQLite foreign keys, tenant scoping, attachments, audit, backup, and concurrency.                                                     |
+| F-005 | Windows operations                 | Batch files start, stop, and back up the application.                                                                                                            |
+| F-006 | CI                                 | GitHub Actions runs install, format check, lint, typecheck, tests, concurrency check, a short 10/15/20-session load smoke, and build with read-only permissions. |
 
 ### 3.2 Bilingual UI
 
@@ -122,10 +122,22 @@ of one school organization. Arabic and English are first-class languages from da
 
 ### 4.4 Performance and capacity
 
-- Target: one school laptop, a small number of concurrent LAN users, and modest document volume.
-- SQLite WAL supports concurrent readers and short serialized writes.
+- Target: one Windows 11 school laptop and **10–20 simultaneously active authenticated LAN users**.
+- All clients use a browser and the central application server; clients never open the database file.
+- SQLite WAL supports concurrent readers and short serialized writes. Writes must use short
+  transactions and `BEGIN IMMEDIATE` where read-then-write is required.
+- `SQLITE_BUSY` and `SQLITE_LOCKED` must be retried with bounded backoff, not surfaced as silent
+  failures. The production retry helper is `apps/web/lib/sqlite-retry.ts`.
+- Financial writes must use unique idempotency keys; student/attendance updates must use optimistic
+  version checks or equivalent conflict handling.
+- A synthetic 10/15/20-session database benchmark passed on 2026-12-06. It covered searches,
+  updates, attendance, invoices, payments, reports, uploads, concurrent reads/writes, and online
+  backup/restore. Evidence is in `docs/testing/concurrency-load-tests.md`.
+- This is **not** yet an authenticated application/business load test. Authentication, student,
+  attendance, invoice, and payment endpoints do not exist in Phase 0. Re-run the workload against
+  those real endpoints on the target laptop before school deployment.
 - No performance claim is made for large multi-school SaaS workloads.
-- Monitor database and backup folder growth; define retention with the school.
+- Monitor database, WAL, upload, and backup folder growth; define retention with the school.
 
 ### 4.5 Portability
 
@@ -161,6 +173,11 @@ Phase 0 is accepted when:
 9. Documentation matches the actual local-first implementation and does not claim unimplemented
    features.
 10. No secrets, database files, uploads, or backups are committed.
+11. The synthetic 10/15/20-session workload reports zero errors, lost updates, duplicate financial
+    rows, scope violations, integrity failures, and successful backup/restore.
+12. **Deployment gate, not yet met:** the same workload must pass against authenticated real
+    student/attendance/invoice/payment/report/upload endpoints on the target Windows 11 laptop.
+    Until then the system is not school-ready and must not be declared deployment-ready.
 
 ## 7. Open decisions
 

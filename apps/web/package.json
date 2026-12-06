@@ -17,7 +17,8 @@
     "db:setup": "prisma generate && node scripts/prepare-data.mjs && prisma migrate deploy",
     "backup": "node scripts/prepare-data.mjs && node scripts/backup.mjs",
     "test:concurrency": "node scripts/sqlite-concurrency-check.mjs",
-    "verify:backup": "node scripts/backup.mjs --verify"
+    "verify:backup": "node scripts/backup.mjs --verify",
+    "test:load": "node load-test/runner.mjs"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",

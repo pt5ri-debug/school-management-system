@@ -2,6 +2,7 @@ import 'server-only';
 import { prisma } from './db';
 import { recordAuditEvent } from './audit';
 import { deleteUpload, readUpload, saveUpload, StorageError } from './storage';
+import { withSqliteRetry } from './sqlite-retry';
 
 export class AttachmentError extends Error {
   constructor(
@@ -32,19 +33,23 @@ export interface AttachmentView {
 }
 
 export async function createAttachment(input: CreateAttachmentInput): Promise<AttachmentView> {
-  const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { id: true },
-  });
+  const organization = await withSqliteRetry(() =>
+    prisma.organization.findUnique({
+      where: { id: input.organizationId },
+      select: { id: true },
+    }),
+  );
   if (!organization) {
     throw new AttachmentError('invalid-scope', 'Organization was not found');
   }
 
   if (input.branchId) {
-    const branch = await prisma.branch.findFirst({
-      where: { id: input.branchId, organizationId: input.organizationId },
-      select: { id: true },
-    });
+    const branch = await withSqliteRetry(() =>
+      prisma.branch.findFirst({
+        where: { id: input.branchId, organizationId: input.organizationId },
+        select: { id: true },
+      }),
+    );
     if (!branch) {
       throw new AttachmentError('invalid-scope', 'Branch does not belong to the organization');
     }
@@ -66,29 +71,31 @@ export async function createAttachment(input: CreateAttachmentInput): Promise<At
   }
 
   try {
-    const attachment = await prisma.$transaction(async (tx) => {
-      const created = await tx.attachment.create({
-        data: {
+    const attachment = await withSqliteRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const created = await tx.attachment.create({
+          data: {
+            organizationId: input.organizationId,
+            branchId: input.branchId ?? null,
+            originalName: stored.originalName,
+            storedName: stored.storedName,
+            mimeType: stored.mimeType,
+            sizeBytes: stored.sizeBytes,
+            sha256: stored.sha256,
+            storagePath: stored.storagePath,
+          },
+        });
+        await recordAuditEvent(tx, {
           organizationId: input.organizationId,
           branchId: input.branchId ?? null,
-          originalName: stored.originalName,
-          storedName: stored.storedName,
-          mimeType: stored.mimeType,
-          sizeBytes: stored.sizeBytes,
-          sha256: stored.sha256,
-          storagePath: stored.storagePath,
-        },
-      });
-      await recordAuditEvent(tx, {
-        organizationId: input.organizationId,
-        branchId: input.branchId ?? null,
-        action: 'attachment.created',
-        entityType: 'attachment',
-        entityId: created.id,
-        details: { mimeType: created.mimeType, sizeBytes: created.sizeBytes },
-      });
-      return created;
-    });
+          action: 'attachment.created',
+          entityType: 'attachment',
+          entityId: created.id,
+          details: { mimeType: created.mimeType, sizeBytes: created.sizeBytes },
+        });
+        return created;
+      }),
+    );
 
     return {
       id: attachment.id,
@@ -110,9 +117,11 @@ export async function getAttachment(
   id: string,
   scope: { organizationId: string; branchId?: string },
 ): Promise<{ view: AttachmentView; bytes: Buffer }> {
-  const attachment = await prisma.attachment.findFirst({
-    where: { id, organizationId: scope.organizationId },
-  });
+  const attachment = await withSqliteRetry(() =>
+    prisma.attachment.findFirst({
+      where: { id, organizationId: scope.organizationId },
+    }),
+  );
 
   if (!attachment) {
     throw new AttachmentError('not-found', 'Attachment was not found');

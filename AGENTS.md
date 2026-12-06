@@ -48,6 +48,7 @@ npm run typecheck
 npm run test
 npm run test:sqlite
 npm run test:concurrency
+npm run test:load -- --users 10,15,20 --iterations 1000
 npm run format:check
 npm run backup
 npm run verify:backup
@@ -121,7 +122,9 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 - Cover tenant isolation, foreign keys, validation failures, attachment access boundaries, audit
   events, and backup integrity when changing those areas.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
-  `npm run build` before opening a pull request.
+  `npm run build` before opening a pull request. Run `npm run test:load -- --users 10,15,20
+--iterations 1000` when changing database concurrency, locking, transactions, or financial
+  idempotency behavior.
 - Do not claim a feature is implemented if its test or runtime path has not been exercised.
 
 ## Branch and pull-request workflow
@@ -155,6 +158,9 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 - One application instance is assumed for writes; SQLite WAL supports concurrent readers and
   short serialized writes, not horizontally scaled writers.
 - LAN clients are unauthenticated. Use only a trusted private network.
+- The synthetic 10/15/20-session database benchmark passed, but it is not an authenticated
+  application or business-module load test. Do not claim the school deployment is ready until the
+  real authenticated endpoints pass on the target Windows laptop.
 
 ## Documentation map
 
@@ -162,5 +168,8 @@ Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
 - `docs/architecture/architecture.md` — system structure and boundaries.
 - `docs/requirements/requirements.md` — Phase 0 requirements and acceptance criteria.
 - `docs/architecture/deployment-strategy.md` — local-only deployment and limitations.
-- `docs/database/data-model-decisions.md` — schema and money/currency decisions.
+- `docs/database/data-model-decisions.md` — schema, money/currency, concurrency and idempotency
+  decisions.
+- `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
+  recommendation.
 - `docs/roadmap/implementation-phases.md` — phased plan.

@@ -45,7 +45,11 @@ offline replica of a cloud system.
 - Windows batch entry points for start, stop, and backup.
 - A least-privilege GitHub Actions workflow for install, lint, typecheck, tests, concurrency check,
   and build.
-- Documentation for architecture, requirements, deployment, data-model decisions, and the roadmap.
+- A reproducible synthetic SQLite workload harness for 10, 15, and 20 concurrent sessions. It is a
+  database-level benchmark, not an authenticated application load test; see
+  [docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
+- Documentation for architecture, requirements, deployment, data-model decisions, testing, and the
+  roadmap.
 
 ## Technology stack
 
@@ -83,6 +87,7 @@ deprecated or experimental packages directly.
 │       ├── app              # App Router pages and API routes
 │       ├── components       # Small UI components
 │       ├── lib              # Database, storage, audit, status and environment helpers
+│       ├── load-test        # Synthetic 10/15/20-session SQLite workload harness
 │       ├── prisma           # SQLite schema and migration
 │       ├── scripts          # Backup, verification and concurrency checks
 │       └── tests            # Vitest route and SQLite integration tests
@@ -208,13 +213,39 @@ npm run typecheck
 npm run test
 npm run test:sqlite
 npm run test:concurrency
+npm run test:load -- --users 10,15,20 --iterations 1000
 npm run build
 ```
 
 `npm run test` runs the shared package tests and the web route/SQLite integration tests. The SQLite
 integration test applies the real migration to a temporary database and covers foreign keys, tenant
-scoping, attachments, audit events, and backup verification. `npm run test:concurrency` runs four
-separate processes writing to one WAL-mode SQLite database.
+scoping, attachments, audit events, busy retry behavior, and backup verification.
+`npm run test:concurrency` runs four separate processes writing to one WAL-mode SQLite database.
+`npm run test:load` runs the synthetic mixed-workload harness and writes a JSON report when
+`--report` is supplied.
+
+### Concurrency and capacity validation
+
+The target deployment is one Windows 11 laptop serving 10–20 active LAN browsers. The application
+uses SQLite WAL, a 5-second busy timeout, short transactions, and an application-level retry helper
+for `SQLITE_BUSY` / `SQLITE_LOCKED`. The synthetic harness uses `BEGIN IMMEDIATE` for its
+read-then-write transactions; future production modules must do the same.
+
+A synthetic benchmark was run on 2026-12-06 with 10, 15, and 20 worker sessions, 1,000 operations
+per session, and a 65% write mix covering student searches, student updates, attendance upserts,
+invoice creation, payment recording, financial report reads, and document uploads. Results on the
+execution host (4 vCPU AMD EPYC, 15.6 GiB RAM, Linux) were:
+
+| Sessions | Operations | Duration | p95   | p99    | Errors | Lost updates | Duplicate invoices/payments | Backup + restore |
+| -------- | ---------- | -------- | ----- | ------ | ------ | ------------ | --------------------------- | ---------------- |
+| 10       | 10,000     | 1.83 s   | 3.5ms | 19.3ms | 0      | 0            | 0 / 0                       | Passed           |
+| 15       | 15,000     | 2.76 s   | 4.3ms | 34.0ms | 0      | 0            | 0 / 0                       | Passed           |
+| 20       | 20,000     | 3.58 s   | 5.8ms | 37.6ms | 0      | 0            | 0 / 0                       | Passed           |
+
+This is **database-level synthetic evidence**, not proof that the future authenticated student and
+finance application will meet the target. Authentication and those business modules are not
+implemented in Phase 0. The full methodology, raw evidence, and limitations are in
+[docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
 
 ## Backup and restore
 
@@ -238,6 +269,18 @@ To restore, stop the application, copy the backup's `school.db` over the configu
 copy the backup's `uploads/` over the configured upload folder, and restart. Keep the old database
 until the restored copy has been verified. Backups are local files; copy them to a separate drive
 according to the school's retention policy.
+
+## Database recommendation
+
+SQLite is the recommended database for the current 10–20-user local-LAN profile, subject to the
+Phase 1 application-level tests below. The synthetic WAL benchmark passed with zero errors, lost
+updates, duplicate financial rows, or tenant-scope violations. PostgreSQL is not justified yet; it
+should be evaluated only if the authenticated application workload fails on the target Windows
+laptop or if the deployment grows beyond a single application instance.
+
+Before school deployment, repeat the workload test on the target laptop with the real authenticated
+student, attendance, invoice, payment, report, and upload endpoints. Until that test passes, the
+system is **not** declared school-ready.
 
 ## Deployment profile
 
@@ -270,5 +313,6 @@ describe or implement synchronization before that design exists.
 - [Requirements](docs/requirements/requirements.md)
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
 - [Data-model decisions](docs/database/data-model-decisions.md)
+- [Concurrency and load-test evidence](docs/testing/concurrency-load-tests.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)
 - [Agent instructions](AGENTS.md)

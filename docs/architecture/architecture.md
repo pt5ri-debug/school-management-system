@@ -45,7 +45,8 @@ There is no Redis or queue: Phase 0 has no asynchronous job requirement that jus
 | `packages/shared`     | School stages, money helpers, tenant scope helpers, health/status types.                |
 | `packages/i18n`       | Arabic and English dictionaries, locale constants, direction helpers.                   |
 | `packages/validation` | Zod schemas for locales, ISO 4217 codes, UUIDs, decimal strings, SQLite URLs.           |
-| `docs`                | Architecture, requirements, deployment, data model, roadmap.                            |
+| `apps/web/load-test`  | Synthetic 10/15/20-session SQLite mixed-workload harness. Not a production module.      |
+| `docs`                | Architecture, requirements, deployment, data model, testing, roadmap.                   |
 | `scripts/windows`     | PowerShell implementations used by the Windows batch entry points.                      |
 | `legacy`              | Archived PostgreSQL/NestJS/Docker stack. Not in workspaces.                             |
 
@@ -79,8 +80,46 @@ before creating the client. In development it reuses a global client across hot 
 
 SQLite is a single-file database. WAL mode allows concurrent readers and serialized short writes.
 The application assumes one application instance owns the database; horizontal multi-writer scaling
-is out of scope. The concurrency check exercises four processes writing through WAL and a busy
-timeout.
+is out of scope. Production writes use short Prisma transactions. `lib/sqlite-retry.ts` retries
+`SQLITE_BUSY` / `SQLITE_LOCKED` with bounded exponential backoff, and attachment creation retries
+the whole database transaction without re-saving the file. The four-process concurrency check covers
+WAL writes; the load-test harness covers 10/15/20 synthetic sessions.
+
+### 4.3.1 Concurrency validation and database recommendation
+
+`apps/web/load-test/` is a synthetic benchmark, not a production module. It creates a temporary
+database with representative student, attendance, invoice, payment, document, and audit tables; seeds
+two organizations and three branches; and runs 10, 15, or 20 worker processes. Each worker uses its
+own SQLite connection and performs a deterministic 65% write mix:
+
+- 25% student search;
+- 15% student update with optimistic version checks;
+- 15% attendance upsert;
+- 15% invoice creation with an idempotency key;
+- 15% payment recording with an idempotency key;
+- 10% financial report query;
+- 5% document upload.
+
+Write transactions use `BEGIN IMMEDIATE`; the harness retries busy/locked errors and verifies:
+foreign keys, integrity, lost student updates, duplicate invoices/payments, cross-organization and
+cross-branch probes, document/file counts, and an online backup plus restore.
+
+Final run on 2026-12-06 (4 vCPU AMD EPYC, 15.6 GiB RAM, Linux; Node 24.22.3; better-sqlite3
+12.6.0), 1,000 operations per session:
+
+| Sessions | Operations | Duration | p95   | p99    | Errors | Lost | Duplicate invoices/payments | Scope violations | Backup + restore |
+| -------- | ---------- | -------- | ----- | ------ | ------ | ---- | --------------------------- | ---------------- | ---------------- |
+| 10       | 10,000     | 1.83 s   | 3.5ms | 19.3ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+| 15       | 15,000     | 2.76 s   | 4.3ms | 34.0ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+| 20       | 20,000     | 3.58 s   | 5.8ms | 37.6ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+
+Recommendation: **retain SQLite for the 10–20-user single-laptop LAN profile**, with the caveats
+that only one application instance may own the database, transactions stay short, write contention
+is handled with `BEGIN IMMEDIATE` plus retry, and financial writes use unique idempotency keys. This
+evidence is database-level and synthetic; it does not validate authenticated application endpoints
+or the future student/finance modules. Re-run the workload against the real application on the target
+Windows laptop before declaring school readiness. PostgreSQL is not required by this evidence and
+should be evaluated only if the real workload fails or the deployment needs multiple writers.
 
 ### 4.4 Local files
 

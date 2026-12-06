@@ -68,7 +68,20 @@ The start script:
 - The start script binds to `0.0.0.0` so LAN clients can connect; this is intentional.
 - There is no TLS termination in Phase 0. Do not use this profile over an untrusted network.
 
-## 6. Security posture and constraints
+## 6. Capacity and database decision
+
+The target is 10–20 simultaneously active browsers on the private LAN. SQLite WAL, short
+transactions, `BEGIN IMMEDIATE` for read-then-write operations, and bounded busy/locked retries are
+required. A synthetic 10/15/20-session benchmark passed with zero errors, lost updates, duplicate
+financial rows, scope violations, or integrity failures, and with successful online backup/restore.
+See [the workload evidence](../testing/concurrency-load-tests.md).
+
+This is database-level evidence only. The real authenticated application and student/finance
+endpoints must be load-tested on the target Windows 11 laptop before deployment. PostgreSQL is not
+required for the current single-laptop profile; evaluate it only if the real workload fails or
+multiple application writers are required.
+
+## 7. Security posture and constraints
 
 Phase 0 has **no authentication or authorization**. Anyone who can reach port 3000 can call the
 available routes, including attachment upload/retrieval with a known organization and branch UUID.
@@ -83,7 +96,7 @@ real school data is entered:
 
 Do not expose the application to the public internet.
 
-## 7. Data locations and permissions
+## 8. Data locations and permissions
 
 Default relative locations:
 
@@ -100,7 +113,7 @@ Use `DATABASE_URL`, `UPLOAD_DIR`, and `BACKUP_DIR` to move data to another drive
 backups outside `apps/web/public/`. Grant write access only to the Windows account that runs the
 application. Do not place the database on a network share that multiple machines write to.
 
-## 8. Backup and restore
+## 9. Backup and restore
 
 `Backup-School-Data.bat` / `npm run backup` performs an online SQLite backup, checkpoints WAL into
 a standalone database file, copies uploads, writes a manifest with a SHA-256 hash and counts,
@@ -119,7 +132,7 @@ Restore outline:
 Copy backups to a separate physical drive or approved storage according to school policy. Phase 0
 does not encrypt backups.
 
-## 9. Upgrade procedure
+## 10. Upgrade procedure
 
 1. Stop the application.
 2. Back up the current database and uploads.
@@ -132,16 +145,18 @@ does not encrypt backups.
 
 Never run two application instances against the same SQLite file during an upgrade.
 
-## 10. Capacity and reliability expectations
+## 11. Capacity and reliability expectations
 
-- Intended for one school laptop and a small number of concurrent LAN users.
-- SQLite WAL supports concurrent readers and short serialized writes.
+- Intended for one school laptop and 10–20 active LAN browsers.
+- SQLite WAL supports concurrent readers and short serialized writes. The synthetic benchmark and
+  its limitations are documented in [the workload evidence](../testing/concurrency-load-tests.md).
 - The application assumes one writer process. Do not run multiple `next start` instances against
   the same database.
 - The laptop is a single point of failure. Backups and a documented restore procedure are required.
 - Disk space must cover the database, uploads, backups, and logs. Define retention with the school.
+- Authenticated application endpoints must be load-tested on the target laptop before deployment.
 
-## 11. Explicitly not implemented
+## 12. Explicitly not implemented
 
 - Cloud hosting or a cloud deployment profile.
 - Docker Compose or container orchestration in the active stack.
@@ -154,7 +169,7 @@ Never run two application instances against the same SQLite file during an upgra
 Cloud and local installations are separate deployment profiles until a separately designed and
 approved synchronization solution exists. Do not claim otherwise in documentation or UI.
 
-## 12. Future decision points
+## 13. Future decision points
 
 - Authentication and session management for LAN users.
 - TLS on the LAN.
