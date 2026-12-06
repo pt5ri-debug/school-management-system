@@ -130,9 +130,24 @@ points, zero, and values longer than 40 characters. The application still must:
 - ensure effective intervals do not overlap according to business policy;
 - copy the exact rate into future transaction snapshots.
 
-## 10. What is not enforced
+## 10. Task 007 security constraints and triggers
 
-- Cross-branch authorization roles: no role/session tables exist yet.
+- `users.email` is normalized lowercase and globally unique so login is unambiguous.
+- `users.password_hash` must be an Argon2id hash; `failed_login_count` and `locked_until` are
+  bounded.
+- `roles.code` and `permissions.code` use a lowercase module/action format.
+- `user_roles`, `user_branch_access`, `sessions`, and `password_reset_tokens` use composite
+  organization foreign keys so a row cannot cross organizations.
+- `sessions.token_hash` and `sessions.csrf_token_hash` must be 64-character lowercase hex; session
+  expiry ordering is checked.
+- `password_reset_tokens.token_hash` must be 64-character lowercase hex.
+- `login_attempts` and `audit_logs` reject `UPDATE`/`DELETE`; they are append-only.
+- `user_roles` and `user_branch_access` are composite-keyed to prevent duplicate assignments.
+
+## 11. What is not enforced
+
+- Cross-branch authorization roles are enforced in application code plus composite foreign keys;
+  database triggers do not implement the permission matrix.
 - Student enrollment uniqueness: no student/enrollment tables exist yet.
 - Payment idempotency and allocation balance: no invoice/payment tables exist yet.
 - Overlapping exchange-rate intervals: no approved business policy yet; application validation and

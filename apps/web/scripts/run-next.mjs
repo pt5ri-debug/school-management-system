@@ -19,20 +19,21 @@ if (mode !== 'dev' && mode !== 'start') {
 const host = (process.env.HOST?.trim() || '127.0.0.1').toLowerCase();
 const portText = process.env.PORT?.trim() || '3000';
 const port = Number(portText);
-const allowUnauthenticatedLan = process.env.ALLOW_UNAUTHENTICATED_LAN === 'true';
 const loopbackHosts = new Set(['127.0.0.1', 'localhost', '::1']);
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error(`Invalid PORT "${portText}". Use an integer between 1 and 65535.`);
   process.exit(2);
 }
-if (!loopbackHosts.has(host) && !allowUnauthenticatedLan) {
-  console.error(
-    `Refusing to bind to HOST="${host}" because authentication is not implemented.\n` +
-      'Use HOST=127.0.0.1 for local access, or explicitly set ' +
-      'ALLOW_UNAUTHENTICATED_LAN=true on a trusted private network.',
+if (!loopbackHosts.has(host) && process.env.ALLOW_UNAUTHENTICATED_LAN === 'true') {
+  console.warn(
+    'ALLOW_UNAUTHENTICATED_LAN is deprecated; authentication is now required for protected routes.',
   );
-  process.exit(1);
+}
+if (!loopbackHosts.has(host)) {
+  console.warn(
+    `Binding to ${host} for LAN access. Use only a trusted private network; HTTP does not encrypt traffic.`,
+  );
 }
 
 const nextBin = require.resolve('next/dist/bin/next');

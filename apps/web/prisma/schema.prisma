@@ -40,13 +40,19 @@ model Organization {
   roundingMode      String  @default("half_up") @map("rounding_mode")
   isActive          Boolean @default(true) @map("is_active")
 
-  baseCurrency      Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
-  enabledCurrencies OrganizationCurrency[]
-  branches          Branch[]
-  academicYears     AcademicYear[]
-  exchangeRates     ExchangeRate[]
-  attachments       Attachment[]
-  auditLogs         AuditLog[]
+  baseCurrency        Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  enabledCurrencies   OrganizationCurrency[]
+  branches            Branch[]
+  academicYears       AcademicYear[]
+  exchangeRates       ExchangeRate[]
+  attachments         Attachment[]
+  auditLogs           AuditLog[]
+  users               User[]
+  roles               Role[]
+  userRoles           UserRole[]
+  userBranchAccess    UserBranchAccess[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -82,10 +88,11 @@ model Branch {
   timeZone       String? @map("time_zone")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stages       BranchStage[]
-  attachments  Attachment[]
-  auditLogs    AuditLog[]
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages           BranchStage[]
+  attachments      Attachment[]
+  auditLogs        AuditLog[]
+  userBranchAccess UserBranchAccess[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -148,7 +155,190 @@ model ExchangeRate {
 
   @@unique([organizationId, baseCurrencyCode, quoteCurrencyCode, effectiveFrom])
   @@index([organizationId, effectiveFrom])
+  @@index([organizationId, quoteCurrencyCode, effectiveFrom])
   @@map("exchange_rates")
+}
+
+/// Local account. Users belong to exactly one organization in Phase 0.
+/// The email is normalized to lowercase by the application and globally unique so login is unambiguous.
+model User {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  email             String    @unique
+  nameEn            String    @map("name_en")
+  nameAr            String?   @map("name_ar")
+  passwordHash      String    @map("password_hash")
+  passwordChangedAt DateTime  @default(now()) @map("password_changed_at")
+  isActive          Boolean   @default(true) @map("is_active")
+  allBranches       Boolean   @default(false) @map("all_branches")
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  lockedUntil       DateTime? @map("locked_until")
+  lastLoginAt       DateTime? @map("last_login_at")
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  roles               UserRole[]
+  branchAccess        UserBranchAccess[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@index([lockedUntil])
+  @@map("users")
+}
+
+/// Organization-scoped role. Permissions are global reference rows.
+model Role {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  description    String?
+  isSystem       Boolean @default(false) @map("is_system")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("roles")
+}
+
+/// Global permission reference. Modules and actions are explicit strings, never role-name checks.
+model Permission {
+  id          String  @id @default(uuid())
+  code        String  @unique
+  module      String
+  action      String
+  nameEn      String  @map("name_en")
+  nameAr      String  @map("name_ar")
+  description String?
+
+  rolePermissions RolePermission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([module, action])
+  @@map("permissions")
+}
+
+model UserRole {
+  organizationId String @map("organization_id")
+  userId         String @map("user_id")
+  roleId         String @map("role_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+  role         Role         @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([organizationId, userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+/// Explicit branch access. Users with allBranches may access every branch in their organization.
+model UserBranchAccess {
+  organizationId String @map("organization_id")
+  userId         String @map("user_id")
+  branchId       String @map("branch_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([organizationId, userId, branchId])
+  @@index([branchId])
+  @@map("user_branch_access")
+}
+
+/// Server-managed session. Only SHA-256 hashes of the opaque token and CSRF token are stored.
+model Session {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  userId            String    @map("user_id")
+  tokenHash         String    @unique @map("token_hash")
+  csrfTokenHash     String    @map("csrf_token_hash")
+  lastSeenAt        DateTime  @default(now()) @map("last_seen_at")
+  idleExpiresAt     DateTime  @map("idle_expires_at")
+  absoluteExpiresAt DateTime  @map("absolute_expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  revokedReason     String?   @map("revoked_reason")
+  ipAddress         String?   @map("ip_address")
+  userAgent         String?   @map("user_agent")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, revokedAt])
+  @@index([organizationId, revokedAt])
+  @@index([idleExpiresAt])
+  @@map("sessions")
+}
+
+/// Append-only security log for login attempts, including unknown accounts.
+model LoginAttempt {
+  id             String  @id @default(uuid())
+  organizationId String? @map("organization_id")
+  userId         String? @map("user_id")
+  email          String
+  ipAddress      String? @map("ip_address")
+  userAgent      String? @map("user_agent")
+  success        Boolean
+  failureReason  String? @map("failure_reason")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([email, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("login_attempts")
+}
+
+/// One-time local password recovery token. Only its hash is stored; the raw token is shown once.
+model PasswordResetToken {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  userId         String    @map("user_id")
+  tokenHash      String    @unique @map("token_hash")
+  expiresAt      DateTime  @map("expires_at")
+  usedAt         DateTime? @map("used_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
 }
 
 /// Local filesystem attachment metadata. The file itself lives outside public/.
@@ -164,12 +354,13 @@ model Attachment {
   storagePath    String  @unique @map("storage_path")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([organizationId, createdAt])
   @@index([branchId, createdAt])
+  @@index([organizationId, branchId, createdAt])
   @@map("attachments")
 }
 
@@ -186,11 +377,12 @@ model AuditLog {
   details        String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([organizationId, createdAt])
   @@index([branchId, createdAt])
+  @@index([entityType, entityId, createdAt])
   @@map("audit_logs")
 }

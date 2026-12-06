@@ -60,12 +60,11 @@ The default `.env` is local-only:
 ```dotenv
 HOST=127.0.0.1
 PORT=3000
-ALLOW_UNAUTHENTICATED_LAN=false
 ```
 
-Open `http://localhost:3000`. The server refuses a non-loopback host unless the unauthenticated-LAN
-override is explicitly set. Do not use that override for real school data. See
-[LAN configuration](lan-configuration.md).
+Open `http://localhost:3000`. For a trusted LAN, set `HOST=0.0.0.0` or the private IPv4 address and
+configure `APP_ORIGIN`; protected routes require authentication. Plain HTTP is not encrypted. See
+[LAN security](../security/lan-security.md) and [LAN configuration](lan-configuration.md).
 
 ## 6. Daily operation
 

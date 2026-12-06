@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { uuidSchema } from '@sms/validation';
 import { AttachmentError, getAttachment } from '@/lib/attachments';
+import { assertBranchAccess, requirePermission } from '@/lib/security/authorization';
+import { jsonError } from '@/lib/security/errors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,23 +16,24 @@ function badRequest(message: string, status = 400): NextResponse {
 }
 
 export async function GET(request: Request, context: RouteContext): Promise<Response> {
-  const { id } = await context.params;
-  const url = new URL(request.url);
-  const organizationId = url.searchParams.get('organizationId') ?? '';
-  const branchId = url.searchParams.get('branchId') ?? undefined;
-
-  if (!uuidSchema.safeParse(id).success) {
-    return badRequest('Attachment id must be a UUID');
-  }
-  if (!uuidSchema.safeParse(organizationId).success) {
-    return badRequest('organizationId must be a UUID');
-  }
-  if (branchId && !uuidSchema.safeParse(branchId).success) {
-    return badRequest('branchId must be a UUID');
-  }
-
   try {
-    const { view, bytes } = await getAttachment(id, { organizationId, branchId });
+    const auth = await requirePermission(request, 'attachment.view');
+    const { id } = await context.params;
+    const url = new URL(request.url);
+    const branchId = url.searchParams.get('branchId') ?? undefined;
+
+    if (!uuidSchema.safeParse(id).success) {
+      return badRequest('Attachment id must be a UUID');
+    }
+    if (branchId && !uuidSchema.safeParse(branchId).success) {
+      return badRequest('branchId must be a UUID');
+    }
+    await assertBranchAccess(auth, branchId);
+
+    const { view, bytes } = await getAttachment(id, {
+      organizationId: auth.user.organizationId,
+      branchId,
+    });
     const fallbackName = view.originalName.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
     return new Response(new Uint8Array(bytes), {
       status: 200,
@@ -49,9 +52,6 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
         { status: error.status },
       );
     }
-    return NextResponse.json(
-      { error: 'attachment_failed', message: 'Attachment could not be read' },
-      { status: 500 },
-    );
+    return jsonError(error);
   }
 }

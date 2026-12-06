@@ -65,11 +65,8 @@ $hostName = $hostName.Trim().ToLowerInvariant()
 $loopbackHosts = @('127.0.0.1', 'localhost', '::1')
 $isLoopback = $loopbackHosts -contains $hostName
 $allowLan = (Read-DotEnvValue 'ALLOW_UNAUTHENTICATED_LAN') -eq 'true'
-
-if (-not $isLoopback -and -not $allowLan) {
-  $message = "HOST=$hostName would expose the application on the LAN, but authentication is not implemented.`n" +
-    "Use HOST=127.0.0.1 for local access. For isolated pre-authentication testing only, set ALLOW_UNAUTHENTICATED_LAN=true."
-  Fail $message
+if ($allowLan) {
+  Write-Host "ALLOW_UNAUTHENTICATED_LAN is deprecated; authentication is now required for protected routes." -ForegroundColor Yellow
 }
 
 $probeHost = if ($hostName -eq '0.0.0.0' -or $hostName -eq '::') { '127.0.0.1' } else { $hostName }
@@ -163,10 +160,10 @@ if (-not $isLoopback) {
     Write-Host "LAN:   no private IPv4 address was detected."
   }
   Write-Host ""
-  Write-Host "WARNING: LAN access is unauthenticated until Task 004. Use only a trusted private network." -ForegroundColor Yellow
+  Write-Host "WARNING: LAN access is enabled. Use only a trusted private network; HTTP does not encrypt traffic." -ForegroundColor Yellow
 } else {
   Write-Host "LAN:   disabled (local-only default)."
   Write-Host ""
-  Write-Host "LAN access is blocked until authentication is implemented and verified." -ForegroundColor Yellow
+  Write-Host "LAN access is disabled. Set HOST=0.0.0.0 for a trusted private LAN." -ForegroundColor Yellow
 }
 Write-Host "To stop: run Stop-School-System.bat"

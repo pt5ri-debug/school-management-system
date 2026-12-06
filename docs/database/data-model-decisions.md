@@ -27,21 +27,31 @@ school deployment.
 
 Phase 0 models only foundation configuration and local operations:
 
-| Model                  | Purpose                                                                   |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `Currency`             | ISO 4217 reference data and minor units.                                  |
-| `Organization`         | Tenant root, locale/time zone, base currency, precision, rounding.        |
-| `OrganizationCurrency` | Per-organization enabled currencies and precision overrides.              |
-| `Branch`               | A branch owned by exactly one organization; unique code per organization. |
-| `BranchStage`          | Join table for a branch's supported school stages.                        |
-| `AcademicYear`         | Organization-level academic year.                                         |
-| `ExchangeRate`         | Historical exact rate configuration scoped to one organization.           |
-| `Attachment`           | Local file metadata scoped to organization and optional branch.           |
-| `AuditLog`             | Append-only audit events scoped to organization and optional branch.      |
+| Model                  | Purpose                                                                     |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `Currency`             | ISO 4217 reference data and minor units.                                    |
+| `Organization`         | Tenant root, locale/time zone, base currency, precision, rounding.          |
+| `OrganizationCurrency` | Per-organization enabled currencies and precision overrides.                |
+| `Branch`               | A branch owned by exactly one organization; unique code per organization.   |
+| `BranchStage`          | Join table for a branch's supported school stages.                          |
+| `AcademicYear`         | Organization-level academic year.                                           |
+| `ExchangeRate`         | Historical exact rate configuration scoped to one organization.             |
+| `Attachment`           | Local file metadata scoped to organization and optional branch.             |
+| `AuditLog`             | Append-only audit events scoped to organization and optional branch.        |
+| `User`                 | Local account, one organization, Argon2id hash, lockout state, branch flag. |
+| `Role`                 | Organization-scoped role with English/Arabic names and system flag.         |
+| `Permission`           | Global permission catalog keyed by module/action code.                      |
+| `UserRole`             | Composite organization/user/role assignment.                                |
+| `RolePermission`       | Role-to-permission link.                                                    |
+| `UserBranchAccess`     | Explicit organization/user/branch access.                                   |
+| `Session`              | Server-side session with hashed token/CSRF values and expiry.               |
+| `LoginAttempt`         | Append-only authentication attempt log.                                     |
+| `PasswordResetToken`   | One-time local reset token stored as a hash.                                |
 
 Student, guardian, staff, attendance, examination, finance, accounting, payroll, and portal tables
-are intentionally absent. Do not add them without an approved phase. Task 006 adds only the
-foundation-level `ExchangeRate` configuration table; it does not add finance workflows.
+are intentionally absent. Do not add them without an approved phase. Task 006 added the
+foundation-level `ExchangeRate` configuration table; Task 007 adds identity, RBAC, session, login
+attempt, and password-reset tables. It does not add finance workflows or business modules.
 
 ## 3. Organization and branch scoping
 
@@ -61,9 +71,11 @@ foundation-level `ExchangeRate` configuration table; it does not add finance wor
 - Services must always include the organization scope. Branch writes must verify the branch belongs
   to the organization. Cross-scope reads return no data/404 rather than leaking existence.
 
-Cross-branch roles are not implemented. A future role-assignment model must explicitly grant a
-principal access to one or more branches within one organization; the current schema does not
-encode that authorization.
+Cross-branch authorization is implemented in Task 007. `UserRole` and `UserBranchAccess` use
+composite organization foreign keys. A user with `allBranches=false` can access only branches in
+`UserBranchAccess`; a user with `allBranches=true` can access any branch in their own organization.
+The application still verifies that the branch belongs to the user's organization before granting
+access.
 
 ## 4. Currency and money
 
@@ -151,11 +163,16 @@ convenience, but the transaction row must remain self-contained for audit and re
 
 ## 8. Audit log
 
-- `AuditLog` is append-only by convention; no update/delete route is exposed.
-- Phase 0 records attachment creation with organization, optional branch, action, entity type,
-  entity ID, and safe details (MIME type and size).
-- `actor_type` defaults to `system`; `actor_id` is null until authentication exists.
-- Do not put secrets, credentials, file contents, or sensitive personal data in `details`.
+- `AuditLog` is append-only; no update/delete route is exposed, and SQLite triggers reject direct
+  updates/deletes.
+- Task 007 records authentication, logout, password change/reset, user/role/branch changes, session
+  revocation, bootstrap, and attachment creation with organization, optional branch, action,
+  entity type, entity ID, and safe details.
+- `actor_type` is `user` for authenticated actions and `system` for bootstrap. `actor_id` is the
+  authenticated user ID where available.
+- `LoginAttempt` records every login attempt, including unknown accounts; it is also append-only.
+- Do not put passwords, password hashes, session tokens, CSRF tokens, reset tokens, credentials, file
+  contents, or sensitive personal data in `details`.
 
 ## 9. Dates, times, and locale
 
@@ -236,7 +253,7 @@ These are design requirements for Phase 2–5; they are not implemented in the P
 - Exact monetary column representation (integer minor units vs. decimal strings).
 - Exchange-rate provider, snapshot schema, and revaluation policy.
 - Student/guardian identity and privacy retention.
-- Role/cross-branch authorization.
+- Multi-organization identities, MFA/SSO, and a break-glass recovery CLI.
 - Branch-specific academic calendars and grading rules.
 - Tax, accounting, and legal rules by jurisdiction.
 - Upload virus scanning and retention.
@@ -247,8 +264,8 @@ These are design requirements for Phase 2–5; they are not implemented in the P
 
 - Database decision: SQLite remains selected conditionally. See
   [final-database-decision.md](final-database-decision.md).
-- Actual schema: nine foundation tables. See [schema-overview.md](schema-overview.md) and
-  [data-dictionary.md](data-dictionary.md).
+- Actual schema: foundation tables plus Task 007 identity/security tables. See
+  [schema-overview.md](schema-overview.md) and [data-dictionary.md](data-dictionary.md).
 - Constraints, triggers, and indexes: [constraints-and-indexes.md](constraints-and-indexes.md).
 - Multi-currency integrity: [multi-currency-data-integrity.md](multi-currency-data-integrity.md).
 - Migration procedure: [migration-strategy.md](migration-strategy.md).

@@ -14,7 +14,7 @@ The active stack is:
 
 SQLite is not approved as a general-purpose multi-server database. The application assumes one
 application instance owns one database file. PostgreSQL is the documented fallback if the real
-authenticated workload fails, but it is not implemented or required by the current evidence.
+authenticated workload fails, but it is not required by the current evidence.
 
 ## 2. Evaluation of SQLite
 

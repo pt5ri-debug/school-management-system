@@ -2,10 +2,10 @@
 
 ## 1. Decision
 
-Phase 0 targets a **single local deployment** on one Windows 11 laptop. The laptop runs the Next.js
-application and owns the SQLite database, uploaded files, and backups. The default bind is
-loopback-only. A private-LAN bind is configurable but blocked until the operator explicitly accepts
-the unauthenticated risk; it is not approved for real school data before authentication.
+Task 007 targets a **single local deployment** on one Windows 11 laptop. The laptop runs the
+Next.js application and owns the SQLite database, uploaded files, and backups. The default bind is
+loopback-only. A private-LAN bind is supported for a trusted school network; authentication and
+permission-based authorization are required for protected routes.
 
 This is a deliberate replacement for the earlier cloud/on-premises dual-profile plan. The previous
 Docker Compose, PostgreSQL, and NestJS API stack is archived under `legacy/` and is not part of the
@@ -13,19 +13,19 @@ active deployment.
 
 ## 2. Deployment profile
 
-| Concern         | Phase 0 decision                                     |
-| --------------- | ---------------------------------------------------- |
-| Host            | One Windows 11 laptop                                |
-| Application     | One Next.js process, `HOST`/`PORT` configurable      |
-| Data            | `SchoolData/database/school.db` by default           |
-| Files           | `SchoolData/documents` by default                    |
-| Backups         | `SchoolData/backups` by default                      |
-| Network         | Loopback by default; private LAN only after approval |
-| Internet        | Not required at runtime                              |
-| Containers      | Not used in the active profile                       |
-| Separate API    | Not used; route handlers are the API                 |
-| Replication     | Not implemented                                      |
-| Synchronization | Not implemented                                      |
+| Concern         | Phase 0 decision                                   |
+| --------------- | -------------------------------------------------- |
+| Host            | One Windows 11 laptop                              |
+| Application     | One Next.js process, `HOST`/`PORT` configurable    |
+| Data            | `SchoolData/database/school.db` by default         |
+| Files           | `SchoolData/documents` by default                  |
+| Backups         | `SchoolData/backups` by default                    |
+| Network         | Loopback by default; trusted private LAN supported |
+| Internet        | Not required at runtime                            |
+| Containers      | Not used in the active profile                     |
+| Separate API    | Not used; route handlers are the API               |
+| Replication     | Not implemented                                    |
+| Synchronization | Not implemented                                    |
 
 ## 3. Local network vs offline-first
 
@@ -58,7 +58,7 @@ The start script:
 - starts the server hidden and writes a PID file;
 - waits for port 3000;
 - prints `http://localhost:3000` and the laptop's private LAN URL;
-- warns that LAN access is unauthenticated until Task 004.
+- warns that HTTP LAN traffic is not encrypted.
 
 ## 5. Windows firewall and LAN access
 
@@ -66,9 +66,11 @@ The start script:
 - Do not create a public inbound rule.
 - Do not port-forward 3000 on the router.
 - Use a trusted school Wi-Fi/VLAN. Guest networks should not reach the laptop.
-- The default start script binds to `127.0.0.1`, not the LAN. A non-loopback bind requires
-  `ALLOW_UNAUTHENTICATED_LAN=true` and is for isolated testing only until authentication exists.
-- There is no TLS termination in Phase 0. Do not use a LAN bind over an untrusted network.
+- The default start script binds to `127.0.0.1`, not the LAN. Set `HOST=0.0.0.0` or the private
+  IPv4 address to serve the LAN. Protected routes require authentication.
+- There is no TLS termination in the application. Plain HTTP is not encrypted; use a trusted private
+  network or an approved HTTPS terminator. Set `APP_ORIGIN` and `SESSION_COOKIE_SECURE=true` when
+  HTTPS is used.
 
 ## 6. Capacity and database decision
 
@@ -85,16 +87,15 @@ multiple application writers are required.
 
 ## 7. Security posture and constraints
 
-Phase 0 has **no authentication or authorization**. Anyone who can reach port 3000 can call the
-available routes, including attachment upload/retrieval with a known organization and branch UUID.
-This is acceptable only for a foundation/demo installation on a trusted private network. Before
-real school data is entered:
+Task 007 implements local authentication, permission-based authorization, branch access, server-side
+sessions, CSRF protection, login lockout, and security audit logging. Before real school data is
+entered:
 
-1. implement Task 004 authentication and authorization;
-2. define roles and cross-branch access;
-3. restrict the database and upload folders with Windows file permissions;
+1. complete the first-administrator setup and remove `BOOTSTRAP_TOKEN` from `.env`;
+2. create individual accounts and assign only the needed roles and branches;
+3. restrict the database, upload, backup, and `.env` access with Windows file permissions;
 4. review backup access and retention;
-5. decide whether TLS is required on the LAN.
+5. decide whether TLS is required on the LAN. Plain HTTP is not encrypted.
 
 Do not expose the application to the public internet.
 
@@ -173,8 +174,9 @@ approved synchronization solution exists. Do not claim otherwise in documentatio
 
 ## 13. Future decision points
 
-- Authentication and session management for LAN users.
-- TLS on the LAN.
+- Multi-organization identities, MFA/SSO, and email-based recovery.
+- TLS termination on the LAN.
+- A dedicated break-glass recovery CLI for the last administrator.
 - Backup encryption and off-device retention.
 - Whether a second laptop should be a warm standby, a backup target, or something else.
 - If cloud is later required, how data will be migrated and whether synchronization is needed.
