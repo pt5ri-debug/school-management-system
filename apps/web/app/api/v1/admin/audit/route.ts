@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { listAudit } from '@/lib/security/admin';
+import { listAuditPage } from '@/lib/security/admin';
 import { jsonError } from '@/lib/security/errors';
 import { requirePermission } from '@/lib/security/authorization';
+import { auditQuerySchema } from '@/lib/security/schemas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,9 +11,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   try {
     const context = await requirePermission(request, 'security.audit.view');
     const url = new URL(request.url);
-    const limit = Number(url.searchParams.get('limit') ?? '100');
+    const query = auditQuerySchema.parse(Object.fromEntries(url.searchParams));
+    const page = await listAuditPage(context, query);
     return NextResponse.json(
-      { events: await listAudit(context, Number.isFinite(limit) ? limit : 100) },
+      { events: page.items, pagination: page },
       {
         headers: { 'Cache-Control': 'no-store' },
       },

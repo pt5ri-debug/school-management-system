@@ -184,6 +184,22 @@ Security columns and triggers are described in [security documentation](../secur
 and [constraints and indexes](constraints-and-indexes.md). Password hashes, session tokens, CSRF
 tokens, and reset tokens are secrets and must never appear in audit details or logs.
 
+## 11.1 Task 008 user-management additions
+
+| Table                    | Key columns                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                  | `category`, optional `username` (global unique), optional `employee_number` (org unique), `must_change_password`, `default_branch_id`, `person_profile_id` |
+| `person_profiles`        | `organization_id`, optional `branch_id`, `profile_type`, `reference_code`, `name_en`, `name_ar`, `is_active`                                               |
+| `guardian_student_links` | `organization_id`, `guardian_profile_id`, `student_profile_id`, optional `relationship`                                                                    |
+
+`person_profiles` has a composite organization/branch foreign key and a unique
+`(organization_id, profile_type, reference_code)` constraint. A profile can be linked to at most one
+account through `users.person_profile_id`. `guardian_student_links` uses composite profile foreign
+keys and is limited to guardian/student profile types by trigger and service validation.
+
+No student, attendance, examination, finance, or accounting table is added. The profile table is an
+identity-linking record only and must not hold health or other special-category data.
+
 ## 12. Deferred data
 
 The following have no production tables yet: students, guardians, enrollment, attendance,

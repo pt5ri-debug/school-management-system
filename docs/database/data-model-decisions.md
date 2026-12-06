@@ -248,6 +248,33 @@ adopt these patterns:
 
 These are design requirements for Phase 2–5; they are not implemented in the Phase 0 Prisma schema.
 
+## 12.1 Task 008 user-management model
+
+- `User.category` is a closed application-level category, not an authorization role. Roles and
+  permissions remain the authorization source. Category drives profile compatibility and UI
+  defaults only.
+- `User.username` and `User.employeeNumber` are optional. Username is globally unique for local
+  sign-in; employee number is unique per organization. Both are nullable because existing accounts
+  and non-staff users may not have them.
+- `User.defaultBranchId` is an organization-scoped branch reference. It is a convenience default,
+  not a grant. Effective access remains `UserBranchAccess` or `allBranches`; services reject a
+  default branch outside the actor's authority.
+- `PersonProfile` holds only identity-linking metadata: type, reference code, English/Arabic name,
+  optional branch, and active flag. It deliberately excludes academic, attendance, financial,
+  health, and special-category data.
+- A profile is unique per organization/profile type/reference code and can be linked to at most one
+  user. Profile type must be compatible with the account category. Example: a `TEACHER` account can
+  link a `TEACHER` profile but not a `STUDENT` profile.
+- `GuardianStudentLink` is a minimal many-to-many guardian/student profile association for future
+  portal authorization. It is not an enrollment, custody, billing, or legal relationship record.
+- Branch visibility is computed from the authenticated actor. Actors without `allBranches` only see
+  accounts that have branch access or a default branch in their own branch set. A branch manager
+  cannot enumerate or mutate another branch's accounts.
+- Role copy duplicates a role's permission bundle under a new code. System roles remain immutable;
+  custom roles can be deactivated only when no active user assignment would be stranded.
+
+No student, attendance, examination, finance, or accounting table is added by Task 008.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).

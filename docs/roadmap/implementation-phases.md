@@ -86,6 +86,28 @@ Delivered:
 Explicitly not delivered: MFA/SSO, email/SMS recovery, multi-organization identities, a break-glass
 CLI, TLS termination, or student/guardian/staff/parent/student portal authorization.
 
+## Phase 0.8 — User management and system administration (Task 008, complete)
+
+**Goal:** let authorized administrators manage accounts, roles, permissions, branch access, account
+status, and security activity without starting business modules.
+
+Delivered:
+
+- Account categories and optional username, employee number, default branch, and required password
+  change.
+- Minimal `PersonProfile` records and guardian/student profile links for future portal authorization.
+- Branch-scoped user administration for actors without `allBranches`; organization-wide administration
+  for authorized all-branch actors.
+- Account create/update, activate/deactivate, lock/unlock, password reset, session revocation, role
+  assignment, branch assignment, role copy/status, and audit activity.
+- Bilingual admin dashboard, user list/detail, roles, permissions, branch access, sessions, audit
+  log, and profile pages.
+- Integration tests for branch isolation, profile ownership/type checks, anti-escalation, lifecycle,
+  temporary-password enforcement, role copy/status, and dashboard/audit scoping.
+
+Explicitly not delivered: student/guardian business records, attendance, examinations, finance,
+accounting, HR, payroll, portals, MFA/SSO, email/SMS delivery, or multi-organization identities.
+
 ## Phase 1 — Organization setup and business configuration
 
 **Goal:** complete the school configuration surfaces that were intentionally left outside Task 007.

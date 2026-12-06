@@ -3,7 +3,7 @@
 A bilingual (Arabic and English), multi-branch school management platform for Kindergarten,
 Primary, Preparatory, and Secondary stages.
 
-> **Current status: Phase 0 foundation + Task 007 authentication.**
+> **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, and a basic security
@@ -25,6 +25,27 @@ not part of the active build. The active local-first profile is:
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
 
+## What Task 008 delivers
+
+- Account categories for system administrators, organization administrators, branch managers,
+  principals, administrative staff, teachers, accountants, student-affairs staff, librarians,
+  students, guardians, and auditors.
+- Optional username, employee number, default branch, and required password change at next sign-in.
+- A minimal `PersonProfile` record for staff/teacher/student/guardian identity linking. It does not
+  contain academic, attendance, financial, health, or special-category data.
+- Guardian-to-student profile links for future portal authorization; no student business record is
+  created.
+- Branch-scoped administration. A user without `all_branches` sees and manages only accounts linked
+  to their assigned branches. Organization administrators with all-branch access see the
+  organization.
+- Role copy and role activation controls, protected by anti-escalation checks.
+- Admin UI at `/{locale}/admin`: dashboard, users, user detail, roles, permissions, branch access,
+  sessions, audit log, and profiles.
+- Admin API routes for user create/update/list, roles, branch access, locking, password reset,
+  sessions, profiles, guardian links, dashboard, and audit search.
+- Integration tests for branch isolation, profile ownership, anti-escalation, deactivation, lock,
+  password reset, role copy, and dashboard/audit scoping.
+
 ## What Task 007 delivers
 
 - `User`, `Role`, `Permission`, `UserRole`, `RolePermission`, `UserBranchAccess`, `Session`,
@@ -42,11 +63,13 @@ does not synchronize with a cloud copy.
 - Authenticated attachment upload/download; the previous unauthenticated attachment routes are
   replaced.
 - A bilingual login page, first-administrator setup page, and administration console for users,
-  roles, branch access, sessions, reset tokens, and audit events.
+  roles, branch access, sessions, reset tokens, and audit events. Task 008 replaces the single
+  console page with a dashboard and dedicated user, role, permission, branch-access, session,
+  audit-log, and profile pages.
 
-Still not implemented: student/guardian records, staff/HR, attendance, examinations, grading,
-finance/accounting, portals, email/SMS, MFA/SSO, multi-organization identities, TLS termination, or
-a dedicated break-glass CLI.
+Still not implemented: student and guardian business records (profile links are identity-only),
+staff/HR, attendance, examinations, grading, finance/accounting, portals, email/SMS, MFA/SSO,
+multi-organization identities, TLS termination, or a dedicated break-glass CLI.
 
 ## Technology stack
 
@@ -76,7 +99,7 @@ the transitive `prebuild-install` dependency used by `better-sqlite3`; it is not
 ├── apps
 │   └── web                  # Next.js app, API route handlers, Prisma, security services, scripts
 │       ├── app              # App Router pages and API routes
-│       ├── components       # Login, setup, admin console, status components
+│       ├── components       # Login, setup, admin console, user/role/profile administration
 │       ├── lib              # Database, storage, audit, status, environment
 │       │   └── security     # Authentication, sessions, CSRF, RBAC, admin services
 │       ├── load-test        # Synthetic database workload harness
@@ -149,7 +172,10 @@ prebuilt binary, install Microsoft C++ build tools and Python, then run `npm reb
    `BOOTSTRAP_TOKEN` from `.env` after setup. See
    [initial administrator setup](docs/security/initial-admin-setup.md).
 
-6. Sign in at `/ar/login` or `/en/login`, then open `/ar/admin` or `/en/admin`.
+6. Sign in at `/ar/login` or `/en/login`, then open `/ar/admin` or `/en/admin`. Task 008 admin
+   pages are `/users`, `/roles`, `/permissions`, `/branch-access`, `/sessions`, `/audit-log`, and
+   `/profiles` under the locale prefix. Accounts created with a temporary password must change it
+   before the admin area becomes available.
 
 ## Production build and local start
 

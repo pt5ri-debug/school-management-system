@@ -35,6 +35,10 @@ export interface LoginResult {
     email: string;
     nameEn: string;
     nameAr: string | null;
+    category: string;
+    mustChangePassword: boolean;
+    defaultBranchId: string | null;
+    personProfileId: string | null;
     roles: string[];
     permissions: string[];
     branchIds: string[];
@@ -112,7 +116,7 @@ export async function login(
     throw genericLoginError();
   }
 
-  if (!user.isActive) {
+  if (!user.isActive || user.isLocked) {
     await equalizeUnknownAccountTiming(input.password);
     await recordLoginAttempt({
       organizationId: user.organizationId,
@@ -120,10 +124,10 @@ export async function login(
       email,
       request,
       success: false,
-      failureReason: 'account_disabled',
+      failureReason: user.isLocked ? 'account_locked' : 'account_disabled',
     });
     await auditLogin(user.organizationId, user.id, SECURITY_AUDIT_ACTIONS.loginFailed, {
-      reason: 'account_disabled',
+      reason: user.isLocked ? 'account_locked' : 'account_disabled',
     });
     throw genericLoginError();
   }
@@ -228,6 +232,10 @@ export async function login(
       email: auth.email,
       nameEn: auth.nameEn,
       nameAr: auth.nameAr,
+      category: auth.category,
+      mustChangePassword: auth.mustChangePassword,
+      defaultBranchId: auth.defaultBranchId,
+      personProfileId: auth.personProfileId,
       roles: activeRoles.map((userRole) => userRole.role.code),
       permissions,
       branchIds: auth.branchAccess.map((access) => access.branchId),
@@ -270,7 +278,7 @@ export async function changePassword(
   await withSqliteRetry(() =>
     prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash, passwordChangedAt: new Date() },
+      data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: false },
     }),
   );
   await revokeUserSessions(user.organizationId, user.id, 'password_changed', context.sessionId);
@@ -291,9 +299,17 @@ export async function requestPasswordReset(
   const target = await withSqliteRetry(() =>
     prisma.user.findFirst({
       where: { id: targetUserId, organizationId: context.user.organizationId },
+      include: { branchAccess: { select: { branchId: true } } },
     }),
   );
   if (!target) throw new SecurityError(404, 'not_found', 'User was not found');
+  if (
+    !context.allBranches &&
+    !target.branchAccess.some((access) => context.branchIds.has(access.branchId)) &&
+    !(target.defaultBranchId && context.branchIds.has(target.defaultBranchId))
+  ) {
+    throw new SecurityError(404, 'not_found', 'User was not found');
+  }
 
   const token = randomToken(32);
   const expiresAt = new Date(Date.now() + getEnvironment().PASSWORD_RESET_TOKEN_MINUTES * 60_000);
@@ -339,7 +355,16 @@ export async function resetPassword(token: string, newPassword: string): Promise
   await prisma.$transaction([
     prisma.user.update({
       where: { id: reset.userId },
-      data: { passwordHash, passwordChangedAt: new Date(), failedLoginCount: 0, lockedUntil: null },
+      data: {
+        passwordHash,
+        passwordChangedAt: new Date(),
+        failedLoginCount: 0,
+        lockedUntil: null,
+        isLocked: false,
+        lockedReason: null,
+        lockedAt: null,
+        mustChangePassword: true,
+      },
     }),
     prisma.passwordResetToken.update({
       where: { id: reset.id },

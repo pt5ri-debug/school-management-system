@@ -17,7 +17,13 @@ export async function POST(request: Request, route: RouteContext): Promise<NextR
     assertCsrf(request, context);
     const { id } = await route.params;
     const input = assignBranchesSchema.parse(await readJson(request));
-    const user = await assignBranches(context, id, input.branchCodes, input.allBranches);
+    const user = await assignBranches(
+      context,
+      id,
+      input.branchCodes,
+      input.allBranches,
+      input.defaultBranchCode,
+    );
     return NextResponse.json({ user }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return jsonError(error);

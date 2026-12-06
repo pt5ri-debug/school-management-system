@@ -156,7 +156,9 @@ export async function bootstrapFirstAdministrator(
         nameEn: input.admin.nameEn,
         nameAr: input.admin.nameAr ?? null,
         passwordHash,
+        category: 'SYSTEM_ADMIN',
         allBranches: true,
+        defaultBranchId: branch.id,
       },
     });
     await tx.userBranchAccess.create({

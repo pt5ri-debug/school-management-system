@@ -12,6 +12,7 @@ export async function ensureSecurityPermissions(client: PermissionClient): Promi
         code: permission.code,
         module: permission.module,
         action: permission.action,
+        scope: permission.scope,
         nameEn: permission.nameEn,
         nameAr: permission.nameAr,
         description: permission.description,
@@ -19,6 +20,7 @@ export async function ensureSecurityPermissions(client: PermissionClient): Promi
       update: {
         module: permission.module,
         action: permission.action,
+        scope: permission.scope,
         nameEn: permission.nameEn,
         nameAr: permission.nameAr,
         description: permission.description,

@@ -2,11 +2,13 @@
 
 ## 1. Scope
 
-Task 006 finalized the **foundation schema**; Task 007 adds the identity and security foundation.
-It does not create student, attendance, examination, finance, accounting, HR, payroll, or portal
+Task 006 finalized the **foundation schema**; Task 007 adds the identity and security foundation;
+Task 008 adds account categories, minimal person profiles, and guardian/student profile links. It
+does not create student, attendance, examination, finance, accounting, HR, payroll, or portal
 tables. Those domains remain deferred to their approved phases.
 
-The actual schema has the original foundation tables plus the Task 007 identity/security tables.
+The actual schema has the foundation tables, the Task 007 identity/security tables, and the Task 008
+profile tables.
 
 ## 2. Actual tables
 
@@ -30,6 +32,8 @@ The actual schema has the original foundation tables plus the Task 007 identity/
 | `sessions`                | `Session`              | Organization                   | Hashed session/CSRF token, expiry, revocation                              |
 | `login_attempts`          | `LoginAttempt`         | Organization (optional)        | Append-only authentication attempts                                        |
 | `password_reset_tokens`   | `PasswordResetToken`   | Organization                   | Hashed one-time reset token                                                |
+| `person_profiles`         | `PersonProfile`        | Organization + optional branch | Minimal staff/teacher/student/guardian identity link                       |
+| `guardian_student_links`  | `GuardianStudentLink`  | Organization                   | Guardian-to-student profile association                                    |
 
 ## 3. Relationships
 
@@ -54,6 +58,10 @@ User * ─── * Branch (UserBranchAccess)
 User 1 ─── * Session
 User 1 ─── * LoginAttempt
 User 1 ─── * PasswordResetToken
+Organization 1 ─── * PersonProfile
+Branch 0..1 ─── * PersonProfile
+User 0..1 ─── PersonProfile (profile link)
+PersonProfile * ─── * PersonProfile (GuardianStudentLink)
 ```
 
 `Attachment` and `AuditLog` are organization-owned. When `branch_id` is present, the composite
@@ -71,7 +79,10 @@ an organization-level record.
 - Application queries must still include organization scope. Database constraints are a backstop,
   not a replacement for authorization.
 - Cross-branch authorization is implemented with `UserBranchAccess` and `allBranches`; both are
-  organization-scoped and checked server-side.
+  organization-scoped and checked server-side. Task 008 user administration is branch-scoped for
+  actors without `allBranches`.
+- `PersonProfile` carries only identity-linking metadata. It is not a student, staff, or health
+  record.
 
 ## 5. Exchange-rate configuration
 

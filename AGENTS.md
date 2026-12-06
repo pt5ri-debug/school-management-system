@@ -10,7 +10,8 @@ Primary, Preparatory, and Secondary stages. The current deployment target is **l
 Windows 11 laptop runs a single Next.js application and stores data in a local SQLite database,
 with browser access from the school LAN.
 
-**Current phase: Phase 0 foundation plus Task 007 authentication.** Do not implement student,
+**Current phase: Phase 0 foundation plus Task 007 authentication and Task 008 user management.**
+Do not implement student,
 attendance, examination, finance, accounting, HR, payroll, or portal business modules without
 explicit approval. Do not proceed to Phase 1 automatically.
 
@@ -93,6 +94,11 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   foreign keys. `allBranches` still requires the branch to belong to the user's organization.
 - Cross-branch access is explicit through `UserBranchAccess` or the `allBranches` flag. Do not add
   hardcoded role-name authorization.
+- User administration is branch-scoped for actors without `allBranches`: list, detail, update,
+  lock, password-reset, session, and profile operations must reject accounts outside the actor's
+  branches as not found.
+- `PersonProfile` is a minimal identity-linking record. It must not grow academic, attendance,
+  financial, health, or special-category fields without an approved privacy design.
 - Do not add student health data or other special-category personal data to Phase 0.
 
 ## Money and currency rules
@@ -141,7 +147,7 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   integrity when changing those areas.
 - Security tests must cover authentication, session rotation/expiry/revocation, CSRF, RBAC escalation,
   organization/branch isolation, upload authorization, and concurrent sessions when changing those
-  areas.
+  areas. Task 008 tests are in `apps/web/tests/security/user-management.test.ts`.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
@@ -166,9 +172,10 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 ## Phase discipline
 
 - Implement one phase at a time.
-- Phase 0 is foundation plus Task 007 authentication: monorepo, local app shell, i18n
-  infrastructure, tenant/currency schema, health routes, local documents, audit, backup, tests,
-  local accounts, sessions, RBAC, and security administration.
+- Phase 0 is foundation plus Task 007 authentication and Task 008 user management: monorepo, local
+  app shell, i18n infrastructure, tenant/currency schema, health routes, local documents, audit,
+  backup, tests, local accounts, sessions, RBAC, account categories, minimal profiles, branch-scoped
+  user administration, and security administration.
 - Phase 1 and later require explicit user approval.
 - When a requirement is ambiguous or school-specific, record it as an open decision rather than
   inventing a rule.
