@@ -3,7 +3,7 @@ import { z } from 'zod';
 const DECIMAL_PATTERN = /^-?\d+(?:\.\d+)?$/;
 const POSITIVE_DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const POSTGRES_URL_PATTERN = /^postgres(?:ql)?:\/\/[^\s]+$/;
+const SQLITE_URL_PATTERN = /^file:(?:\/|[A-Za-z]:[\\/]|\.{1,2}[\\/]|[^/\\])[^\s]*$/;
 
 let cachedIsoCurrencies: ReadonlySet<string> | undefined;
 
@@ -48,10 +48,10 @@ export const branchScopeSchema = organizationScopeSchema.extend({
   branchId: uuidSchema,
 });
 
-export const postgresConnectionStringSchema = z
+export const sqliteConnectionStringSchema = z
   .string()
   .min(1, 'Database URL is required')
-  .regex(POSTGRES_URL_PATTERN, 'Database URL must use the postgres or postgresql scheme');
+  .regex(SQLITE_URL_PATTERN, 'Database URL must use the file: SQLite scheme');
 
 export interface DecimalStringOptions {
   maxScale?: number;

@@ -19,3 +19,13 @@ export interface ReadinessResponse {
   checks: ReadinessCheck[];
   timestamp: string;
 }
+
+export interface SystemStatusResponse {
+  service: string;
+  version: string;
+  phase: string;
+  deploymentProfile: 'local-lan';
+  locales: readonly string[];
+  capabilities: readonly string[];
+  timestamp: string;
+}

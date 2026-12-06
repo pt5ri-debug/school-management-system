@@ -9,7 +9,7 @@ describe('web health route', () => {
 
     expect(response.status).toBe(200);
     expect(body.status).toBe('ok');
-    expect(body.service).toBe('school-management-web');
+    expect(body.service).toBe('school-management-system');
     expect(body.version).toBe('0.1.0');
   });
 });

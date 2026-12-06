@@ -1,220 +1,177 @@
 # Requirements
 
-## 1. Product context
+## 1. Purpose and scope
 
-The product is an enterprise-grade bilingual School Management & Student Affairs System. It serves
-a school organization that may operate multiple branches and must support Arabic and English users
-from the first release. Financial architecture must support multiple currencies, but accounting
-workflows are outside Phase 0.
+This document defines Phase 0 of a bilingual school management and student affairs system. Phase 0
+establishes a safe local-first foundation. It does **not** implement student, attendance,
+examination, finance, accounting, HR, payroll, or portal workflows.
 
-## 2. Audiences in scope for future phases
+The system serves Kindergarten, Primary, Preparatory, and Secondary stages across multiple branches
+of one school organization. Arabic and English are first-class languages from day one.
 
-- Organization administrators.
-- Branch administrators.
-- Employees (administrative, support, and operational staff).
-- Teachers.
-- Parents and guardians.
-- Students.
+## 2. Deployment requirements
 
-These audiences map to future administrator, employee, teacher, parent, and student portals.
+- **Primary target:** one Windows 11 laptop runs the application and stores the system of record.
+- **LAN access:** authorized school devices use a browser over the private network.
+- **No internet dependency:** the application must start and operate without a cloud service.
+- **No Docker requirement:** the local-first profile does not use Docker Compose.
+- **No separate API server:** Next.js route handlers provide the HTTP API.
+- **No synchronization:** cloud and local installations are not synchronized. Do not claim
+  offline-first operation or bidirectional sync.
+- **Portable data:** SQLite database, uploads, and backups live in configurable local folders.
+- **One writer instance:** the architecture assumes a single application instance owns the SQLite
+  database. It does not support horizontally scaled writers.
 
-Phase 0 does not implement user accounts or role-based access. The audience list defines future
-requirements only.
+## 3. Functional requirements — Phase 0
 
-## 3. School stages
+### 3.1 Foundation
 
-The system must support these stages:
+| ID    | Requirement                        | Acceptance                                                                                                                                    |
+| ----- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-001 | npm-workspaces TypeScript monorepo | Root `package.json` defines `packages/*` and `apps/web`; shared packages build before the app.                                                |
+| F-002 | Single local application           | `apps/web` starts with `npm run dev` or `npm run start`; no separate API process is required.                                                 |
+| F-003 | Health endpoints                   | `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status` respond with JSON. Readiness returns 503 when SQLite is unreachable. |
+| F-004 | Smoke and integration tests        | Tests cover health routes, SQLite foreign keys, tenant scoping, attachments, audit, backup, and concurrency.                                  |
+| F-005 | Windows operations                 | Batch files start, stop, and back up the application.                                                                                         |
+| F-006 | CI                                 | GitHub Actions runs install, format check, lint, typecheck, tests, concurrency check, and build with read-only permissions.                   |
 
-1. Kindergarten.
-2. Primary.
-3. Preparatory.
-4. Secondary.
+### 3.2 Bilingual UI
 
-Phase 0 models the stages as a PostgreSQL enum and exposes them in the bilingual overview page.
-The policy for assigning stages to branches, grades, or programs is an open decision.
+| ID    | Requirement               | Acceptance                                                                     |
+| ----- | ------------------------- | ------------------------------------------------------------------------------ |
+| F-010 | Arabic and English routes | `/ar` and `/en` render; `/` redirects to a resolved locale.                    |
+| F-011 | RTL/LTR                   | Arabic layout has `dir="rtl"`; English has `dir="ltr"`.                        |
+| F-012 | Translation dictionaries  | UI copy comes from `@sms/i18n`; both dictionaries have the same key structure. |
+| F-013 | Locale persistence        | `sms_locale` cookie and `Accept-Language` are honored without breaking `/api`. |
 
-## 4. Business requirements
+### 3.3 Organization and branch isolation
 
-### BR-1 Multi-branch organization
+| ID    | Requirement                        | Acceptance                                                                                                          |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| F-020 | Organization root                  | Every tenant-owned row references one organization.                                                                 |
+| F-021 | Branch belongs to one organization | `Branch.organizationId` is required and foreign-key enforced.                                                       |
+| F-022 | Branch code uniqueness             | Branch codes are unique per organization, not globally.                                                             |
+| F-023 | Scoped reads/writes                | Services include organization scope; branch writes verify branch ownership. Cross-scope access returns no data/404. |
+| F-024 | Cross-branch roles                 | Deferred to a future authorization phase; no role model is invented in Phase 0.                                     |
 
-- One school organization may operate multiple branches.
-- Branch business keys (such as branch code) are unique within an organization, not globally.
-- Data belonging to one branch must not be readable or writable through another branch.
-- Cross-branch roles are a future capability and must be explicitly authorized.
+### 3.4 Currency configuration
 
-### BR-2 Tenant and branch isolation
+| ID    | Requirement                | Acceptance                                                                                 |
+| ----- | -------------------------- | ------------------------------------------------------------------------------------------ |
+| F-030 | ISO 4217 reference         | `Currency` stores three-letter codes, English/Arabic names, minor units, active flag.      |
+| F-031 | Organization base currency | `Organization.baseCurrencyCode` references `Currency`.                                     |
+| F-032 | Precision and rounding     | Organization stores precision 0–4 and a fixed rounding mode.                               |
+| F-033 | Enabled currencies         | `OrganizationCurrency` stores enabled currencies and optional precision overrides.         |
+| F-034 | No floating point          | No monetary amount is stored as a float. Phase 0 stores configuration only.                |
+| F-035 | Exchange-rate snapshots    | Deferred to future finance transactions; no mutable current-rate assumption is documented. |
 
-- Every tenant-owned record must be traceable to exactly one organization.
-- Branch-scoped records must also carry a branch identifier.
-- Tenant isolation must be enforced in application logic and reinforced by database structure.
-- Authorization must never trust client-supplied organization or branch identifiers.
+### 3.5 Academic year and branch stages
 
-### BR-3 Bilingual operation
+| ID    | Requirement               | Acceptance                                                                                                                                                                     |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-040 | Academic year             | Organization-level year with name, start/end dates, active flag, per-organization unique name.                                                                                 |
+| F-041 | Branch stages             | A branch can have multiple stages through `BranchStage`; Phase 0 exposes no branch write route, so future branch writes must validate against the shared four-stage constants. |
+| F-042 | Branch-specific calendars | Deferred; current model is organization-level.                                                                                                                                 |
 
-- Arabic and English are supported from day one.
-- The layout must support RTL for Arabic and LTR for English.
-- User-facing text must be translatable; no hardcoded interface strings in components.
-- The default interface locale must be configurable per organization in a future phase.
-- Arabic terminology and dialect review is an open content decision.
+### 3.6 Local documents and audit
 
-### BR-4 Multi-currency configuration
+| ID    | Requirement       | Acceptance                                                                                                                       |
+| ----- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| F-050 | Upload            | Multipart POST validates organization/branch UUIDs, MIME allowlist, non-empty file, and `MAX_UPLOAD_BYTES`.                      |
+| F-051 | Safe storage      | Files are written outside `public/` with generated names and exclusive-create semantics.                                         |
+| F-052 | Metadata          | Attachment stores original name, MIME type, size, SHA-256, and relative storage path.                                            |
+| F-053 | Retrieval         | GET requires organization scope and, for branch-scoped attachments, the matching branch. Response sets `nosniff` and `no-store`. |
+| F-054 | Audit             | Attachment creation writes an `AuditLog` row in the same transaction.                                                            |
+| F-055 | No sensitive data | Phase 0 does not store student health or other special-category data.                                                            |
 
-- The organization must have a configurable base currency.
-- Currency codes must be ISO 4217 alphabetic codes.
-- Currency precision and rounding policy must be explicit.
-- Future financial transactions must capture immutable exchange-rate snapshots.
-- Monetary values must never be stored as floating-point numbers.
-- Phase 0 must not implement fees, invoices, payments, journals, ledgers, tax, or accounting rules.
+### 3.7 Backup and recovery
 
-### BR-5 Deployment targets
+| ID    | Requirement            | Acceptance                                                                                      |
+| ----- | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| F-060 | Online backup          | Backup uses the SQLite online backup API while the application may be running.                  |
+| F-061 | Integrity verification | Backup runs `integrity_check`, verifies foreign-key enforcement, and writes a SHA-256 manifest. |
+| F-062 | Uploads included       | Uploads are copied and counted in the manifest.                                                 |
+| F-063 | Retention              | Old backup folders are pruned according to `BACKUP_RETENTION_DAYS`.                             |
+| F-064 | Restore documented     | README explains stop, copy database/uploads, verify, and restart.                               |
 
-- The system must support cloud deployment.
-- The system must support on-premises/local-network deployment using portable containers and
-  environment-based configuration.
-- Cloud and local deployments are separate profiles.
-- Dual-primary database replication and automatic bidirectional synchronization are out of scope.
-- Local-network deployment is not offline-first operation.
+## 4. Non-functional requirements
 
-### BR-6 Future audiences and modules
+### 4.1 Security
 
-The architecture must not block future student, staff, attendance, examination, finance, and portal
-modules. It must not implement them in Phase 0.
+- No secrets in source, logs, test fixtures, or documentation.
+- No authentication is implemented in Phase 0; LAN access must be restricted to a trusted network.
+- Uploaded files must not be served directly from `public/`.
+- Error responses must not expose stack traces, filesystem paths, SQL, or secrets.
+- Backups and database files must not be committed.
+- CI uses `permissions: contents: read`.
 
-## 5. Phase 0 scope
+### 4.2 Reliability
 
-Phase 0 delivers the foundation only:
+- Foreign keys enforced.
+- WAL mode and busy timeout configured for local concurrency.
+- Readiness fails safely when the database is unavailable.
+- Backup failure must exit non-zero and must not delete the source data.
+- Restore must be possible from a verified backup without cloud access.
 
-1. npm-workspaces TypeScript monorepo.
-2. Minimal Next.js App Router frontend with Arabic/English routing and RTL/LTR layout.
-3. Minimal NestJS REST API with health and status endpoints.
-4. PostgreSQL and Prisma configuration through environment variables.
-5. Minimal schema for `Organization`, `Branch`, `AcademicYear`, `Currency`, and
-   `OrganizationCurrency`.
-6. Docker Compose for PostgreSQL and application development.
-7. Safe environment template and secret hygiene.
-8. Architecture, requirements, deployment, data-model, and roadmap documentation.
-9. Automated checks: install, lint, typecheck, tests, and build.
-10. GitHub Actions with least-privilege permissions.
+### 4.3 Maintainability
 
-## 6. Out of scope for Phase 0
+- Modular monolith; no premature microservices.
+- Shared validation and i18n packages.
+- Strict TypeScript, lint, formatting, and tests in CI.
+- One phase at a time; docs updated with behavior.
 
-- Student admission, enrollment, profiles, guardians, or health data.
-- Staff, teacher, or payroll records.
-- Attendance.
-- Examinations, grades, grading scales, or promotion rules.
-- Fees, invoices, payments, scholarships, tax, accounting, ledgers, or journals.
-- Exchange-rate tables or financial transactions.
-- Parent, student, or teacher portals.
-- Authentication, authorization, sessions, roles, or permissions.
-- Notifications, file storage, reporting, analytics, or integrations.
-- Offline synchronization, replication, or conflict resolution.
-- Legal, regulatory, grading, tax, or accounting policy.
+### 4.4 Performance and capacity
 
-## 7. Non-functional requirements
+- Target: one school laptop, a small number of concurrent LAN users, and modest document volume.
+- SQLite WAL supports concurrent readers and short serialized writes.
+- No performance claim is made for large multi-school SaaS workloads.
+- Monitor database and backup folder growth; define retention with the school.
 
-### NFR-1 Security
+### 4.5 Portability
 
-- Secrets must never be committed, logged, or exposed in responses.
-- Configuration must be validated at startup.
-- Health/status endpoints must not expose configuration or dependency details.
-- CORS must use an explicit allowlist; wildcards are rejected in production.
-- CI must use least-privilege permissions.
+- Environment-based configuration via `.env`.
+- Relative paths resolve predictably from `apps/web`.
+- Windows path examples use forward slashes.
+- No PostgreSQL, Docker, or external service is required.
 
-### NFR-2 Data protection
+## 5. Out of scope for Phase 0
 
-- Phase 0 must not store student health data or other sensitive personal data.
-- Future phases must define retention, consent, access, and residency requirements before storing
-  personal data.
-- Logs must not contain personal data or credentials.
+- Student, guardian, staff, attendance, examination, results, fees, payments, accounting, payroll,
+  library, transport, or portal modules.
+- Authentication, authorization, user roles, password reset, or audit actor identity.
+- Exchange-rate snapshots or financial transactions.
+- Tax, grading, promotion, legal, or accounting rules.
+- Cloud hosting, Docker, Kubernetes, Redis, queues, microservices, replication, or synchronization.
+- Student health data or other sensitive personal data.
+- Offline-first operation. LAN deployment is not the same as offline synchronization.
 
-### NFR-3 Tenant isolation
+## 6. Acceptance criteria
 
-- Organization and branch scoping must be structural and testable.
-- Composite keys must support cross-tenant-safe foreign keys.
-- Cross-tenant operations must be rejected by tests.
+Phase 0 is accepted when:
 
-### NFR-4 Localization
+1. `npm ci` installs successfully on a clean checkout.
+2. `npm run db:setup` creates/applies the SQLite schema.
+3. `npm run dev` and `npm run build && npm run start` serve `/ar` and `/en` with correct direction.
+4. `/api/health/live` returns 200; `/api/health/ready` returns 200 with SQLite available.
+5. `/api/v1/status` reports `local-lan` and `phase-0-local-first`.
+6. Attachment upload/retrieval works with organization/branch scoping and writes an audit row.
+7. `npm run test`, `npm run test:concurrency`, `npm run lint`, `npm run typecheck`, and
+   `npm run build` pass.
+8. A backup is created, verified, includes uploads, and is described in the README.
+9. Documentation matches the actual local-first implementation and does not claim unimplemented
+   features.
+10. No secrets, database files, uploads, or backups are committed.
 
-- Both Arabic and English dictionaries must be complete and type-checked.
-- RTL and LTR layouts must both render correctly.
-- Locale negotiation must fall back safely.
-- All user-facing strings must come from dictionaries.
+## 7. Open decisions
 
-### NFR-5 Financial correctness
+The following require explicit decisions before later phases:
 
-- No floating-point money.
-- Decimal precision and rounding policy must be explicit.
-- Exchange-rate snapshots must be immutable once a transaction is posted.
-- Phase 0 must not invent accounting policy.
-
-### NFR-6 Portability and operations
-
-- The same images must support cloud and on-premises profiles.
-- Configuration must come from environment variables.
-- Migrations must be repeatable and applied before application startup.
-- Health endpoints must support container orchestration.
-- No unnecessary infrastructure (for example Redis) may be added without a concrete need.
-
-### NFR-7 Maintainability
-
-- Modular monolith, not premature microservices.
-- Strict TypeScript.
-- Shared validation and domain types.
-- Automated formatting, linting, type checking, tests, and builds.
-- Documentation must match the implementation.
-
-## 8. Phase 0 acceptance criteria
-
-| ID    | Criterion                                                                           | Evidence                          |
-| ----- | ----------------------------------------------------------------------------------- | --------------------------------- |
-| AC-01 | Monorepo workspaces exist for web, API, shared, i18n, validation, and docs          | `package.json`, directory tree    |
-| AC-02 | Root scripts exist for dev, build, lint, typecheck, test, and format                | Root `package.json`               |
-| AC-03 | Next.js app builds and serves Arabic and English routes                             | `npm run build`, generated routes |
-| AC-04 | Arabic page renders with `dir="rtl"` and English with `dir="ltr"`                   | Locale layout, dictionary tests   |
-| AC-05 | NestJS API builds and serves health/status endpoints                                | `npm run build`, endpoint tests   |
-| AC-06 | Prisma schema and migration contain only approved Phase 0 models                    | `schema.prisma`, migration SQL    |
-| AC-07 | Organization/branch scoping is enforced by schema constraints and tested            | Integration tests                 |
-| AC-08 | No monetary value is stored as floating point                                       | Schema review, money helper tests |
-| AC-09 | Docker Compose defines PostgreSQL, migrations, API, and web                         | `docker-compose.yml`              |
-| AC-10 | `.env.example` contains placeholders only; `.env` is ignored                        | `.env.example`, `.gitignore`      |
-| AC-11 | Documentation covers architecture, requirements, deployment, data model, and phases | `docs/`                           |
-| AC-12 | CI runs install, generate, migrate, format, lint, typecheck, test, e2e, and build   | `.github/workflows/ci.yml`        |
-| AC-13 | No student/finance/attendance/exam module exists                                    | Scope review                      |
-| AC-14 | No secret or real personal data appears in the repository                           | Secret/scan review                |
-
-## 9. Decisions required later
-
-These decisions must be made by the product owner and recorded before the relevant phase is
-implemented. The engineering team must not invent them.
-
-1. **Grading and promotion:** grading scales, pass marks, assessment weighting, promotion,
-   retention, and transcript rules.
-2. **Fees and accounting:** fee structures, discounts, scholarships, refunds, tax treatment,
-   revenue recognition, chart of accounts, journal rules, and rounding policy.
-3. **Academic calendar:** whether academic years are organization-wide or branch-specific, term
-   structure, holidays, and calendar exceptions.
-4. **Stage assignment:** whether stages belong to branches, grades, programs, or a combination.
-5. **Role model:** role catalogue, separation of duties, organization-wide versus branch-scoped
-   roles, delegation, and approval workflows.
-6. **Exchange rates:** approved rate sources, capture frequency, manual override policy, audit
-   trail, and which transactions require snapshots.
-7. **Data protection:** lawful basis, consent, retention, deletion, residency, cross-border access,
-   and subject-access procedures.
-8. **Arabic content:** dialect/terminology, review workflow, and whether additional locales are
-   required.
-9. **Deployment:** cloud provider, on-premises hardware, backup objectives, disaster recovery,
-   TLS termination, and network access.
-10. **Synchronization:** whether any synchronization is ever required, and if so, conflict
-    resolution, identity, audit, and data residency rules.
-11. **Notifications and integrations:** email/SMS providers, student information integrations, and
-    payment gateways.
-12. **Reporting:** statutory reports, dashboards, and export formats.
-
-## 10. Assumptions and constraints
-
-- Phase 0 has no production users and no production data.
-- PostgreSQL 17 is the supported database major for this phase.
-- The system is deployed behind HTTPS in production.
-- Arabic and English are the only supported interface locales in Phase 0.
-- The organization base currency is configured, not hardcoded.
-- No legal or regulatory jurisdiction has been specified; no compliance claims are made.
+- Authentication and session model for LAN users.
+- Role and cross-branch authorization model.
+- Student/guardian identity and privacy retention.
+- Academic calendar per branch versus organization.
+- Grading, promotion, and legal rules by jurisdiction.
+- Currency precision/rounding by transaction type.
+- Exchange-rate source and snapshot fields.
+- Backup encryption and off-device retention.
+- Future cloud or multi-site synchronization design, if any.

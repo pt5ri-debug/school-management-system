@@ -9,14 +9,12 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
-const isStandaloneBuild = process.env.NEXT_OUTPUT === 'standalone';
-
 const nextConfig: NextConfig = {
-  ...(isStandaloneBuild ? { output: 'standalone' as const } : {}),
   outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@sms/shared', '@sms/i18n'],
+  serverExternalPackages: ['better-sqlite3', '@prisma/adapter-better-sqlite3'],
+  transpilePackages: ['@sms/shared', '@sms/i18n', '@sms/validation'],
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },

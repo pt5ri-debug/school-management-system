@@ -9,32 +9,46 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/web"
   ],
   "scripts": {
     "build:packages": "npm run build -w @sms/shared -w @sms/i18n -w @sms/validation",
-    "build": "npm run build:packages && npm run build -w @sms/api -w @sms/web",
-    "dev": "npm run build:packages && concurrently -k -n api,web -c blue,green \"npm run dev -w @sms/api\" \"npm run dev -w @sms/web\"",
+    "build": "npm run build:packages && npm run build -w @sms/web",
+    "dev": "npm run build:packages && npm run dev -w @sms/web",
+    "start:local": "npm run start:local -w @sms/web",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "npm run build:packages && npm run typecheck -w @sms/api -w @sms/web",
-    "test": "npm run build:packages && npm run test -w @sms/shared -w @sms/i18n -w @sms/validation -w @sms/api -w @sms/web",
-    "test:e2e": "npm run build:packages && npm run test:e2e -w @sms/api",
+    "typecheck": "npm run build:packages && npm run typecheck -w @sms/web",
+    "test": "npm run build:packages && npm run test -w @sms/shared -w @sms/i18n -w @sms/validation -w @sms/web",
+    "test:sqlite": "npm run test:sqlite -w @sms/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prisma:generate": "npm run prisma:generate -w @sms/api",
-    "prisma:migrate": "npm run prisma:migrate -w @sms/api",
-    "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w @sms/api"
+    "prisma:generate": "npm run prisma:generate -w @sms/web",
+    "prisma:migrate": "npm run prisma:migrate -w @sms/web",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w @sms/web",
+    "db:setup": "npm run db:setup -w @sms/web",
+    "backup": "npm run backup -w @sms/web",
+    "start": "npm run start:local",
+    "test:concurrency": "npm run test:concurrency -w @sms/web",
+    "verify:backup": "npm run verify:backup -w @sms/web"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "concurrently": "10.1.0",
+    "cross-env": "10.1.0",
+    "effect": "3.22.6",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0",
-    "wait-on": "9.5.1"
+    "typescript-eslint": "8.74.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.6.0": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }

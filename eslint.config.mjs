@@ -10,7 +10,8 @@ export default defineConfig([
     '**/.next/**',
     '**/coverage/**',
     '**/*.d.ts',
-    'apps/api/src/generated/**',
+    'apps/web/src/generated/**',
+    'legacy/**',
   ]),
   ...tseslint.configs.recommended,
   {

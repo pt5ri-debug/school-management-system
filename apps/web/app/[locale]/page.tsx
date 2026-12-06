@@ -3,7 +3,6 @@ import { getDictionary, isLocale } from '@sms/i18n';
 import { SCHOOL_STAGES } from '@sms/shared';
 import { ApiStatusCard } from '@/components/api-status-card';
 import { StatusBadge } from '@/components/status-badge';
-import { API_BASE_URL } from '@/lib/config';
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -123,7 +122,6 @@ export default async function OverviewPage({ params }: PageProps) {
             <p className="mt-auto pt-5 text-xs text-ink/45">/api/health</p>
           </article>
           <ApiStatusCard
-            apiBaseUrl={API_BASE_URL}
             labels={{
               title: home.status.apiLabel,
               hint: home.status.apiHint,

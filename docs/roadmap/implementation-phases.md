@@ -1,223 +1,176 @@
 # Implementation Phases
 
-## 1. Phase discipline
+> One phase at a time. Do not start the next phase without explicit approval. Each phase must end
+> with passing lint, typecheck, tests, and build, plus documentation that matches the code.
 
-The system is delivered one phase at a time. Each phase has a bounded scope, explicit exit criteria,
-and a review gate. A later phase must not be started because it is convenient or because some files
-already exist. Phase 1 requires explicit user approval.
+## Phase 0 — Local-first foundation (current, complete)
 
-Phase 0 is a foundation. It is not a partially working school system, and it must not be presented
-as one.
+**Goal:** a safe, runnable local application shell with tenant boundaries, bilingual infrastructure,
+currency configuration, local documents, audit, backup, and CI.
 
-## 2. Phase 0 — Foundation (implemented)
+Delivered:
 
-### 2.1 Objectives
+- npm-workspaces monorepo with `apps/web`, `packages/shared`, `packages/i18n`,
+  `packages/validation`.
+- Next.js App Router with `/ar` and `/en`, RTL/LTR, locale cookie and language switcher.
+- Next.js route handlers for health, readiness, status, attachment upload, and attachment retrieval.
+- SQLite + Prisma 7 schema for Currency, Organization, OrganizationCurrency, Branch, BranchStage,
+  AcademicYear, Attachment, AuditLog.
+- Organization/branch scoping with foreign keys and composite uniqueness.
+- Local attachment storage outside `public/`, SHA-256 metadata, and audit event.
+- SQLite online backup with manifest, integrity verification, upload copy, and retention.
+- Windows start/stop/backup batch entry points.
+- GitHub Actions: install, format, lint, typecheck, tests, concurrency check, build.
+- Documentation for architecture, requirements, deployment, data model, roadmap, and operations.
 
-- Establish a maintainable TypeScript monorepo.
-- Establish tenant and branch boundaries.
-- Establish bilingual Arabic/English infrastructure and RTL/LTR layout support.
-- Establish multi-currency configuration foundations without accounting workflows.
-- Establish portable deployment foundations for cloud and on-premises profiles.
-- Establish automated quality gates and honest documentation.
+Explicitly not delivered: authentication, students, staff, attendance, examinations, finance,
+accounting, payroll, portals, cloud, Docker, replication, synchronization.
 
-### 2.2 Delivered artifacts
+## Phase 1 — Authentication, authorization, and organization setup
 
-| Area          | Artifact                                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Workspace     | Root `package.json` with npm workspaces and root scripts                                                                                   |
-| Frontend      | `apps/web` Next.js 16 App Router app with `[locale]` routing, RTL/LTR layout, Arabic/English dictionaries, overview page, web health route |
-| Backend       | `apps/api` NestJS 12 ESM API with Zod-validated environment, Prisma 7 adapter, health/readiness/status endpoints                           |
-| Shared domain | `packages/shared` school stages, currency types, BigInt money helpers, tenant scope types, health types                                    |
-| Localization  | `packages/i18n` Arabic/English dictionaries, locale negotiation, direction and path helpers                                                |
-| Validation    | `packages/validation` Zod schemas for locale, ISO 4217, decimals, UUID scope, PostgreSQL URLs                                              |
-| Database      | Prisma schema, initial migration, composite tenant keys, check constraints                                                                 |
-| Containers    | Multi-stage API and web Dockerfiles, Compose stack with PostgreSQL, migrations, API, web                                                   |
-| CI            | GitHub Actions install/generate/migrate/format/lint/typecheck/test/e2e/build with `contents: read`                                         |
-| Docs          | README, AGENTS.md, architecture, requirements, deployment strategy, data-model decisions, this roadmap                                     |
+**Goal:** make the local application safe for real users and real school configuration.
 
-### 2.3 Explicitly not delivered
+Candidate scope:
 
-- Authentication, sessions, roles, or authorization.
-- Student, guardian, staff, attendance, examination, finance, accounting, payroll, or portal
-  modules.
-- Exchange-rate or financial transaction tables.
-- PostgreSQL row-level security.
-- Redis, queues, caches, file storage, notifications, reporting, or integrations.
-- Offline synchronization, replication, dual-primary failover, or conflict resolution.
-- Legal, grading, tax, or accounting policy.
-
-### 2.4 Exit criteria
-
-Phase 0 is complete when:
-
-1. The repository installs with `npm ci` from the committed lockfile.
-2. Shared packages build.
-3. The Prisma client generates and the initial migration applies to an empty PostgreSQL 17 database.
-4. Lint, typecheck, unit tests, API integration tests, and builds pass locally.
-5. The API serves `/health/live`, `/health/ready`, and `/api/v1/status`.
-6. The web app serves `/ar` and `/en` with correct `lang` and `dir`.
-7. Organization/branch uniqueness and scoping tests pass.
-8. The Compose stack is defined and the images build.
-9. Documentation matches the implementation and claims no unimplemented capability.
-10. The Phase 0 diff contains no secrets, real personal data, or generated build output.
-
-### 2.5 Verification commands
-
-```bash
-npm ci
-npm run prisma:generate
-npm run prisma:migrate:deploy
-npm run format:check
-npm run lint
-npm run typecheck
-npm run test
-npm run test:e2e
-npm run build
-docker compose build
-```
-
-`npm run test:e2e` and `prisma migrate deploy` require a running PostgreSQL 17 instance and a
-`DATABASE_URL`. The Compose stack provides one.
-
-### 2.6 Phase 0 decisions recorded
-
-- Organization and branch identifiers are part of the schema.
-- Branch codes are unique per organization, not globally.
-- Composite `(organization_id, id)` keys enable future cross-tenant-safe foreign keys.
-- Arabic is the current fallback locale; organizations will configure their own default later.
-- Currency is organization-level; base currency, precision, and rounding are explicit settings.
-- Money is fixed-point; no floating-point amounts.
-- Exchange-rate snapshots are a future transaction concern, not a Phase 0 table.
-- Cloud and on-premises deployments are separate profiles; synchronization is not implemented.
-- Redis is omitted because Phase 0 has no concrete need.
-
-## 3. Phase 1 — Identity and administration (not started)
-
-Proposed scope, subject to approval:
-
-- User identities and authentication.
-- Organization memberships.
-- Roles, permissions, and branch-scoped role assignments.
-- Authorization guards and cross-branch access tests.
-- Organization and branch administration endpoints and screens.
-- Academic year administration.
-- Controlled ISO 4217 reference-data seeding.
-- Audit logging for administrative actions.
-- Basic rate limiting and session security.
-
-Entry criteria:
-
-- Phase 0 merged and approved.
-- Role catalogue and separation-of-duties decisions approved.
-- Authentication mechanism and session strategy approved.
-- Audit and retention requirements approved.
+- Authentication for administrators, staff, teachers, parents, and students (mechanism to be
+  decided; local session model).
+- User accounts, password/session policy, lockout, and audit actor identity.
+- Role model and cross-branch authorization. Define how a principal or central administrator can
+  access multiple branches within one organization.
+- Organization and branch setup screens (create/edit branches, stages, time zones).
+- Academic year setup and active-year selection.
+- Currency setup screens for enabled currencies, precision, and rounding policy.
+- Permission tests, including horizontal privilege escalation across branches.
+- Replace the Phase 0 "system" audit actor with the authenticated principal.
 
 Exit criteria:
 
-- A user cannot access another organization's data.
-- A branch-scoped user cannot access another branch's data.
-- Administrative actions are audited without storing secrets or sensitive payloads.
-- Authorization tests cover allowed and rejected paths.
-- No Phase 2 business module is included.
+- No unauthenticated access to tenant data.
+- Every query is scoped by authenticated organization/branch permissions.
+- Audit events identify the actor.
+- Setup screens work in Arabic and English with correct direction.
+- Security review completed.
 
-## 4. Phase 2 — Students, guardians, and staff (provisional)
+## Phase 2 — Student and guardian records
 
-Proposed scope:
+**Goal:** core student affairs without finance or examinations.
 
-- Student registration and enrollment.
-- Guardians and relationships.
-- Staff and teacher records.
-- Branch/grade/section structure as approved.
-- Document and consent handling as approved.
-- Data classification and privacy controls.
+Candidate scope:
 
-Gate: student data model, privacy impact assessment, retention policy, and enrollment rules must be
-approved first.
+- Student identity, enrollment, guardians, emergency contacts, documents.
+- Branch/stage/grade/section structure.
+- Student status lifecycle and transfer between branches (with authorization rules).
+- Privacy classification and retention rules.
+- Search, pagination, and export restrictions.
+- No health data unless explicitly approved with a privacy design.
 
-## 5. Phase 3 — Attendance (provisional)
+Exit criteria:
 
-Proposed scope:
+- Student/guardian data is tenant- and branch-scoped.
+- Sensitive fields have an approved access policy.
+- Bulk import/export is audited and permission-controlled.
+- Tests cover cross-branch access attempts.
 
-- Attendance policies and calendars.
-- Daily/period attendance capture.
-- Absence reasons and approvals.
-- Attendance reporting for authorized audiences.
+## Phase 3 — Attendance
 
-Gate: attendance policy, calendar ownership, correction/approval workflow, and notification rules
-must be approved first.
+**Goal:** daily attendance with clear policy decisions.
 
-## 6. Phase 4 — Examinations and grading (provisional)
+Candidate scope:
 
-Proposed scope:
+- Attendance policy by stage/branch (school-specific rules must be decided, not invented).
+- Daily/period attendance capture, corrections, and audit trail.
+- Teacher and administrator views; parent-facing summaries only after portal authorization.
+- Reports and absence notifications.
 
-- Assessment structures.
-- Marks entry and review.
-- Grading scales and result calculation.
-- Report cards and transcripts.
+Exit criteria:
 
-Gate: grading scales, weighting, pass/promotion rules, moderation, and appeals must be approved.
-Engineering must not invent these rules.
+- Attendance rules are documented and approved by the school.
+- Corrections preserve an audit trail.
+- Time-zone and academic-calendar behavior is tested.
 
-## 7. Phase 5 — Finance and accounting (provisional)
+## Phase 4 — Examinations and grading
 
-Proposed scope:
+**Goal:** assessment structure and results, with school-approved grading rules.
 
-- Fee structures and billing.
-- Payments, receipts, discounts, scholarships, and refunds.
-- Multi-currency transactions with immutable exchange-rate snapshots.
-- Chart of accounts, journals, and ledger postings as approved.
-- Tax treatment as approved.
-- Financial reporting and reconciliation.
+Candidate scope:
 
-Gate: accounting policies, tax rules, revenue recognition, rounding, chart of accounts, approval
-workflow, and audit requirements must be approved. No finance code may be written before these
-decisions.
+- Assessment types, terms, mark entry, grade scales, pass/fail rules.
+- Report cards and transcript generation.
+- Moderation/correction workflow with audit.
+- Arabic/English report templates and RTL layout.
 
-## 8. Phase 6 — Parent and student portals (provisional)
+Exit criteria:
 
-Proposed scope:
+- Grading, promotion, and rounding rules are approved by the school/jurisdiction.
+- Mark changes are audited.
+- Reports are reproducible from stored data.
 
-- Parent/guardian access to authorized student information.
-- Student access to schedules, attendance, results, and statements as approved.
-- Notification preferences.
-- Consent and privacy controls.
+## Phase 5 — Finance and accounting foundation
 
-Gate: authorization model, data-sharing policy, consent, and portal security review must be
-approved.
+**Goal:** fees, payments, and accounting configuration with exact money handling.
 
-## 9. Phase 7 — Reporting, integrations, and deployment hardening (provisional)
+Candidate scope:
 
-Proposed scope:
+- Chart of accounts and accounting policy (approved, not invented).
+- Fee structures, invoices, payments, discounts, refunds.
+- Integer minor units or exact decimal strategy; no floating point.
+- Immutable exchange-rate snapshots on every foreign-currency transaction.
+- Currency precision and rounding policy by transaction type.
+- Receipts, statements, reconciliation, and audit.
+- Role separation for cashiers, accountants, and administrators.
 
-- Operational and statutory reporting.
-- Export formats.
-- Approved third-party integrations.
-- Monitoring, alerting, backup automation, and disaster recovery.
-- Deployment hardening and release automation.
-- Synchronization only if separately designed and approved.
+Exit criteria:
 
-Gate: reporting requirements, integration contracts, data residency, backup/RTO/RPO, and security
-review must be approved. Synchronization is not implied by this phase.
+- Monetary calculations and rounding are tested with exact expected values.
+- Historical transactions reproduce their original exchange-rate snapshots.
+- Financial audit trail is complete and access-controlled.
+- Accounting/tax rules are approved by the school's accountant/jurisdiction.
 
-## 10. Cross-phase gates
+## Phase 6 — Portals and notifications
 
-Every phase must pass:
+**Goal:** role-specific experiences for parents, students, teachers, and staff.
 
-1. **Scope review** — no unapproved modules or policy.
-2. **Architecture review** — module boundaries and data model.
-3. **Security review** — secrets, authorization, tenant isolation, input validation.
-4. **Data protection review** — personal data classification, retention, consent, residency.
-5. **Localization review** — Arabic and English completeness, RTL rendering, terminology.
-6. **Database review** — migration safety, indexes, constraints, rollback/expand-contract plan.
-7. **Testing review** — unit, integration, authorization, and tenant-isolation coverage.
-8. **Documentation review** — docs match implementation and claims are honest.
-9. **Deployment review** — health checks, configuration, backups, and operational readiness.
+Candidate scope:
 
-## 11. Change control
+- Parent/student portal with scoped access to attendance, results, invoices, and documents.
+- Teacher workspace for attendance, marks, and class information.
+- Notifications (in-app/email/SMS decisions) with consent and privacy rules.
+- Localization and accessibility review.
 
-- Do not merge a phase without explicit human approval.
-- Do not start the next phase from an unmerged phase branch unless explicitly instructed.
-- Do not silently expand a phase because a related feature is convenient.
-- Record newly discovered decisions in `docs/requirements/requirements.md` before implementing
-  them.
-- If a requirement is ambiguous or legally sensitive, stop and ask rather than inventing a rule.
+Exit criteria:
+
+- Portal access is authorized per guardian/student relationship.
+- Notification content does not leak other students' data.
+- Privacy and consent requirements are approved.
+
+## Phase 7 — Operations hardening
+
+**Goal:** production readiness for a school-owned Windows laptop.
+
+Candidate scope:
+
+- Backup encryption, off-device retention, and restore drills.
+- Monitoring, log rotation, disk-space alerts, and support runbooks.
+- Upgrade/rollback rehearsal.
+- Windows service or scheduled-task operation if approved.
+- Disaster recovery and data-retention policy.
+- Performance and capacity validation for the school's expected load.
+
+Exit criteria:
+
+- Restore drill succeeds from an off-device backup.
+- Support runbook is tested by a non-developer.
+- Security and privacy review completed.
+
+## Deferred architecture decisions
+
+- Authentication mechanism and session storage.
+- Cross-branch role model.
+- Student/guardian identity and privacy retention.
+- Academic calendar per branch vs. organization.
+- Grading, promotion, legal, tax, and accounting rules by jurisdiction.
+- Exact money representation (integer minor units vs. decimal strings).
+- Exchange-rate source and snapshot fields.
+- Backup encryption and off-device retention.
+- Cloud or multi-site synchronization, if ever approved. This must be a separate design; do not
+  assume offline-first or bidirectional sync exists.

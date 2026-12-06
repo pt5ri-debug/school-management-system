@@ -15,19 +15,13 @@ export interface ApiStatusLabels {
   refresh: string;
 }
 
-export function ApiStatusCard({
-  apiBaseUrl,
-  labels,
-}: {
-  apiBaseUrl: string;
-  labels: ApiStatusLabels;
-}) {
+export function ApiStatusCard({ labels }: { labels: ApiStatusLabels }) {
   const [state, setState] = useState<ApiState>('checking');
 
   const check = useCallback(async () => {
     setState('checking');
     try {
-      const response = await fetch(`${apiBaseUrl}/health/ready`, {
+      const response = await fetch('/api/health/ready', {
         cache: 'no-store',
         headers: { accept: 'application/json' },
       });
@@ -35,7 +29,7 @@ export function ApiStatusCard({
     } catch {
       setState('offline');
     }
-  }, [apiBaseUrl]);
+  }, []);
 
   useEffect(() => {
     void check();

@@ -6,7 +6,7 @@ import {
   isSupportedIso4217Currency,
   iso4217CurrencyCodeSchema,
   localeSchema,
-  postgresConnectionStringSchema,
+  sqliteConnectionStringSchema,
   uuidSchema,
 } from './schemas';
 
@@ -67,10 +67,12 @@ describe('scope and connection schemas', () => {
     expect(uuidSchema.safeParse('not-a-uuid').success).toBe(false);
   });
 
-  it('accepts only PostgreSQL connection strings', () => {
-    expect(
-      postgresConnectionStringSchema.safeParse('postgresql://user:pass@localhost:5432/db').success,
-    ).toBe(true);
-    expect(postgresConnectionStringSchema.safeParse('mysql://localhost/db').success).toBe(false);
+  it('accepts relative, absolute and Windows SQLite URLs', () => {
+    expect(sqliteConnectionStringSchema.safeParse('file:../data/school.db').success).toBe(true);
+    expect(sqliteConnectionStringSchema.safeParse('file:/var/lib/school.db').success).toBe(true);
+    expect(sqliteConnectionStringSchema.safeParse('file:C:/SchoolData/school.db').success).toBe(
+      true,
+    );
+    expect(sqliteConnectionStringSchema.safeParse('postgresql://localhost/db').success).toBe(false);
   });
 });

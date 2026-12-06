@@ -1,0 +1,170 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// ISO 4217 reference data. Organizations select from this table.
+model Currency {
+  code       String  @id
+  nameEn     String  @map("name_en")
+  nameAr     String  @map("name_ar")
+  minorUnits Int     @map("minor_units")
+  isActive   Boolean @default(true) @map("is_active")
+
+  baseCurrencyOrganizations Organization[]         @relation("OrganizationBaseCurrency")
+  organizationCurrencies    OrganizationCurrency[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("currencies")
+}
+
+/// Tenant root. Every tenant-owned record must be traceable to one organization.
+model Organization {
+  id                String   @id @default(uuid())
+  slug              String   @unique
+  nameEn            String   @map("name_en")
+  nameAr            String   @map("name_ar")
+  defaultLocale     String   @default("ar") @map("default_locale")
+  timeZone          String   @default("UTC") @map("time_zone")
+  baseCurrencyCode  String   @map("base_currency_code")
+  currencyPrecision Int      @default(2) @map("currency_precision")
+  roundingMode      String   @default("half_up") @map("rounding_mode")
+  isActive          Boolean  @default(true) @map("is_active")
+
+  baseCurrency      Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  enabledCurrencies OrganizationCurrency[]
+  branches          Branch[]
+  academicYears     AcademicYear[]
+  attachments       Attachment[]
+  auditLogs         AuditLog[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([baseCurrencyCode])
+  @@map("organizations")
+}
+
+/// Organization-level currency configuration. Exchange-rate snapshots belong to future finance transactions.
+model OrganizationCurrency {
+  organizationId    String  @map("organization_id")
+  currencyCode      String  @map("currency_code")
+  isEnabled         Boolean @default(true) @map("is_enabled")
+  precisionOverride Int?    @map("precision_override")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  currency     Currency     @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([organizationId, currencyCode])
+  @@index([currencyCode])
+  @@map("organization_currencies")
+}
+
+/// Branch is the second tenancy boundary. Codes are unique per organization, never globally.
+model Branch {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  timeZone       String? @map("time_zone")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages       BranchStage[]
+  attachments  Attachment[]
+  auditLogs    AuditLog[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("branches")
+}
+
+/// SQLite has no scalar lists. A join table preserves multiple stages per branch.
+model BranchStage {
+  branchId String @map("branch_id")
+  stage    String
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([branchId, stage])
+  @@index([stage])
+  @@map("branch_stages")
+}
+
+/// Organization-level academic year. Branch-specific calendars are a future decision.
+model AcademicYear {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  name           String
+  startsOn       DateTime @map("starts_on")
+  endsOn         DateTime @map("ends_on")
+  isActive       Boolean  @default(false) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("academic_years")
+}
+
+/// Local filesystem attachment metadata. The file itself lives outside public/.
+model Attachment {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  originalName   String  @map("original_name")
+  storedName     String  @unique @map("stored_name")
+  mimeType       String  @map("mime_type")
+  sizeBytes      Int     @map("size_bytes")
+  sha256         String
+  storagePath    String  @unique @map("storage_path")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([branchId, createdAt])
+  @@map("attachments")
+}
+
+/// Append-only audit trail for important local operations.
+model AuditLog {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  actorType      String? @map("actor_type")
+  actorId        String? @map("actor_id")
+  action         String
+  entityType     String  @map("entity_type")
+  entityId       String? @map("entity_id")
+  details        String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([branchId, createdAt])
+  @@map("audit_logs")
+}
