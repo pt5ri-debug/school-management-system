@@ -64,5 +64,8 @@ jobs:
       - name: SQLite concurrency check
         run: npm run test:concurrency
 
+      - name: Synthetic 10/15/20-session load smoke
+        run: npm run test:load -- --users 10,15,20 --iterations 100
+
       - name: Build
         run: npm run build

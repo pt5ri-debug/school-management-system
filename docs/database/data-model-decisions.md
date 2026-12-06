@@ -3,7 +3,9 @@
 ## 1. Database choice
 
 **Decision:** SQLite is the Phase 0 database, accessed through Prisma 7 and
-`@prisma/adapter-better-sqlite3` / `better-sqlite3`.
+`@prisma/adapter-better-sqlite3` / `better-sqlite3`. It remains the recommended database for the
+10–20-user single-laptop LAN profile, subject to authenticated application-level load testing before
+school deployment.
 
 **Why:**
 
@@ -172,6 +174,40 @@ convenience, but the transaction row must remain self-contained for audit and re
 The backup script opens a separate connection, uses the SQLite online backup API, checkpoints WAL
 into a standalone database file, and verifies `integrity_check` and foreign-key enforcement on the
 copy.
+
+### 12.1 Concurrent write rules
+
+The synthetic workload evidence is in `docs/testing/concurrency-load-tests.md`. The rules that must
+carry into later phases are:
+
+- Keep write transactions short. Do not hold a transaction open while calling a network service,
+  writing a large file, or rendering a report.
+- Use `BEGIN IMMEDIATE` for read-then-write transactions so SQLite acquires the write lock before
+  the transaction reads data that it intends to update.
+- Retry `SQLITE_BUSY` / `SQLITE_LOCKED` with bounded exponential backoff. The production helper is
+  `apps/web/lib/sqlite-retry.ts`; it is used for attachment database work and readiness checks.
+- Do not retry blindly after an unknown error. Only known busy/locked errors are retried; all other
+  errors must surface as a clear failure.
+- Never silently swallow a failed write. Return a safe error and leave the database recoverable.
+
+### 12.2 Financial idempotency and optimistic updates
+
+The load-test schema is representative, not a production schema. Future production modules must
+adopt these patterns:
+
+- Invoice and payment writes get a client/server-generated idempotency key unique per organization.
+  A retried request must not create a second financial row.
+- Payment references its invoice through an organization-scoped foreign key. A payment must not
+  reference an invoice from another organization.
+- Student/attendance updates use a version column or an equivalent compare-and-swap condition.
+  A failed compare-and-swap is retried or returned as a conflict, never overwritten silently.
+- Attendance uses a unique key such as organization, branch, student, date, and period so repeated
+  registration is an upsert, not a duplicate.
+- Monetary amounts remain integer minor units or exact decimal strings; no `FLOAT`/`REAL` money.
+- Every financial write and correction is audited. The actor identity must come from authentication,
+  not a client-supplied field.
+
+These are design requirements for Phase 2–5; they are not implemented in the Phase 0 Prisma schema.
 
 ## 13. Deferred decisions
 

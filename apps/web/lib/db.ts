@@ -5,6 +5,7 @@ import Database from 'better-sqlite3';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '@/src/generated/prisma/client';
 import { resolveDatabasePath } from './paths';
+import { withSqliteRetry } from './sqlite-retry';
 
 const databasePath = resolveDatabasePath();
 
@@ -33,9 +34,12 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export async function pingDatabase(): Promise<void> {
-  const tables = await prisma.$queryRaw<Array<{ name: string }>>`
-    SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'organizations'
-  `;
+  const tables = await withSqliteRetry(
+    () =>
+      prisma.$queryRaw<Array<{ name: string }>>`
+      SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'organizations'
+    `,
+  );
   if (tables.length === 0) {
     throw new Error('Database schema is not migrated');
   }

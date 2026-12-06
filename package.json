@@ -30,7 +30,8 @@
     "backup": "npm run backup -w @sms/web",
     "start": "npm run start:local",
     "test:concurrency": "npm run test:concurrency -w @sms/web",
-    "verify:backup": "npm run verify:backup -w @sms/web"
+    "verify:backup": "npm run verify:backup -w @sms/web",
+    "test:load": "npm run test:load -w @sms/web --"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

@@ -26,6 +26,25 @@ Delivered:
 Explicitly not delivered: authentication, students, staff, attendance, examinations, finance,
 accounting, payroll, portals, cloud, Docker, replication, synchronization.
 
+## Phase 0.5 — Concurrency and capacity validation (complete, conditional)
+
+**Goal:** decide whether SQLite is adequate for 10–20 active LAN users before building business
+modules.
+
+Delivered:
+
+- WAL mode, 5-second production busy timeout, short write transactions, and `BEGIN IMMEDIATE`
+  guidance.
+- `apps/web/lib/sqlite-retry.ts` with bounded retry for `SQLITE_BUSY` / `SQLITE_LOCKED`.
+- Real lock-contention test proving a busy write is retried and succeeds.
+- Synthetic 10/15/20-session mixed-workload harness in `apps/web/load-test/`.
+- Verification of lost updates, duplicate invoices/payments, tenant-scope leakage, foreign keys,
+  integrity, document counts, online backup, and restore.
+- Evidence in `docs/testing/concurrency-load-tests.md`.
+
+Outcome: SQLite is recommended for the current single-laptop 10–20-user profile. This is **not**
+yet an authenticated application/business workload test.
+
 ## Phase 1 — Authentication, authorization, and organization setup
 
 **Goal:** make the local application safe for real users and real school configuration.
@@ -154,7 +173,9 @@ Candidate scope:
 - Upgrade/rollback rehearsal.
 - Windows service or scheduled-task operation if approved.
 - Disaster recovery and data-retention policy.
-- Performance and capacity validation for the school's expected load.
+- Repeat the 10/15/20-session workload on the target Windows 11 laptop against real authenticated
+  student, attendance, invoice, payment, report, and upload endpoints.
+- If SQLite fails the real workload, evaluate the simplest dependable local PostgreSQL installation.
 
 Exit criteria:
 
