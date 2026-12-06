@@ -9,8 +9,11 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+const repositoryRoot = path.resolve(process.cwd(), '../..');
+
 const nextConfig: NextConfig = {
-  outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
+  outputFileTracingRoot: repositoryRoot,
+  turbopack: { root: repositoryRoot },
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['better-sqlite3', '@prisma/adapter-better-sqlite3'],
