@@ -46,6 +46,8 @@ logs/
 *.db
 *.db-shm
 *.db-wal
+*.db.replaced-*
+*.db.restore-*
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal

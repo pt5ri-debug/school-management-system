@@ -6,8 +6,8 @@ import Database from 'better-sqlite3';
 import dotenv from 'dotenv';
 
 const appRoot = process.cwd();
-dotenv.config({ path: path.resolve(appRoot, '../../.env') });
-dotenv.config({ path: path.resolve(appRoot, '.env') });
+dotenv.config({ path: path.resolve(appRoot, '../../.env'), quiet: true });
+dotenv.config({ path: path.resolve(appRoot, '.env'), quiet: true });
 
 const databaseUrl = process.env.DATABASE_URL ?? 'file:../../SchoolData/database/school.db';
 if (!databaseUrl.startsWith('file:')) {
@@ -64,13 +64,14 @@ async function directoryStats(directory) {
 function verifyDatabase(filePath) {
   const db = new Database(filePath, { readonly: true, fileMustExist: true });
   try {
+    db.pragma('foreign_keys = ON');
     const result = db.pragma('integrity_check', { simple: true });
     if (result !== 'ok') {
       throw new Error(`SQLite integrity_check failed: ${String(result)}`);
     }
-    const foreignKeys = db.pragma('foreign_keys', { simple: true });
-    if (foreignKeys !== 1) {
-      throw new Error('SQLite foreign-key enforcement is not enabled');
+    const violations = db.pragma('foreign_key_check');
+    if (violations.length > 0) {
+      throw new Error(`SQLite foreign_key_check found ${violations.length} violation(s)`);
     }
   } finally {
     db.close();
@@ -115,9 +116,12 @@ async function createBackup() {
     throw new Error(`Database not found: ${databasePath}`);
   }
 
-  const destination = path.join(backupDir, timestamp);
-  if (fs.existsSync(destination)) {
-    throw new Error(`Backup destination already exists: ${destination}`);
+  const destinationBase = path.join(backupDir, timestamp);
+  let destination = destinationBase;
+  let suffix = 0;
+  while (fs.existsSync(destination)) {
+    suffix += 1;
+    destination = `${destinationBase}-${suffix}`;
   }
   await fsp.mkdir(destination, { recursive: true });
 
@@ -164,7 +168,7 @@ async function pruneOldBackups() {
   }
   const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
   for (const entry of await fsp.readdir(backupDir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !/^\d{8}-\d{6}$/.test(entry.name)) {
+    if (!entry.isDirectory() || !/^\d{8}-\d{6}(?:-\d+)?$/.test(entry.name)) {
       continue;
     }
     const match = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(entry.name);
@@ -190,7 +194,7 @@ async function latestBackup() {
     throw new Error('No backups directory exists');
   }
   const entries = (await fsp.readdir(backupDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && /^\d{8}-\d{6}$/.test(entry.name))
+    .filter((entry) => entry.isDirectory() && /^\d{8}-\d{6}(?:-\d+)?$/.test(entry.name))
     .map((entry) => entry.name)
     .sort()
     .reverse();

@@ -18,6 +18,8 @@ model Currency {
 
   baseCurrencyOrganizations Organization[]         @relation("OrganizationBaseCurrency")
   organizationCurrencies    OrganizationCurrency[]
+  exchangeRateBases         ExchangeRate[]         @relation("ExchangeRateBaseCurrency")
+  exchangeRateQuotes        ExchangeRate[]         @relation("ExchangeRateQuoteCurrency")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -27,21 +29,22 @@ model Currency {
 
 /// Tenant root. Every tenant-owned record must be traceable to one organization.
 model Organization {
-  id                String   @id @default(uuid())
-  slug              String   @unique
-  nameEn            String   @map("name_en")
-  nameAr            String   @map("name_ar")
-  defaultLocale     String   @default("ar") @map("default_locale")
-  timeZone          String   @default("UTC") @map("time_zone")
-  baseCurrencyCode  String   @map("base_currency_code")
-  currencyPrecision Int      @default(2) @map("currency_precision")
-  roundingMode      String   @default("half_up") @map("rounding_mode")
-  isActive          Boolean  @default(true) @map("is_active")
+  id                String  @id @default(uuid())
+  slug              String  @unique
+  nameEn            String  @map("name_en")
+  nameAr            String  @map("name_ar")
+  defaultLocale     String  @default("ar") @map("default_locale")
+  timeZone          String  @default("UTC") @map("time_zone")
+  baseCurrencyCode  String  @map("base_currency_code")
+  currencyPrecision Int     @default(2) @map("currency_precision")
+  roundingMode      String  @default("half_up") @map("rounding_mode")
+  isActive          Boolean @default(true) @map("is_active")
 
   baseCurrency      Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
   enabledCurrencies OrganizationCurrency[]
   branches          Branch[]
   academicYears     AcademicYear[]
+  exchangeRates     ExchangeRate[]
   attachments       Attachment[]
   auditLogs         AuditLog[]
 
@@ -79,7 +82,7 @@ model Branch {
   timeZone       String? @map("time_zone")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   stages       BranchStage[]
   attachments  Attachment[]
   auditLogs    AuditLog[]
@@ -123,6 +126,29 @@ model AcademicYear {
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
   @@map("academic_years")
+}
+
+/// Historical currency-rate configuration. Transaction rows must snapshot the rate they used.
+/// SQLite stores this exact decimal as text; application validation and checks prevent float storage.
+model ExchangeRate {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  baseCurrencyCode  String    @map("base_currency_code")
+  quoteCurrencyCode String    @map("quote_currency_code")
+  rate              String
+  effectiveFrom     DateTime  @map("effective_from")
+  effectiveTo       DateTime? @map("effective_to")
+  source            String?
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  baseCurrency  Currency     @relation("ExchangeRateBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  quoteCurrency Currency     @relation("ExchangeRateQuoteCurrency", fields: [quoteCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, baseCurrencyCode, quoteCurrencyCode, effectiveFrom])
+  @@index([organizationId, effectiveFrom])
+  @@map("exchange_rates")
 }
 
 /// Local filesystem attachment metadata. The file itself lives outside public/.

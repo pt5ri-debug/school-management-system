@@ -1,5 +1,7 @@
 # Database Selection
 
+> Task 006 final decision and integrity evidence: [final-database-decision.md](final-database-decision.md).
+
 ## 1. Decision
 
 **Use SQLite for the current single-laptop, 10–20-user local-LAN profile, conditionally.**
@@ -43,9 +45,9 @@ target Windows laptop.
 
 | Sessions | Operations |    p95 |     p99 | Errors | Lost updates | Duplicate invoices/payments | Backup + restore |
 | -------: | ---------: | -----: | ------: | -----: | -----------: | --------------------------: | ---------------- |
-|       10 |     10,000 | 3.54ms | 19.34ms |      0 |            0 |                       0 / 0 | Passed           |
-|       15 |     15,000 | 4.26ms | 33.95ms |      0 |            0 |                       0 / 0 | Passed           |
-|       20 |     20,000 | 5.75ms | 37.58ms |      0 |            0 |                       0 / 0 | Passed           |
+|       10 |     10,000 | 3.67ms | 18.66ms |      0 |            0 |                       0 / 0 | Passed           |
+|       15 |     15,000 | 4.45ms | 33.97ms |      0 |            0 |                       0 / 0 | Passed           |
+|       20 |     20,000 | 8.42ms | 53.91ms |      0 |            0 |                       0 / 0 | Passed           |
 
 The workload was 65% writes and 35% reads, covering student search/update, attendance upserts,
 invoice creation, payment recording, financial report reads, and document uploads. Full evidence:

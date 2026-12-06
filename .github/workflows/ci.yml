@@ -47,6 +47,9 @@ jobs:
       - name: Generate Prisma client
         run: npm run prisma:generate
 
+      - name: Validate Prisma schema
+        run: npm run prisma:validate
+
       - name: Apply database migrations
         run: npm run prisma:migrate:deploy
 

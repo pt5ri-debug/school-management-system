@@ -24,13 +24,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prisma:generate": "npm run prisma:generate -w @sms/web",
+    "prisma:validate": "npm run prisma:validate -w @sms/web",
     "prisma:migrate": "npm run prisma:migrate -w @sms/web",
     "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w @sms/web",
     "db:setup": "npm run db:setup -w @sms/web",
     "backup": "npm run backup -w @sms/web",
+    "restore": "npm run restore -w @sms/web --",
     "start": "npm run start:local",
     "test:concurrency": "npm run test:concurrency -w @sms/web",
-    "verify:backup": "npm run verify:backup -w @sms/web",
+    "verify:backup": "npm run verify:backup -w @sms/web --",
     "test:load": "npm run test:load -w @sms/web --"
   },
   "devDependencies": {
