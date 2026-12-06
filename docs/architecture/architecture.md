@@ -223,6 +223,26 @@ The Task 009 academic module follows the same boundary:
 - Role permissions are additive but never widen branch scope. Holding `academic.section.create`
   does not grant access to a branch absent from `UserBranchAccess`.
 
+### 5.5 Admission, student, guardian, and enrollment scoping
+
+Task 010 reuses the same organization and branch boundary:
+
+- Applications, students, application documents, enrollments, and transfers carry `branch_id`.
+  Every service load starts with the authenticated organization and, for branch-scoped actors, an
+  accessible branch set.
+- Guardians may be organization-wide or branch-scoped. A guardian link is only created when both
+  the guardian and student are visible to the actor's organization and branch scope.
+- Approval validates the requested branch, academic year, stage, and grade before creating a
+  student. A section must belong to the same branch, year, and grade.
+- Section capacity is checked and incremented inside the approval transaction. If the seat is gone,
+  the student, guardian link, enrollment, number increment, decision, and audit row all roll back.
+- Cross-organization identifiers return 404. An accessible-organization but unauthorized branch
+  returns 403 or 404 according to the existing branch-access helper, without confirming existence.
+- Document downloads re-check application visibility, branch access, and `student.document.view`;
+  the stored filename is never trusted as a path.
+- Role permissions never widen branch scope. Holding `admission.application.approve` does not grant
+  access to another branch.
+
 ## 6. Bilingual design
 
 - Supported locales: `ar` (RTL) and `en` (LTR).
@@ -274,16 +294,17 @@ file without sidecars, copies uploads, writes a manifest with a SHA-256 database
 counts, runs `integrity_check`, verifies the copy, and prunes old folders by retention. `--verify` re-checks an existing backup. A backup is not a synchronization
 mechanism; it is a point-in-time recovery artifact.
 
-## 10. Explicit non-goals for Task 009
+## 10. Explicit non-goals for Task 010
 
-- Student enrollment, guardians, staff, attendance, examination, grading rules, finance, accounting,
-  HR, payroll, or portal modules.
+- Staff/HR, attendance, examination, grading rules, finance, accounting, payroll, or portal modules.
+  Task 010 delivers the administrative admission/student/guardian/enrollment workflow.
+- Parent/student self-service, bulk import/export, and portal notifications.
 - Timetable generation or automatic section allocation. Working days are configuration only.
 - Exchange-rate snapshots, invoices, payments, journals, or tax rules.
 - Cloud hosting, Docker, Kubernetes, separate API servers, Redis, queues, or microservices for the
   active local profile.
 - Multi-primary replication, offline-first clients, or automatic bidirectional synchronization.
-- Student health data or other special-category personal data.
+- Student health data, medical notes, custody orders, biometrics, or other special-category data.
 
 ## 11. Decisions required later
 

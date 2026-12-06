@@ -299,11 +299,48 @@ No student, attendance, examination, finance, or accounting table is added by Ta
   representations and immutable exchange-rate snapshots; no such workflow is implemented here.
 - No student, guardian, enrollment, attendance, examination, or financial table is added by Task 009.
 
+## 12.3 Task 010 admission and enrollment model
+
+- `AdmissionApplication` is a snapshot of a prospective student. It is deliberately separate from
+  `Student`; approval creates the student record. The application stores the requested branch, year,
+  stage, and grade plus guardian contact data captured at intake.
+- Application numbers, student numbers, and guardian numbers come from `NumberSequence`, read and
+  incremented inside the same transaction. The prefix is organization configuration, not a
+  hardcoded school rule.
+- `AdmissionApplicationDocument` stores metadata and a version per category. The attachment file
+  lives under `UPLOAD_DIR`; replacing a document creates a new version and marks the previous
+  version non-current. File, version, category, application, and organization identity fields are
+  immutable through a database trigger.
+- Approval is one transaction: create or reuse the student, create or reuse the guardian, link the
+  guardian, optionally create the first enrollment, update the application, and write the decision
+  and audit event. If section capacity is full, the entire transaction rolls back, including the
+  student and number increment.
+- After approval, the application is not withdrawn directly. The enrollment is withdrawn or
+  transferred, and the student status is changed through the student status workflow. This avoids an
+  approved application silently leaving an active student with no enrollment.
+- `StudentEnrollment` is the enrollment history. At most one `ACTIVE` enrollment exists per student,
+  enforced by a partial unique index. Section `enrolled_count` is incremented and decremented inside
+  the same transaction as enrollment, transfer, withdrawal, or re-admission.
+- Transfer records preserve the previous section/grade/branch, the target section/grade/branch, the
+  effective date, and the actor. Withdrawal does not delete history.
+- Guardian contact flags (`is_primary`, `is_emergency`, `is_authorized_pickup`,
+  `can_receive_communications`) belong to `GuardianStudentLink`, not to the person profile. Only one
+  primary guardian is allowed per student.
+- Duplicate detection compares normalized names and date of birth. It is a warning, not an
+  automatic rejection; an authorized actor must acknowledge it. No school-specific identity or
+  legal matching rule is invented.
+- Document requirements are organization configuration. If `require_documents_for_approval` is true,
+  every active required category must have a current `ACCEPTED` document before approval.
+- Student health data, medical notes, custody orders, and other special-category data are not part
+  of this model. Adding them requires a privacy and retention design.
+- Money is not stored in this module. Future finance tables must use exact decimal/integer
+  representation and immutable exchange-rate snapshots.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).
 - Exchange-rate provider, snapshot schema, and revaluation policy.
-- Student/guardian identity and privacy retention.
+- Student/guardian identity matching, custody, and long-term retention beyond Task 010.
 - Multi-organization identities, MFA/SSO, and a break-glass recovery CLI.
 - Grading, promotion, holiday, and attendance rules by branch/jurisdiction.
 - Tax, accounting, and legal rules by jurisdiction.
@@ -316,8 +353,8 @@ No student, attendance, examination, finance, or accounting table is added by Ta
 - Database decision: SQLite remains selected conditionally. See
   [final-database-decision.md](final-database-decision.md).
 - Actual schema: foundation tables, Task 007 identity/security tables, Task 008 user/profile
-  tables, and Task 009 academic structure tables. See [schema-overview.md](schema-overview.md) and
-  [data-dictionary.md](data-dictionary.md).
+  tables, Task 009 academic structure tables, and Task 010 admission/student/enrollment tables. See
+  [schema-overview.md](schema-overview.md) and [data-dictionary.md](data-dictionary.md).
 - Constraints, triggers, and indexes: [constraints-and-indexes.md](constraints-and-indexes.md).
 - Multi-currency integrity: [multi-currency-data-integrity.md](multi-currency-data-integrity.md).
 - Migration procedure: [migration-strategy.md](migration-strategy.md).

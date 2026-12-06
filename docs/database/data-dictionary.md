@@ -219,9 +219,33 @@ grades are unique per stage; terms are unique per year and code/name. A partial 
 one active academic year per organization. Section capacity is positive and cannot be less than
 `enrolled_count`. Calendar event dates allow a one-day event. No academic table stores money.
 
+## 11.3 Task 010 admission, student, guardian, and enrollment tables
+
+| Table                             | Key columns                                                                                                                                                                                                                                                                                                           |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number_sequences`                | `organization_id`, `key`, `next_value`, `updated_at`; primary key `(organization_id, key)`                                                                                                                                                                                                                            |
+| `admission_settings`              | `id`, `organization_id` unique, `application_prefix`, `student_prefix`, `guardian_prefix`, `require_documents_for_approval`, `duplicate_name_dob_warning`                                                                                                                                                             |
+| `admission_document_categories`   | `id`, `organization_id`, `code`, `name_en`, `name_ar`, `is_required`, `is_active`, `display_order`; unique `(organization_id, code)`                                                                                                                                                                                  |
+| `admission_applications`          | `id`, `organization_id`, `branch_id`, `academic_year_id`, `stage_id`, `grade_id`, `application_number`, `application_date`, `status`, student name/date-of-birth/gender/contact snapshot columns, guardian snapshot columns, `student_id`, `enrollment_pending`, `created_by`, `updated_by`, `decided_by`, timestamps |
+| `admission_application_events`    | `id`, `organization_id`, `application_id`, `event_type`, `actor_user_id`, `comment`, `metadata_json`, `created_at`                                                                                                                                                                                                    |
+| `admission_decisions`             | `id`, `organization_id`, `application_id`, `decision`, `reason`, `decided_by`, `decided_at`                                                                                                                                                                                                                           |
+| `admission_application_documents` | `id`, `organization_id`, `branch_id`, `application_id`, `attachment_id`, `category_id`, `version`, `is_current`, `review_status`, `rejection_reason`, uploader/reviewer, timestamps                                                                                                                                   |
+| `students`                        | `id`, `organization_id`, `branch_id`, `person_profile_id`, `student_number`, `date_of_birth`, `place_of_birth`, `gender`, `nationality`, `address`, `phone`, `email`, `previous_school`, `status`, `photo_attachment_id`, `created_by`, timestamps                                                                    |
+| `student_status_history`          | `id`, `organization_id`, `student_id`, `from_status`, `to_status`, `reason`, `changed_by`, `created_at`                                                                                                                                                                                                               |
+| `guardians`                       | `id`, `organization_id`, `branch_id` nullable, `person_profile_id`, `guardian_number`, `phone`, `email`, `address`, `occupation`, `is_active`, `created_by`, timestamps                                                                                                                                               |
+| `student_enrollments`             | `id`, `organization_id`, `branch_id`, `student_id`, `academic_year_id`, `stage_id`, `grade_id`, `section_id`, `enrollment_number`, `enrollment_date`, `enrollment_type`, `status`, `notes`, `created_by`, timestamps                                                                                                  |
+| `enrollment_transfers`            | `id`, `organization_id`, `branch_id`, `student_id`, `from_enrollment_id`, `to_enrollment_id`, from/to branch/year/stage/grade/section, `transfer_type`, `effective_date`, `reason`, `transferred_by`, `created_at`                                                                                                    |
+
+`guardian_student_links` gains `is_primary`, `is_emergency`, `is_authorized_pickup`,
+`can_receive_communications`, and `updated_at`. `attachments` gains a unique
+`(organization_id, id)` key for composite student-photo and document references.
+
+No student health, medical, custody, biometric, or financial columns are stored.
+
 ## 12. Deferred data
 
-The following have no production tables yet: students, guardians, enrollment, attendance,
-examinations, student results, invoices, payments, allocations, and backup logs. The `grades`
+The following have no production tables yet: attendance, examinations, student results, invoices,
+payments, allocations, and backup logs. Task 010 provides administrative student, guardian,
+document, and enrollment records; it does not provide parent/student portal access. The `grades`
 catalog in Task 009 is structure only. See [schema-overview.md](schema-overview.md) for the deferred
 list and phases.

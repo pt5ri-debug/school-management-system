@@ -5,22 +5,34 @@ export function AdminNav({
   locale,
   labels,
   academicLabels,
+  admissionLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
   canManageProfiles,
   canViewAcademic,
   canManageAcademicSettings,
+  canViewAdmissions,
+  canViewStudents,
+  canViewGuardians,
+  canViewEnrollments,
+  canManageAdmissionSettings,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
   academicLabels: Dictionary['admin']['academic'];
+  admissionLabels: Dictionary['admin']['admissions'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
   canManageProfiles: boolean;
   canViewAcademic: boolean;
   canManageAcademicSettings: boolean;
+  canViewAdmissions: boolean;
+  canViewStudents: boolean;
+  canViewGuardians: boolean;
+  canViewEnrollments: boolean;
+  canManageAdmissionSettings: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -40,6 +52,21 @@ export function AdminNav({
             ? [{ href: `/${locale}/admin/academic-settings`, label: academicLabels.nav.settings }]
             : []),
         ]
+      : []),
+    ...(canViewAdmissions
+      ? [{ href: `/${locale}/admin/admissions`, label: admissionLabels.nav.applications }]
+      : []),
+    ...(canViewStudents
+      ? [{ href: `/${locale}/admin/students`, label: admissionLabels.nav.students }]
+      : []),
+    ...(canViewGuardians
+      ? [{ href: `/${locale}/admin/guardians`, label: admissionLabels.nav.guardians }]
+      : []),
+    ...(canViewEnrollments
+      ? [{ href: `/${locale}/admin/enrollments`, label: admissionLabels.nav.enrollments }]
+      : []),
+    ...(canManageAdmissionSettings
+      ? [{ href: `/${locale}/admin/admission-settings`, label: admissionLabels.nav.settings }]
       : []),
     ...(canManageRoles
       ? [

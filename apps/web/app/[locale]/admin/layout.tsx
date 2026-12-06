@@ -58,6 +58,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         locale={locale}
         labels={dictionary.admin.userAdmin}
         academicLabels={dictionary.admin.academic}
+        admissionLabels={dictionary.admin.admissions}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -72,6 +73,11 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
           'academic.calendar.view',
         ])}
         canManageAcademicSettings={hasPermission(context, 'academic.settings.manage')}
+        canViewAdmissions={hasPermission(context, 'admission.application.view')}
+        canViewStudents={hasPermission(context, 'student.profile.view')}
+        canViewGuardians={hasPermission(context, 'guardian.view')}
+        canViewEnrollments={hasPermission(context, 'enrollment.view')}
+        canManageAdmissionSettings={hasPermission(context, 'admission.settings.manage')}
       />
       {children}
     </section>

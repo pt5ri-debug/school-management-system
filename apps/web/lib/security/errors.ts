@@ -6,6 +6,7 @@ export class SecurityError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly details?: unknown,
   ) {
     super(message);
     this.name = 'SecurityError';
@@ -19,7 +20,11 @@ export function isSecurityError(error: unknown): error is SecurityError {
 export function jsonError(error: unknown): NextResponse {
   if (error instanceof SecurityError) {
     return NextResponse.json(
-      { error: error.code, message: error.message },
+      {
+        error: error.code,
+        message: error.message,
+        ...(error.details === undefined ? {} : { details: error.details }),
+      },
       { status: error.status, headers: { 'Cache-Control': 'no-store' } },
     );
   }

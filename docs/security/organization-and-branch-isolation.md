@@ -65,3 +65,21 @@ Security tests cover:
   access is `UserBranchAccess` or `allBranches`.
 - `PersonProfile` branch access is checked for profile list, profile linking, account creation, and
   account profile changes. A profile outside the actor's branch scope is treated as not found.
+
+## Admission and enrollment branch scope (Task 010)
+
+- Admission applications, students, application documents, enrollments, and enrollment transfers
+  carry `branch_id`. Reads start from the authenticated organization and, for non-all-branch actors,
+  the accessible branch set.
+- `getApplication`, `getStudent`, `getGuardian`, and `getEnrollment` return 404 when the row is
+  outside the actor's organization or branch scope.
+- Creating an application validates that the branch, academic year, stage, and grade are visible and
+  consistent. Approving an application validates the same scope before creating a student.
+- Linking a guardian requires both the guardian and student to be visible. A branch-scoped actor
+  cannot link a guardian from another branch.
+- Enrollment, transfer, and withdrawal re-check the student, section, and target branch. A section
+  in another branch is rejected even when the actor holds the enrollment permission.
+- Document download checks the application scope and `student.document.view`; it never trusts the
+  stored filename as a path.
+- Tests cover cross-branch application detail/list exclusion, cross-branch application creation
+  rejection, concurrent last-seat approval, and atomic rollback when capacity is exhausted.

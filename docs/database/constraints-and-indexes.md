@@ -183,13 +183,40 @@ points, zero, and values longer than 40 characters. The application still must:
 - The one-active-academic-year partial unique index remains in force. Academic writes write audit
   events; no academic table is append-only.
 
+## 10.3 Task 010 admission and enrollment constraints
+
+- `admission_applications` is unique per organization application number. Branch, year, stage, and
+  grade use composite organization foreign keys; the service verifies the branch offers the stage
+  and the grade belongs to the stage.
+- `students` is unique per organization student number and per person profile. Gender and status are
+  constrained by CHECK constraints. Branch and person-profile references are organization-scoped.
+- `guardians` is unique per organization guardian number and person profile. A guardian may be
+  organization-wide (`branch_id = NULL`) or branch-scoped.
+- `student_enrollments` is unique per organization enrollment number. A partial unique index allows
+  at most one `ACTIVE` enrollment per student. Section, year, stage, grade, and branch references are
+  organization-scoped; the service enforces capacity inside the write transaction.
+- `enrollment_transfers` records from/to enrollment, section, grade, branch, and year. The service
+  rejects cross-organization targets and capacity overflow.
+- `admission_application_documents` has a unique `(application_id, category_id, version)`. A partial
+  unique index allows at most one current document per application/category. A trigger rejects
+  updates to organization, application, attachment, category, and version identity fields.
+- `guardian_student_links` rejects linking a profile that is not a guardian/student and rejects a
+  guardian linked to itself. A partial unique index allows at most one primary guardian per student.
+- `number_sequences` is read and incremented inside the same transaction as the row that consumes
+  the number, preventing duplicate application/student/guardian numbers.
+- Admission, student, guardian, document, and enrollment writes write audit events. Application
+  events, decisions, student status history, and transfers are history records and are not updated
+  in place.
+
 ## 11. What is not enforced
 
 - Cross-branch authorization roles are enforced in application code plus composite foreign keys;
   database triggers do not implement the permission matrix.
-- Student enrollment uniqueness: no student/enrollment tables exist yet.
+- Student enrollment uniqueness is enforced by a partial unique index for `ACTIVE` rows; the
+  application service enforces the state machine.
 - Payment idempotency and allocation balance: no invoice/payment tables exist yet.
 - Overlapping exchange-rate intervals: no approved business policy yet; application validation and
   tests must be added with the finance module.
-- Status-transition rules: no status-bearing business tables exist yet.
+- Admission, student, and enrollment status transitions are enforced in application code, not by a
+  database state-machine trigger. Unknown status strings are rejected by validation/CHECK constraints.
 - Backup encryption: not implemented.

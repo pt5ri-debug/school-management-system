@@ -4,45 +4,58 @@
 
 Task 006 finalized the **foundation schema**; Task 007 adds the identity and security foundation;
 Task 008 adds account categories, minimal person profiles, and guardian/student profile links;
-Task 009 adds academic structure configuration. Task 009 does not create student enrollment,
-attendance, examination, finance, accounting, HR, payroll, or portal tables. Those domains remain
-deferred to their approved phases.
+Task 009 adds academic structure configuration; Task 010 adds student admission, guardian, document,
+and enrollment records. Task 010 does not create attendance, examination, grading, finance,
+accounting, HR, payroll, or portal tables. Those domains remain deferred to their approved phases.
 
 The actual schema has the foundation tables, the Task 007 identity/security tables, the Task 008
-profile tables, and the Task 009 academic configuration tables.
+profile tables, the Task 009 academic configuration tables, and the Task 010 admission/enrollment
+tables.
 
 ## 2. Actual tables
 
-| Table                      | Model                   | Scope                          | Purpose                                                                    |
-| -------------------------- | ----------------------- | ------------------------------ | -------------------------------------------------------------------------- |
-| `currencies`               | `Currency`              | Global reference               | ISO 4217 code, names, minor units, active flag                             |
-| `organizations`            | `Organization`          | Tenant root                    | School organization, locale, time zone, base currency, precision, rounding |
-| `organization_currencies`  | `OrganizationCurrency`  | Organization                   | Enabled currencies and precision overrides                                 |
-| `branches`                 | `Branch`                | Organization                   | Branch identity and time-zone override                                     |
-| `branch_stages`            | `BranchStage`           | Branch                         | Kindergarten, Primary, Preparatory, Secondary                              |
-| `academic_years`           | `AcademicYear`          | Organization                   | Year name, start/end, active flag                                          |
-| `academic_terms`           | `AcademicTerm`          | Organization + year            | Term code/names, dates, display order, active flag                         |
-| `educational_stages`       | `EducationalStage`      | Organization                   | Configurable stage catalog with English/Arabic names                       |
-| `grades`                   | `Grade`                 | Organization + stage           | Grade catalog with display order and active flag                           |
-| `classrooms`               | `Classroom`             | Organization + branch          | Optional branch room and capacity                                          |
-| `sections`                 | `Section`               | Organization + branch + year   | Class section, grade, optional classroom, capacity, enrolled count, status |
-| `school_calendars`         | `SchoolCalendar`        | Organization + branch          | Branch working-week header                                                 |
-| `school_calendar_days`     | `SchoolCalendarDay`     | Organization + calendar        | Weekday 0–6 and working flag                                               |
-| `academic_calendar_events` | `AcademicCalendarEvent` | Organization + optional branch | Holiday, closure, event, or other calendar entry                           |
-| `exchange_rates`           | `ExchangeRate`          | Organization                   | Historical exact rate configuration                                        |
-| `attachments`              | `Attachment`            | Organization + optional branch | Local file metadata, SHA-256, storage path                                 |
-| `audit_logs`               | `AuditLog`              | Organization + optional branch | Append-only operational and security audit                                 |
-| `users`                    | `User`                  | Organization                   | Local account, Argon2id hash, lockout state, all-branches flag             |
-| `roles`                    | `Role`                  | Organization                   | Role code, English/Arabic names, system flag                               |
-| `permissions`              | `Permission`            | Global reference               | Permission code, module, action                                            |
-| `user_roles`               | `UserRole`              | Organization                   | Composite user/role assignment                                             |
-| `role_permissions`         | `RolePermission`        | Role                           | Role-to-permission link                                                    |
-| `user_branch_access`       | `UserBranchAccess`      | Organization + branch          | Explicit branch access                                                     |
-| `sessions`                 | `Session`               | Organization                   | Hashed session/CSRF token, expiry, revocation                              |
-| `login_attempts`           | `LoginAttempt`          | Organization (optional)        | Append-only authentication attempts                                        |
-| `password_reset_tokens`    | `PasswordResetToken`    | Organization                   | Hashed one-time reset token                                                |
-| `person_profiles`          | `PersonProfile`         | Organization + optional branch | Minimal staff/teacher/student/guardian identity link                       |
-| `guardian_student_links`   | `GuardianStudentLink`   | Organization                   | Guardian-to-student profile association                                    |
+| Table                             | Model                          | Scope                          | Purpose                                                                    |
+| --------------------------------- | ------------------------------ | ------------------------------ | -------------------------------------------------------------------------- |
+| `currencies`                      | `Currency`                     | Global reference               | ISO 4217 code, names, minor units, active flag                             |
+| `organizations`                   | `Organization`                 | Tenant root                    | School organization, locale, time zone, base currency, precision, rounding |
+| `organization_currencies`         | `OrganizationCurrency`         | Organization                   | Enabled currencies and precision overrides                                 |
+| `branches`                        | `Branch`                       | Organization                   | Branch identity and time-zone override                                     |
+| `branch_stages`                   | `BranchStage`                  | Branch                         | Kindergarten, Primary, Preparatory, Secondary                              |
+| `academic_years`                  | `AcademicYear`                 | Organization                   | Year name, start/end, active flag                                          |
+| `academic_terms`                  | `AcademicTerm`                 | Organization + year            | Term code/names, dates, display order, active flag                         |
+| `educational_stages`              | `EducationalStage`             | Organization                   | Configurable stage catalog with English/Arabic names                       |
+| `grades`                          | `Grade`                        | Organization + stage           | Grade catalog with display order and active flag                           |
+| `classrooms`                      | `Classroom`                    | Organization + branch          | Optional branch room and capacity                                          |
+| `sections`                        | `Section`                      | Organization + branch + year   | Class section, grade, optional classroom, capacity, enrolled count, status |
+| `school_calendars`                | `SchoolCalendar`               | Organization + branch          | Branch working-week header                                                 |
+| `school_calendar_days`            | `SchoolCalendarDay`            | Organization + calendar        | Weekday 0–6 and working flag                                               |
+| `academic_calendar_events`        | `AcademicCalendarEvent`        | Organization + optional branch | Holiday, closure, event, or other calendar entry                           |
+| `exchange_rates`                  | `ExchangeRate`                 | Organization                   | Historical exact rate configuration                                        |
+| `attachments`                     | `Attachment`                   | Organization + optional branch | Local file metadata, SHA-256, storage path                                 |
+| `audit_logs`                      | `AuditLog`                     | Organization + optional branch | Append-only operational and security audit                                 |
+| `users`                           | `User`                         | Organization                   | Local account, Argon2id hash, lockout state, all-branches flag             |
+| `roles`                           | `Role`                         | Organization                   | Role code, English/Arabic names, system flag                               |
+| `permissions`                     | `Permission`                   | Global reference               | Permission code, module, action                                            |
+| `user_roles`                      | `UserRole`                     | Organization                   | Composite user/role assignment                                             |
+| `role_permissions`                | `RolePermission`               | Role                           | Role-to-permission link                                                    |
+| `user_branch_access`              | `UserBranchAccess`             | Organization + branch          | Explicit branch access                                                     |
+| `sessions`                        | `Session`                      | Organization                   | Hashed session/CSRF token, expiry, revocation                              |
+| `login_attempts`                  | `LoginAttempt`                 | Organization (optional)        | Append-only authentication attempts                                        |
+| `password_reset_tokens`           | `PasswordResetToken`           | Organization                   | Hashed one-time reset token                                                |
+| `person_profiles`                 | `PersonProfile`                | Organization + optional branch | Minimal staff/teacher/student/guardian identity link                       |
+| `guardian_student_links`          | `GuardianStudentLink`          | Organization                   | Guardian-to-student association with contact flags                         |
+| `number_sequences`                | `NumberSequence`               | Organization                   | Atomic application/student/guardian number counters                        |
+| `admission_settings`              | `AdmissionSetting`             | Organization                   | Number prefixes and admission policy                                       |
+| `admission_document_categories`   | `AdmissionDocumentCategory`    | Organization                   | Configurable required/optional document catalog                            |
+| `admission_applications`          | `AdmissionApplication`         | Organization + branch          | Application snapshot before a student exists                               |
+| `admission_application_events`    | `AdmissionApplicationEvent`    | Organization + application     | Workflow event timeline                                                    |
+| `admission_decisions`             | `AdmissionDecision`            | Organization + application     | Approve/reject/waitlist/withdraw decisions                                 |
+| `admission_application_documents` | `AdmissionApplicationDocument` | Organization + application     | Document metadata, version, review state                                   |
+| `students`                        | `Student`                      | Organization + branch          | Student profile created by approval                                        |
+| `student_status_history`          | `StudentStatusHistory`         | Organization + student         | Append-only administrative status history                                  |
+| `guardians`                       | `Guardian`                     | Organization + optional branch | Guardian record linked to a person profile                                 |
+| `student_enrollments`             | `StudentEnrollment`            | Organization + branch          | Enrollment, transfer, withdrawal, re-admission history                     |
+| `enrollment_transfers`            | `EnrollmentTransfer`           | Organization + branch          | Section/grade/branch transfer detail                                       |
 
 ## 3. Relationships
 
@@ -78,6 +91,18 @@ Role * ─── * Permission (RolePermission)
 User * ─── * Role (UserRole)
 User * ─── * Branch (UserBranchAccess)
 User 1 ─── * Session
+Organization 1 ─── * Student
+Branch 1 ─── * Student
+Student 1 ─── * StudentEnrollment
+Section 1 ─── * StudentEnrollment
+Student 1 ─── * StudentStatusHistory
+Student 1 ─── * Guardian (through GuardianStudentLink)
+Organization 1 ─── * AdmissionApplication
+Branch 1 ─── * AdmissionApplication
+AdmissionApplication 1 ─── * AdmissionApplicationDocument
+AdmissionApplication 1 ─── * AdmissionApplicationEvent
+AdmissionApplication 1 ─── * AdmissionDecision
+StudentEnrollment 1 ─── * EnrollmentTransfer
 User 1 ─── * LoginAttempt
 User 1 ─── * PasswordResetToken
 Organization 1 ─── * PersonProfile
@@ -131,7 +156,7 @@ policy they used. Historical transactions must not be recalculated from a later 
 | ---------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `OrganizationSettings`, `BranchSettings`                                                                   | Phase 1             | Current Organization/Branch columns hold approved settings; a key-value settings model needs approved keys and migration policy. |
 | `Subject`, `Timetable`, `TimetableSlot`                                                                    | Phase 2             | Subject and timetable rules require school approval; Task 009 only stores structure.                                             |
-| `Student`, `Guardian`, `StudentGuardian`, `Admission`, `Enrollment`, `StudentTransfer`, `StudentDocument`  | Phase 2             | Student identity, privacy, and enrollment rules require approval.                                                                |
+| `Student`/guardian portal accounts and self-service authorization                                          | Phase 6             | Portal identity and consent rules require approval; Task 010 records are administrative.                                         |
 | `AttendanceRecord`, `AttendanceReason`                                                                     | Phase 3             | Attendance policy and calendar rules require school approval.                                                                    |
 | `Exam`, `ExamSubject`, `GradingScale`, `StudentGrade`, `ReportCard`                                        | Phase 4             | Grading, promotion, and legal rules require school/jurisdiction approval.                                                        |
 | `FeeCategory`, `FeeStructure`, `StudentInvoice`, `InvoiceItem`, `Payment`, `PaymentAllocation`, `Discount` | Phase 5             | Fee, tax, accounting, and allocation rules require approval.                                                                     |

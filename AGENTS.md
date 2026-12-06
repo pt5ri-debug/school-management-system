@@ -10,15 +10,17 @@ Primary, Preparatory, and Secondary stages. The current deployment target is **l
 Windows 11 laptop runs a single Next.js application and stores data in a local SQLite database,
 with browser access from the school LAN.
 
-**Current phase: Phase 0 foundation plus Task 007 authentication and Task 008 user management.**
-Do not implement student,
-attendance, examination, finance, accounting, HR, payroll, or portal business modules without
-explicit approval. Do not proceed to Phase 1 automatically.
+**Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
+Task 009 academic structure, and Task 010 student admission/enrollment.**
+Do not implement attendance, examination, grading rules, finance, accounting, HR, payroll, or portal
+business modules without explicit approval. Do not proceed to Phase 3 automatically.
 
 ## Active architecture
 
 - `apps/web`: Next.js App Router application. Server-side route handlers replace the former NestJS
   API.
+- `apps/web/lib/admissions`: admission, student, guardian, document, and enrollment services.
+- `apps/web/components/admissions`: bilingual admission workflow client components.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -97,9 +99,18 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - User administration is branch-scoped for actors without `allBranches`: list, detail, update,
   lock, password-reset, session, and profile operations must reject accounts outside the actor's
   branches as not found.
-- `PersonProfile` is a minimal identity-linking record. It must not grow academic, attendance,
-  financial, health, or special-category fields without an approved privacy design.
-- Do not add student health data or other special-category personal data to Phase 0.
+- `PersonProfile` remains an identity-linking record. Task 010 adds separate `Student`, `Guardian`,
+  `AdmissionApplication`, `AdmissionApplicationDocument`, `StudentEnrollment`, and transfer records.
+  Do not add health or other special-category fields without an approved privacy design.
+- Admission, student, guardian, document, and enrollment rows are branch-scoped. Every read/write
+  must use `accessibleBranchIds` or `assertBranchAccess`; cross-organization identifiers return 404
+  and unauthorized branches return 403.
+- Student approval, guardian creation, and optional enrollment happen in one transaction. A full
+  section must roll back the entire approval; never leave a student created without the requested
+  enrollment.
+- Do not add student health data or other special-category personal data. Admission document
+  categories are configurable but must remain identity/school records unless a privacy design is
+  approved.
 
 ## Money and currency rules
 
@@ -143,11 +154,13 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   SQLite.
 - Keep tests deterministic and isolated. Use temporary directories and clean them up.
 - Cover tenant isolation, foreign keys, validation failures, attachment access boundaries, audit
-  events, academic-year invariants, exchange-rate checks, migration preservation, and backup/restore
-  integrity when changing those areas.
+  events, academic-year invariants, admission/enrollment lifecycle, duplicate warnings, document
+  review, atomic capacity rollback, concurrent last-seat approval, exchange-rate checks, migration
+  preservation, and backup/restore integrity when changing those areas.
 - Security tests must cover authentication, session rotation/expiry/revocation, CSRF, RBAC escalation,
   organization/branch isolation, upload authorization, and concurrent sessions when changing those
-  areas. Task 008 tests are in `apps/web/tests/security/user-management.test.ts`.
+  areas. Task 008 tests are in `apps/web/tests/security/user-management.test.ts`. Task 010 tests are
+  in `apps/web/tests/admissions/admission-enrollment.test.ts`.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
@@ -172,11 +185,12 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 ## Phase discipline
 
 - Implement one phase at a time.
-- Phase 0 is foundation plus Task 007 authentication and Task 008 user management: monorepo, local
-  app shell, i18n infrastructure, tenant/currency schema, health routes, local documents, audit,
-  backup, tests, local accounts, sessions, RBAC, account categories, minimal profiles, branch-scoped
-  user administration, and security administration.
-- Phase 1 and later require explicit user approval.
+- Phase 0 is foundation plus Task 007 authentication, Task 008 user management, Task 009 academic
+  structure, and Task 010 admission/enrollment: monorepo, local app shell, i18n, tenant/currency
+  schema, health routes, local documents, audit, backup, tests, local accounts, sessions, RBAC,
+  account categories, academic configuration, student admission, guardians, documents, enrollment,
+  transfers, and branch-scoped administration.
+- Phase 3 (attendance) and later require explicit user approval.
 - When a requirement is ambiguous or school-specific, record it as an open decision rather than
   inventing a rule.
 
@@ -184,7 +198,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
 - Authentication and authorization exist, but one user belongs to one organization; multi-org
   identities, MFA, SSO, email recovery, and a break-glass CLI are not implemented.
-- No student, guardian, staff, attendance, examination, finance, or accounting modules.
+- Student admission, guardian, document, and enrollment modules exist. Staff/HR, attendance,
+  examination, grading, finance, and accounting modules do not.
 - Exchange-rate configuration exists, but transaction-level exchange-rate snapshots and financial
   transactions do not.
 - No cloud deployment, Docker runtime, replication, or synchronization.

@@ -153,25 +153,31 @@ Exit criteria:
 - Setup screens work in Arabic and English with correct direction.
 - Security review completed.
 
-## Phase 2 — Student and guardian records
+## Phase 2 — Student admission and enrollment (Task 010, complete)
 
 **Goal:** core student affairs without finance or examinations.
 
-Candidate scope:
+Delivered:
 
-- Student identity, enrollment, guardians, emergency contacts, documents.
-- Branch/stage/grade/section structure.
-- Student status lifecycle and transfer between branches (with authorization rules).
-- Privacy classification and retention rules.
-- Search, pagination, and export restrictions.
-- No health data unless explicitly approved with a privacy design.
+- Admission application workflow from draft through approval or rejection.
+- Atomic student/guardian creation and optional first enrollment.
+- Student profiles, status history, guardian links, and document metadata.
+- Enrollment, transfer, withdrawal, and re-admission history.
+- Branch-scoped authorization, duplicate warnings, required documents, and audit events.
+- Bilingual admin pages and permission-checked API routes.
+- Tests for lifecycle, documents, duplicates, capacity rollback, concurrent last seat, and
+  cross-branch isolation.
 
-Exit criteria:
+Explicitly not delivered in Task 010:
 
-- Student/guardian data is tenant- and branch-scoped.
-- Sensitive fields have an approved access policy.
-- Bulk import/export is audited and permission-controlled.
-- Tests cover cross-branch access attempts.
+- Parent/student portal accounts and self-service.
+- Bulk import/export.
+- Health, medical, custody, biometric, or other special-category data.
+- Attendance, examinations, grading, or finance.
+
+Exit criteria met for the administrative workflow: student/guardian/enrollment data is tenant- and
+branch-scoped, access is permission-checked, and cross-branch attempts are tested. Portal privacy and
+bulk-import policies remain future decisions.
 
 ## Phase 3 — Attendance
 
