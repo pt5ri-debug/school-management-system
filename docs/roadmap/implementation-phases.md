@@ -23,8 +23,9 @@ Delivered:
 - GitHub Actions: install, format, lint, typecheck, tests, concurrency check, build.
 - Documentation for architecture, requirements, deployment, data model, roadmap, and operations.
 
-Explicitly not delivered: authentication, students, staff, attendance, examinations, finance,
-accounting, payroll, portals, cloud, Docker, replication, synchronization.
+Explicitly not delivered in the original Phase 0: authentication, students, staff, attendance,
+examinations, finance, accounting, payroll, portals, cloud, Docker, replication, synchronization.
+Task 007 adds authentication as a separate foundation step below.
 
 ## Phase 0.5 — Concurrency and capacity validation (complete, conditional)
 
@@ -65,22 +66,40 @@ Delivered:
 Explicitly not delivered: identity, students, attendance, examinations, finance workflows,
 accounting, payroll, portals, Windows laptop validation, or authenticated LAN load testing.
 
-## Phase 1 — Authentication, authorization, and organization setup
+## Phase 0.7 — Authentication, authorization, and security foundation (Task 007, complete)
 
-**Goal:** make the local application safe for real users and real school configuration.
+**Goal:** make the local application safe for real users before business modules.
+
+Delivered:
+
+- Local accounts, Argon2id password hashing, configurable password policy, lockout, and one-time
+  password-reset tokens.
+- Server-side sessions with hashed tokens, idle/absolute expiry, rotation, CSRF, and revocation.
+- Permission-based RBAC with organization-scoped roles, multiple roles per user, and explicit
+  branch access.
+- Organization and branch isolation enforced on user, role, session, audit, and attachment routes.
+- Append-only login attempts and organization-scoped security audit events.
+- First-administrator bootstrap and a basic bilingual administration console.
+- Authentication, authorization, session, CSRF, isolation, upload, and concurrency tests.
+- Security documentation and test evidence.
+
+Explicitly not delivered: MFA/SSO, email/SMS recovery, multi-organization identities, a break-glass
+CLI, TLS termination, or student/guardian/staff/parent/student portal authorization.
+
+## Phase 1 — Organization setup and business configuration
+
+**Goal:** complete the school configuration surfaces that were intentionally left outside Task 007.
 
 Candidate scope:
 
-- Authentication for administrators, staff, teachers, parents, and students (mechanism to be
-  decided; local session model).
-- User accounts, password/session policy, lockout, and audit actor identity.
-- Role model and cross-branch authorization. Define how a principal or central administrator can
-  access multiple branches within one organization.
 - Organization and branch setup screens (create/edit branches, stages, time zones).
 - Academic year setup and active-year selection.
 - Currency setup screens for enabled currencies, precision, and rounding policy.
-- Permission tests, including horizontal privilege escalation across branches.
-- Replace the Phase 0 "system" audit actor with the authenticated principal.
+- User onboarding for administrators, staff, teachers, parents, and students as business modules
+  require them.
+- Replace any remaining Phase 0 "system" audit actor with the authenticated principal.
+- Permission tests for each new configuration action, including horizontal privilege escalation
+  across branches.
 
 Exit criteria:
 
@@ -205,8 +224,10 @@ Exit criteria:
 
 ## Deferred architecture decisions
 
-- Authentication mechanism and session storage.
-- Cross-branch role model.
+- Multi-organization identity model.
+- MFA/SSO and email/SMS recovery.
+- Break-glass recovery for the last administrator.
+- TLS termination on the LAN.
 - Student/guardian identity and privacy retention.
 - Academic calendar per branch vs. organization.
 - Grading, promotion, legal, tax, and accounting rules by jurisdiction.

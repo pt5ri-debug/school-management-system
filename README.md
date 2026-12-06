@@ -3,68 +3,57 @@
 A bilingual (Arabic and English), multi-branch school management platform for Kindergarten,
 Primary, Preparatory, and Secondary stages.
 
-> **Current status: Phase 0 — local-first foundation only.**
-> The application is a single Next.js application backed by a local SQLite database. It is
-> designed to run on one Windows 11 laptop. It binds to loopback by default; LAN binding requires
-> an explicit opt-in and is not safe for real use until authentication is implemented and verified.
-> No student, attendance, examination, finance, accounting, portal, or authentication workflows
-> are implemented yet. Phase 1 must not start without explicit approval.
+> **Current status: Phase 0 foundation + Task 007 authentication.**
+> The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
+> to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
+> server-side sessions, permission-based authorization, CSRF protection, and a basic security
+> administration interface are implemented. Student, attendance, examination, finance, accounting,
+> HR, and portal workflows are not implemented. Phase 1 must not start without explicit approval.
 
-## Architecture change
+## Active architecture
 
-The earlier Phase 0 implementation used a Next.js frontend, a NestJS API, PostgreSQL, and Docker
-Compose. That stack has been moved to [`legacy/`](legacy/) and is **not** part of the active build.
-The active architecture is local-first:
+The earlier Next.js + NestJS + PostgreSQL + Docker Compose stack is archived under `legacy/` and is
+not part of the active build. The active local-first profile is:
 
-- one Next.js application with server route handlers;
+- one Next.js 16 App Router application with server route handlers;
 - one SQLite database file on the school laptop;
 - local filesystem storage for attachments;
-- configurable `HOST` and `PORT` with a local-only default;
-- a recommended `SchoolData/` layout for database, documents, backups, and logs;
-- Windows start, stop, and backup scripts;
-- opt-in LAN binding through the laptop's private IPv4 address, blocked by default until
-  authentication exists.
+- configurable `HOST` and `PORT`, loopback by default;
+- Windows start, stop, backup, and restore scripts;
+- no cloud service, Redis, queue, separate API process, replication, or offline synchronization.
 
-Cloud deployment, PostgreSQL, Docker, a separate API process, and synchronization are not
-implemented in this profile. The local deployment is a complete standalone installation, not an
-offline replica of a cloud system.
+A local installation is the system of record for that school. It is not an offline-first client and
+does not synchronize with a cloud copy.
 
-## What Phase 0 delivers
+## What Task 007 delivers
 
-- An npm-workspaces TypeScript monorepo with `apps/web` and three shared packages.
-- Organization and branch data boundaries in SQLite, with composite tenant keys, foreign-key
-  enforcement, and application-level scope checks.
-- Arabic and English dictionaries, locale-aware routing, `dir="rtl"` / `dir="ltr"` layouts, and a
-  language switcher.
-- Multi-currency configuration foundations: ISO 4217 currency reference data, an organization base
-  currency, precision and rounding policy, per-organization enabled currencies, and historical
-  exact exchange-rate configuration. Financial transactions and transaction-level snapshots are
-  deliberately deferred.
-- A minimal Prisma schema for `Currency`, `Organization`, `OrganizationCurrency`, `Branch`,
-  `BranchStage`, `AcademicYear`, `ExchangeRate`, `Attachment`, and `AuditLog`.
-- Local document upload and retrieval with MIME/size validation, SHA-256 metadata, tenant scoping,
-  and an append-only audit event. Files are stored outside `public/`.
-- Liveness and readiness health routes, a status route, and automated smoke/integration tests.
-- A SQLite online backup script with integrity verification, a manifest, upload copying, and
-  retention cleanup, plus a guarded restore script with a pre-restore safety backup.
-- Windows batch entry points for start, stop, backup, and restore; optional daily Task Scheduler
-  backup.
-- Configurable host/port binding and an explicit unauthenticated-LAN guard.
-- A least-privilege GitHub Actions workflow for install, lint, typecheck, tests, concurrency check,
-  and build.
-- A reproducible synthetic SQLite workload harness for 10, 15, and 20 concurrent sessions. It is a
-  database-level benchmark, not an authenticated application load test; see
-  [docs/testing/concurrency-test-results.md](docs/testing/concurrency-test-results.md) and
-  [docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
-- Documentation for architecture, requirements, deployment, data-model decisions, testing, and the
-  roadmap.
+- `User`, `Role`, `Permission`, `UserRole`, `RolePermission`, `UserBranchAccess`, `Session`,
+  `LoginAttempt`, and `PasswordResetToken` models.
+- Argon2id password hashing (`@node-rs/argon2`), configurable password policy, and a one-time local
+  password-reset token flow.
+- Server-side sessions with hashed tokens, HttpOnly/SameSite cookies, idle and absolute expiry,
+  rotation on login, logout, administrator revocation, and revocation on deactivation/password
+  change.
+- Login lockout, generic login failures, append-only login attempts, and security audit events.
+- Permission-based RBAC with organization and branch isolation. Roles are organization-scoped and
+  users can hold multiple roles and explicit branch access.
+- CSRF double-submit protection, request-origin checks, strict request validation, and no client-
+  supplied organization scope for protected operations.
+- Authenticated attachment upload/download; the previous unauthenticated attachment routes are
+  replaced.
+- A bilingual login page, first-administrator setup page, and administration console for users,
+  roles, branch access, sessions, reset tokens, and audit events.
+
+Still not implemented: student/guardian records, staff/HR, attendance, examinations, grading,
+finance/accounting, portals, email/SMS, MFA/SSO, multi-organization identities, TLS termination, or
+a dedicated break-glass CLI.
 
 ## Technology stack
 
 | Area            | Choice                                  | Pinned version            |
 | --------------- | --------------------------------------- | ------------------------- |
 | Runtime         | Node.js                                 | 24.x in CI                |
-| Package manager | npm workspaces                          | npm 12 locally            |
+| Package manager | npm workspaces                          | npm 10+                   |
 | Language        | TypeScript                              | 5.9.3                     |
 | Application     | Next.js App Router, React, Tailwind CSS | 16.5.0, 19.3.1, 4.3.5     |
 | Server routes   | Next.js Route Handlers                  | 16.5.0                    |
@@ -72,63 +61,53 @@ offline replica of a cloud system.
 | ORM             | Prisma Client and Prisma Migrate        | 7.10.1                    |
 | SQLite adapter  | `@prisma/adapter-better-sqlite3`        | 7.10.1                    |
 | Validation      | Zod                                     | 4.6.7                     |
-| Unit tests      | Vitest                                  | 5.1.2                     |
+| Passwords       | `@node-rs/argon2` (Argon2id)            | 2.2.2                     |
+| Tests           | Vitest                                  | 5.1.2                     |
 | Lint/format     | ESLint flat config, Prettier            | 10.16.0, 3.10.2           |
 
-Prisma 7 requires a driver adapter; this repository uses the SQLite adapter. The generated Prisma
-client is emitted to `apps/web/src/generated/prisma` and is ignored by Git.
-
-Prisma 7.10.1 transitively pins `effect@3.20.0`, which has a ReDoS advisory. The root workspace
-pins `effect@3.22.6` and adds a nested override for `@prisma/config`; `npm audit` is clean. Re-check
-this override when Prisma is upgraded.
-
-`npm ci` may print a deprecation warning for `prebuild-install`. It is a transitive dependency used
-by `better-sqlite3` to fetch a prebuilt binary, not a direct dependency. The project does not use
-deprecated or experimental packages directly.
+Prisma 7 requires a driver adapter. The generated Prisma client is emitted to
+`apps/web/src/generated/prisma` and is ignored by Git. `npm ci` may print a deprecation warning for
+the transitive `prebuild-install` dependency used by `better-sqlite3`; it is not a direct dependency.
 
 ## Repository layout
 
 ```text
 .
 ├── apps
-│   └── web                  # Next.js app, route handlers, Prisma schema, local scripts
+│   └── web                  # Next.js app, API route handlers, Prisma, security services, scripts
 │       ├── app              # App Router pages and API routes
-│       ├── components       # Small UI components
-│       ├── lib              # Database, storage, audit, status and environment helpers
-│       ├── load-test        # Synthetic 10/15/20-session SQLite workload harness
-│       ├── prisma           # SQLite schema and migration
-│       ├── scripts          # Backup, verification and concurrency checks
-│       └── tests            # Vitest route and SQLite integration tests
+│       ├── components       # Login, setup, admin console, status components
+│       ├── lib              # Database, storage, audit, status, environment
+│       │   └── security     # Authentication, sessions, CSRF, RBAC, admin services
+│       ├── load-test        # Synthetic database workload harness
+│       ├── prisma           # SQLite schema and committed migrations
+│       ├── scripts          # Backup, restore, concurrency and launcher scripts
+│       └── tests            # Route, SQLite, and security tests
 ├── packages
-│   ├── i18n                 # Arabic/English dictionaries, locale and direction helpers
+│   ├── i18n                 # Arabic/English dictionaries and direction helpers
 │   ├── shared               # Domain types, school stages, money and tenant helpers
 │   └── validation           # Shared Zod schemas
-├── scripts/windows          # PowerShell start, stop, backup and optional firewall helpers
-├── docs                     # Architecture, requirements, deployment, operations, data model, roadmap
-├── SchoolData               # Created locally; ignored by Git (database, documents, backups, logs)
+├── scripts/windows          # PowerShell start, stop, backup and firewall helpers
+├── docs                     # Architecture, requirements, data model, security, testing, roadmap
+├── SchoolData               # Created locally; ignored by Git
 ├── legacy                   # Archived PostgreSQL/NestJS/Docker stack; not built
 ├── .github/workflows/ci.yml
 ├── .env.example
 ├── AGENTS.md
-├── Start-School-System.bat
-├── Stop-School-System.bat
-├── Backup-School-Data.bat
 └── README.md
 ```
 
 ## Prerequisites
 
-- Windows 11 for the intended deployment target (development can also run on Linux/macOS).
-- Node.js **22.12 through 25** (Node 24 LTS is recommended and used in CI). Node 26 is currently
-  unsupported by the pinned `better-sqlite3@12.6.0` native module.
-- npm **10 or newer** (npm 12 is used locally).
-- A local folder where the school database and attachments can be stored.
-- No PostgreSQL server, Docker installation, or internet connection is required.
+- Windows 11 for the intended deployment target; development can run on Linux/macOS.
+- Node.js **22.12 through 25** (Node 24 LTS recommended and used in CI). Node 26 is not supported by
+  the pinned `better-sqlite3@12.6.0`.
+- npm **10 or newer**.
+- A local folder for the database, attachments, backups, and logs.
+- No PostgreSQL server, Docker installation, Redis, or internet connection is required.
 
 `better-sqlite3` ships prebuilt binaries for common Windows/Node combinations. If npm cannot find a
-prebuilt binary, install the Microsoft C++ build tools and Python, then run `npm rebuild
-better-sqlite3`. The repository's root `package.json` contains an npm `allowScripts` entry so the
-native install script can run.
+prebuilt binary, install Microsoft C++ build tools and Python, then run `npm rebuild better-sqlite3`.
 
 ## Setup
 
@@ -138,24 +117,18 @@ native install script can run.
    npm ci
    ```
 
-2. Create the local environment file:
+2. Create the environment file:
 
    ```bash
    copy .env.example .env
    ```
 
-   The example stores data in a single `SchoolData/` folder at the repository root:
-   `SchoolData/database/school.db`, `SchoolData/documents`, `SchoolData/backups`, and
-   `SchoolData/logs`. Change the paths if the school data must live on another drive. Use forward
-   slashes in Windows paths, for example `DATABASE_URL=file:D:/SchoolData/database/school.db`.
+   The default data layout is `SchoolData/database/school.db`, `SchoolData/documents`,
+   `SchoolData/backups`, and `SchoolData/logs`. Use forward slashes in Windows paths, for example
+   `DATABASE_URL=file:D:/SchoolData/database/school.db`. Do not add `NODE_ENV` to `.env`; build and
+   start scripts set it explicitly.
 
-   Existing installations that still use `apps/web/data` can keep their current `.env` paths. Do
-   not move a live database without stopping the application and taking a verified backup first.
-
-   Do not add `NODE_ENV` to `.env`. The build and local-start scripts set `NODE_ENV=production`
-   explicitly with `cross-env`, so a stale shell value does not break `next build`.
-
-3. Generate the Prisma client and apply the committed migration:
+3. Generate Prisma and apply migrations:
 
    ```bash
    npm run db:setup
@@ -167,8 +140,16 @@ native install script can run.
    npm run dev
    ```
 
-   Open <http://localhost:3000>. The locale routes are `/ar` and `/en`. `npm run dev` binds to
-   `127.0.0.1` by default and does not expose the unauthenticated app to the LAN.
+   Open <http://localhost:3000>. Locale routes are `/ar` and `/en`. There is no default account or
+   password.
+
+5. Create the first administrator. Generate a random token of at least 32 characters, set it as
+   `BOOTSTRAP_TOKEN` in `.env`, start the app, and open `/ar/setup` or `/en/setup`. The setup page
+   creates the organization, first branch, administrator role, and administrator account. Remove
+   `BOOTSTRAP_TOKEN` from `.env` after setup. See
+   [initial administrator setup](docs/security/initial-admin-setup.md).
+
+6. Sign in at `/ar/login` or `/en/login`, then open `/ar/admin` or `/en/admin`.
 
 ## Production build and local start
 
@@ -177,57 +158,77 @@ npm run build
 npm run start
 ```
 
-`npm run start` launches Next.js through `apps/web/scripts/run-next.mjs`, honoring `HOST` and
-`PORT`. The default is `HOST=127.0.0.1` and `PORT=3000`, so the app is local-only. LAN binding is
-refused unless `ALLOW_UNAUTHENTICATED_LAN=true` is explicitly set. The database must be migrated
-with `npm run prisma:migrate:deploy` after a fresh checkout and after pulling a migration.
-`npm run db:setup` performs both generation and migration.
+`npm run start` uses `apps/web/scripts/run-next.mjs`, honoring `HOST` and `PORT`. The default is
+`HOST=127.0.0.1`, `PORT=3000`. Set `HOST=0.0.0.0` or the laptop's private IPv4 address to serve a
+trusted LAN. Protected routes require authentication. Plain HTTP is not transport-encrypted; use a
+trusted private network or an approved HTTPS terminator. The database must be migrated with
+`npm run prisma:migrate:deploy` after a fresh checkout or a new migration; `npm run db:setup` does
+generation and migration.
 
 ### Windows daily use
 
 After the first successful `npm ci`, `npm run build`, and `npm run db:setup`:
 
-- Double-click `Start-School-System.bat` to check dependencies, apply pending migrations, start the
-  hidden server, wait for the configured port, and print the local URL. It refuses a non-loopback
-  `HOST` unless `ALLOW_UNAUTHENTICATED_LAN=true`; LAN mode is for isolated testing only until
-  authentication is implemented.
-- Double-click `Stop-School-System.bat` to stop the managed server process. It does not delete data.
-- Double-click `Backup-School-Data.bat` to create a verified online backup while the application is
-  running.
+- `Start-School-System.bat` checks dependencies, applies pending migrations, starts the hidden
+  server, waits for the port, and prints local/LAN URLs.
+- `Stop-School-System.bat` stops the managed server without deleting data.
+- `Backup-School-Data.bat` creates a verified online backup while the application is running.
+- `Restore-School-Data.bat` requires explicit confirmation and creates a safety backup.
 
-The start script writes logs to `LOG_DIR` (`SchoolData/logs` by default) and a PID file to
-`.run/server.pid`. Do not expose the application port to the public internet. The opt-in
-private-LAN firewall helper is documented in
-[docs/deployment/lan-configuration.md](docs/deployment/lan-configuration.md); it is not run
-automatically.
+Logs go to `LOG_DIR` (`SchoolData/logs` by default); the managed PID is `.run/server.pid`. The
+firewall helper is documented in [LAN configuration](docs/deployment/lan-configuration.md) and
+requires `-AllowAuthenticated` plus a trusted private network.
 
-## Health and status routes
+## HTTP routes
 
-| Route                     | Purpose                                                                     |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `/api/health`             | Liveness response used by smoke tests.                                      |
-| `/api/health/live`        | Liveness response without a database query.                                 |
-| `/api/health/ready`       | Readiness; returns 200 only when a real SQLite query succeeds, else 503.    |
-| `/api/v1/status`          | Application phase, local-lan profile, locales, and capabilities.            |
-| `/api/v1/attachments`     | `POST` multipart upload with `organizationId`, optional `branchId`, `file`. |
-| `/api/v1/attachments/:id` | `GET` with `organizationId` and optional `branchId` query parameters.       |
+| Route                              | Purpose                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| `/api/health`, `/api/health/live`  | Liveness, no database query.                                              |
+| `/api/health/ready`                | Readiness; 200 only when SQLite is reachable, otherwise 503.              |
+| `/api/v1/status`                   | Phase, deployment profile, locales, and capabilities.                     |
+| `POST /api/v1/auth/setup`          | One-time first administrator setup; requires `x-bootstrap-token`.         |
+| `POST /api/v1/auth/login`          | Email/password login; sets session and CSRF cookies.                      |
+| `POST /api/v1/auth/logout`         | Authenticated logout; requires CSRF.                                      |
+| `GET /api/v1/auth/me`              | Current user, roles, permissions, and branch access.                      |
+| `POST /api/v1/auth/password`       | Authenticated password change; requires CSRF.                             |
+| `POST /api/v1/auth/reset-password` | Consume a one-time administrator-issued reset token.                      |
+| `/api/v1/admin/*`                  | Permission-checked user, role, branch, session, and audit administration. |
+| `POST /api/v1/attachments`         | Authenticated multipart upload with optional `branchId` and `file`.       |
+| `GET /api/v1/attachments/:id`      | Authenticated download with optional `branchId` query parameter.          |
+
+Health/status routes are intentionally public. Every tenant-data route requires a session and the
+appropriate permission. Unsafe cookie-authenticated routes require `x-csrf-token`.
 
 ## Environment variables
 
-| Variable                    | Required | Default                                    | Notes                                                                                    |
-| --------------------------- | -------- | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `HOST`                      | No       | `127.0.0.1`                                | Bind address. Non-loopback values require `ALLOW_UNAUTHENTICATED_LAN=true`.              |
-| `PORT`                      | No       | `3000`                                     | Application port, 1–65535.                                                               |
-| `ALLOW_UNAUTHENTICATED_LAN` | No       | `false`                                    | Explicit pre-authentication LAN test override. Never use for real school data.           |
-| `DATABASE_URL`              | No       | `file:../../SchoolData/database/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.                                     |
-| `UPLOAD_DIR`                | No       | `../../SchoolData/documents`               | Attachment folder. Relative paths resolve from `apps/web/`. Must stay outside `public/`. |
-| `MAX_UPLOAD_BYTES`          | No       | `10485760`                                 | Per-file upload limit.                                                                   |
-| `BACKUP_DIR`                | No       | `../../SchoolData/backups`                 | Backup destination. Relative paths resolve from `apps/web/`.                             |
-| `BACKUP_RETENTION_DAYS`     | No       | `14`                                       | Backup folders older than this are removed after a successful backup.                    |
-| `LOG_DIR`                   | No       | `../../SchoolData/logs`                    | Windows start-script log destination.                                                    |
+| Variable                       | Required | Default                                    | Notes                                                              |
+| ------------------------------ | -------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| `HOST`                         | No       | `127.0.0.1`                                | Bind address. Use a private LAN address only on a trusted network. |
+| `PORT`                         | No       | `3000`                                     | Application port, 1–65535.                                         |
+| `ALLOW_UNAUTHENTICATED_LAN`    | No       | `false`                                    | Deprecated compatibility flag; keep false.                         |
+| `APP_ORIGIN`                   | No       | empty                                      | Optional canonical origin for Origin checks.                       |
+| `SESSION_COOKIE_SECURE`        | No       | `false`                                    | Set true only when serving over HTTPS.                             |
+| `SESSION_IDLE_MINUTES`         | No       | `30`                                       | Idle session timeout.                                              |
+| `SESSION_ABSOLUTE_HOURS`       | No       | `12`                                       | Absolute session lifetime.                                         |
+| `LOGIN_MAX_ATTEMPTS`           | No       | `5`                                        | Failures before temporary lockout.                                 |
+| `LOGIN_LOCK_MINUTES`           | No       | `15`                                       | Lockout duration.                                                  |
+| `PASSWORD_MIN_LENGTH`          | No       | `12`                                       | Minimum password length.                                           |
+| `PASSWORD_MAX_LENGTH`          | No       | `128`                                      | Maximum password length.                                           |
+| `PASSWORD_REQUIRE_UPPER`       | No       | `true`                                     | Require uppercase letter.                                          |
+| `PASSWORD_REQUIRE_LOWER`       | No       | `true`                                     | Require lowercase letter.                                          |
+| `PASSWORD_REQUIRE_NUMBER`      | No       | `true`                                     | Require number.                                                    |
+| `PASSWORD_REQUIRE_SYMBOL`      | No       | `false`                                    | Require symbol when true.                                          |
+| `PASSWORD_RESET_TOKEN_MINUTES` | No       | `30`                                       | One-time reset token lifetime.                                     |
+| `BOOTSTRAP_TOKEN`              | No       | empty                                      | One-time setup token; empty disables `/setup`.                     |
+| `DATABASE_URL`                 | No       | `file:../../SchoolData/database/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.               |
+| `UPLOAD_DIR`                   | No       | `../../SchoolData/documents`               | Attachment folder outside `public/`.                               |
+| `MAX_UPLOAD_BYTES`             | No       | `10485760`                                 | Per-file upload limit.                                             |
+| `BACKUP_DIR`                   | No       | `../../SchoolData/backups`                 | Backup destination.                                                |
+| `BACKUP_RETENTION_DAYS`        | No       | `14`                                       | Old backup folders pruned after a successful backup.               |
+| `LOG_DIR`                      | No       | `../../SchoolData/logs`                    | Windows start-script log destination.                              |
 
-Never commit `.env`, database files, uploads, backups, or real school data. They are covered by
-`.gitignore`.
+Never commit `.env`, database files, uploads, backups, real passwords, or the bootstrap token. They
+are covered by `.gitignore`.
 
 ## Tests and checks
 
@@ -243,134 +244,83 @@ npm run test:load -- --users 10,15,20 --iterations 1000
 npm run build
 ```
 
-`npm run test` runs the shared package tests and the web route/SQLite integration tests. The SQLite
-integration tests apply every real migration to temporary databases and cover foreign keys, tenant
-and branch scoping, academic-year invariants, exact exchange-rate checks, audit immutability,
-migration preservation, transaction rollback, busy retry, and backup/restore integrity.
-`npm run test:concurrency` runs four separate processes writing to one WAL-mode SQLite database.
-`npm run test:load` runs the synthetic mixed-workload harness and writes a JSON report when
-`--report` is supplied.
+`npm run test` runs shared-package tests, web route/SQLite integration tests, and security tests.
+Security coverage includes Argon2id hashing, generic login failures, lockout, session
+rotation/expiry/revocation, CSRF, strict validation, RBAC escalation attempts, organization and
+branch isolation, upload authorization, and concurrent sessions. The latest evidence and exact
+commands are in [security test results](docs/testing/security-test-results.md).
 
-### Concurrency and capacity validation
-
-The target deployment is one Windows 11 laptop serving 10–20 active LAN browsers **after
-authentication is implemented**. The application uses SQLite WAL, a 5-second busy timeout, short
-transactions, and an application-level retry helper
-for `SQLITE_BUSY` / `SQLITE_LOCKED`. The synthetic harness uses `BEGIN IMMEDIATE` for its
-read-then-write transactions; future production modules must do the same.
-
-A synthetic benchmark was run on 2026-12-06 with 10, 15, and 20 worker sessions, 1,000 operations
-per session, and a 65% write mix covering student searches, student updates, attendance upserts,
-invoice creation, payment recording, financial report reads, and document uploads. Results on the
-execution host (4 vCPU AMD EPYC, 15.6 GiB RAM, Linux) were:
-
-| Sessions | Operations | Duration | p95   | p99    | Errors | Lost updates | Duplicate invoices/payments | Backup + restore |
-| -------- | ---------- | -------- | ----- | ------ | ------ | ------------ | --------------------------- | ---------------- |
-| 10       | 10,000     | 1.84 s   | 3.7ms | 18.7ms | 0      | 0            | 0 / 0                       | Passed           |
-| 15       | 15,000     | 2.76 s   | 4.5ms | 34.0ms | 0      | 0            | 0 / 0                       | Passed           |
-| 20       | 20,000     | 3.72 s   | 8.4ms | 53.9ms | 0      | 0            | 0 / 0                       | Passed           |
-
-This is **database-level synthetic evidence**, not proof that the future authenticated student and
-finance application will meet the target. Authentication and those business modules are not
-implemented in Phase 0. The full methodology, raw evidence, and limitations are in
-[docs/testing/concurrency-test-results.md](docs/testing/concurrency-test-results.md) and
-[docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
+`npm run test:concurrency` runs four separate processes against one WAL-mode SQLite database.
+`npm run test:load` runs the synthetic database workload and writes a JSON report with `--report`.
+The synthetic results are database-level evidence, not an authenticated application load test.
 
 ## Backup and restore
 
-Create a backup:
-
 ```bash
 npm run backup
-```
-
-The script uses the SQLite online backup API, checkpoints WAL into a standalone `school.db`
-without sidecar files, copies the uploads folder, writes a `manifest.json` with a SHA-256 hash and
-file counts, runs `integrity_check`, verifies the copy, and prunes old backup folders according to
-`BACKUP_RETENTION_DAYS`. Verify the latest backup or a specific folder:
-
-```bash
 npm run verify:backup
-npm run verify:backup -- backups/20261206-134500
-```
-
-To restore, stop the application and run the guarded restore script:
-
-```bash
 npm run restore -- --backup SchoolData/backups/20261206-134500 --confirm RESTORE
 ```
 
-The script verifies the backup, creates a safety backup of current data, requires explicit
-confirmation, restores the database and uploads, and verifies the restored database. On Windows,
-`Restore-School-Data.bat` prompts for the same confirmation. Keep the safety backup and
-`.replaced-*` files until the restored copy has been verified. Backups are local files; copy them to
-a separate drive according to the school's retention policy. See
-[docs/operations/database-restore.md](docs/operations/database-restore.md) and
-[docs/operations/backup-policy.md](docs/operations/backup-policy.md).
+Backup uses the SQLite online backup API, checkpoints WAL, copies uploads, writes a SHA-256 manifest,
+runs integrity checks, and prunes old folders. Restore verifies the backup, creates a safety backup,
+requires explicit confirmation, and verifies the restored database. See
+[backup and restore](docs/operations/backup-and-restore.md),
+[backup policy](docs/operations/backup-policy.md), and
+[database restore](docs/operations/database-restore.md).
 
-## Database recommendation
+## Deployment profiles
 
-SQLite is the recommended database for the current 10–20-user local-LAN profile, subject to the
-Phase 1 application-level tests below. The synthetic WAL benchmark passed with zero errors, lost
-updates, duplicate financial rows, or tenant-scope violations. PostgreSQL is not justified yet; it
-should be evaluated only if the authenticated application workload fails on the target Windows
-laptop or if the deployment grows beyond a single application instance.
+### Local-first / on-premises
 
-Before school deployment, repeat the workload test on the target laptop with the real authenticated
-student, attendance, invoice, payment, report, and upload endpoints. Until that test passes, the
-system is **not** declared school-ready.
+- One Windows 11 laptop is the system of record.
+- SQLite, local uploads, local backups.
+- Browser clients use the private LAN; the laptop must be running.
+- Authentication is required; plain HTTP is not encrypted.
+- No internet is required.
 
-## Deployment profile
+### Cloud
 
-This repository implements the **local-first** profile: one Windows laptop runs the application
-and stores the data. The default bind is loopback-only. The architecture can bind to a private LAN
-address, but unauthenticated LAN exposure is blocked by default and must not be enabled for real
-school data until authentication and authorization are implemented and verified. There is no cloud
-deployment, Docker Compose, separate API service, multi-primary replication, or automatic
-bidirectional synchronization. A local installation is not an offline-first client that syncs
-later; it is the system of record for that installation.
+Not implemented in this repository. There is no cloud deployment profile, no dual-primary
+replication, and no automatic bidirectional synchronization. Cloud and local installations would be
+separate deployment profiles until a separately designed and approved synchronization solution
+exists.
 
-A future cloud or multi-site synchronization design requires a separate approved phase. Do not
-describe or implement synchronization before that design exists.
+### Containers
 
-## Security and current limitations
+Docker Compose is not part of the active profile. The archived `legacy/` stack is not built or
+deployed. Do not document or claim a Docker run path that does not exist in the active code.
 
-- **No authentication or authorization is implemented yet.** The default bind is `127.0.0.1`.
-  LAN binding is refused unless `ALLOW_UNAUTHENTICATED_LAN=true`; do not enable it for real school
-  data. Implement Task 004 before LAN use.
-- The attachment routes validate organization and branch identifiers, but they do not identify a
-  user. This is a Phase 0 foundation, not a production access-control model.
-- No student health data, special-category data, or other sensitive personal data is stored in
-  Phase 0. Only organization/branch configuration, currency configuration, academic years,
-  attachment metadata, and audit events are modeled.
-- Do not commit secrets. Do not put the database, uploads, or backups in a web-served directory.
-- School-specific legal, grading, tax, and accounting rules are intentionally not invented; see
-  `docs/database/data-model-decisions.md`.
+## Security limitations
+
+- One user belongs to one organization. Multi-organization identities are not implemented.
+- No MFA, SSO, LDAP, OAuth, email delivery, or SMS.
+- No TLS termination in the application. Use a trusted private network or an approved HTTPS
+  terminator; set `APP_ORIGIN` and `SESSION_COOKIE_SECURE=true` when HTTPS is used.
+- No dedicated break-glass CLI. If the only administrator is locked out, use a verified backup or a
+  controlled local recovery with the application stopped.
+- The administration UI is intentionally minimal and is not a full identity-management product.
+- No student health or other special-category data is stored in Phase 0.
+- School-specific legal, grading, tax, and accounting rules are not invented; they remain decisions
+  for later phases.
 
 ## Documentation
 
-- [Local-first architecture](docs/architecture/local-first-architecture.md)
-- [Architecture migration](docs/architecture/architecture-migration.md)
 - [Architecture](docs/architecture/architecture.md)
 - [Requirements](docs/requirements/requirements.md)
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
-- [Final database decision](docs/database/final-database-decision.md)
-- [Database selection](docs/database/database-selection.md)
+- [Data model decisions](docs/database/data-model-decisions.md)
 - [Schema overview](docs/database/schema-overview.md)
-- [Data dictionary](docs/database/data-dictionary.md)
-- [Constraints and indexes](docs/database/constraints-and-indexes.md)
-- [Multi-currency integrity](docs/database/multi-currency-data-integrity.md)
-- [Migration strategy](docs/database/migration-strategy.md)
-- [Data-model decisions](docs/database/data-model-decisions.md)
+- [Authentication](docs/security/authentication.md)
+- [Password policy](docs/security/password-policy.md)
+- [Session management](docs/security/session-management.md)
+- [Authorization and RBAC](docs/security/authorization-and-rbac.md)
+- [Organization and branch isolation](docs/security/organization-and-branch-isolation.md)
+- [LAN security](docs/security/lan-security.md)
+- [Security audit logging](docs/security/security-audit-logging.md)
+- [Initial administrator setup](docs/security/initial-admin-setup.md)
+- [Security test results](docs/testing/security-test-results.md)
 - [Windows installation](docs/deployment/windows-installation.md)
 - [LAN configuration](docs/deployment/lan-configuration.md)
-- [Backup policy](docs/operations/backup-policy.md)
-- [Database restore](docs/operations/database-restore.md)
-- [Backup and restore](docs/operations/backup-and-restore.md)
-- [Startup and shutdown](docs/operations/startup-and-shutdown.md)
-- [Database integrity test plan](docs/testing/database-integrity-test-plan.md)
-- [Concurrency test plan](docs/testing/concurrency-test-plan.md)
-- [Concurrency and load-test evidence](docs/testing/concurrency-load-tests.md)
-- [Task 006 concurrency results](docs/testing/concurrency-test-results.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)
 - [Agent instructions](AGENTS.md)

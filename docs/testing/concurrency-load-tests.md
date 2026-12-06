@@ -31,7 +31,7 @@ modules meet the target. The deployment gate in
 | Database          | SQLite, WAL mode, 10-second test busy timeout                       |
 | Target deployment | One Windows 11 laptop; measurements are **not** from that laptop    |
 | Data              | Synthetic organizations, branches, students, invoices, and payments |
-| Authentication    | Synthetic session IDs only; production auth is not implemented      |
+| Authentication    | Synthetic session IDs; not exercised against the authenticated app  |
 
 The target Windows 11 laptop has not been benchmarked. CPU, disk, antivirus, Windows file-locking,
 and network conditions can change the result. Repeat this test on the actual laptop.

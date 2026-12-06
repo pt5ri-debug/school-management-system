@@ -10,9 +10,9 @@ Primary, Preparatory, and Secondary stages. The current deployment target is **l
 Windows 11 laptop runs a single Next.js application and stores data in a local SQLite database,
 with browser access from the school LAN.
 
-**Current phase: Phase 0 only.** Do not implement student, attendance, examination, finance,
-accounting, HR, payroll, or portal business modules without explicit approval. Do not proceed to
-Phase 1 automatically.
+**Current phase: Phase 0 foundation plus Task 007 authentication.** Do not implement student,
+attendance, examination, finance, accounting, HR, payroll, or portal business modules without
+explicit approval. Do not proceed to Phase 1 automatically.
 
 ## Active architecture
 
@@ -27,7 +27,8 @@ Phase 1 automatically.
 - Local backups under `BACKUP_DIR`, with a manifest and integrity verification.
 - Recommended `SchoolData/` layout for database, documents, backups, and logs, configurable through
   environment variables.
-- `HOST`/`PORT` launcher with a loopback default and an explicit unauthenticated-LAN guard.
+- `HOST`/`PORT` launcher with a loopback default. Authentication is implemented; LAN binding is
+  allowed on a trusted private network, but plain HTTP is not transport-encrypted.
 - `legacy/`: archived PostgreSQL/NestJS/Docker stack. It is not built, tested, or deployed. Do not
   copy it back into the active tree without an approved architecture decision.
 
@@ -61,8 +62,8 @@ npm run restore -- --backup <folder> --confirm RESTORE
 Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`,
 `Backup-School-Data.bat`, and `Restore-School-Data.bat`. The PowerShell implementations live in
 `scripts/windows/`. The optional
-`configure-lan-firewall.ps1` requires an explicit `-AllowUnauthenticated` acknowledgement and
-creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
+`configure-lan-firewall.ps1` requires an explicit `-AllowAuthenticated` acknowledgement and creates
+a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
 ## Coding standards
 
@@ -70,7 +71,7 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
   `noImplicitOverride`.
 - Keep code modular. Prefer small functions and focused modules. Do not introduce microservices.
 - Server-only code must not be imported by client components. `lib/db.ts`, `lib/storage.ts`,
-  `lib/attachments.ts`, and `lib/audit.ts` import `server-only`.
+  `lib/attachments.ts`, `lib/audit.ts`, and `lib/security/*` import `server-only` where applicable.
 - Use the `@/` alias inside `apps/web`; use package names (`@sms/shared`, etc.) across packages.
 - Follow existing formatting: single quotes, semicolons, trailing commas, print width 100.
 - Do not add comments that restate code. Add comments only for non-obvious invariants, security
@@ -84,13 +85,14 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Every tenant-owned row must be reachable from exactly one `Organization`.
 - Branch-scoped rows must also carry `branch_id`. Verify that the branch belongs to the same
   organization before writing.
-- Never trust a client-provided `organizationId` or `branchId` as authorization. In Phase 0 there
-  is no authentication; route-level scope checks are a data-boundary safeguard, not a user
-  authorization system.
+- Never trust a client-provided `organizationId` or `branchId` as authorization. Protected routes
+  must resolve organization and branch access from the authenticated `AuthContext`.
 - Composite uniqueness is deliberate: branch codes and academic-year names are unique per
   organization, not globally.
-- Cross-branch roles (for example a principal responsible for two branches) are a future
-  authorization design. Do not encode a role model in Phase 0.
+- Roles are organization-scoped. `UserRole` and `UserBranchAccess` use composite organization
+  foreign keys. `allBranches` still requires the branch to belong to the user's organization.
+- Cross-branch access is explicit through `UserBranchAccess` or the `allBranches` flag. Do not add
+  hardcoded role-name authorization.
 - Do not add student health data or other special-category personal data to Phase 0.
 
 ## Money and currency rules
@@ -112,11 +114,18 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Never log secrets, credentials, full connection strings, student data, or attachment contents.
 - Keep uploads outside `public/`. Validate MIME type, size, and filename. Never trust the original
   filename as a path.
-- Keep the application on loopback until authentication and authorization are implemented
-  (Task 004). A non-loopback `HOST` is refused unless `ALLOW_UNAUTHENTICATED_LAN=true`; never use
-  that override for real school data. Do not expose the application port to the public internet.
+- Authentication and permission-based authorization are implemented. Keep the default loopback
+  bind unless a trusted private LAN is intended. Plain HTTP is not encrypted; use HTTPS or a trusted
+  network. Do not expose the application port to the public internet.
+- Every protected route must use `requireAuth`, `requirePermission`, or `requireAnyPermission`.
+  Unsafe cookie-authenticated routes must call `assertSameOrigin` and `assertCsrf`.
+- Never trust a client-supplied `organizationId`, `branchId`, role name, or permission. Resolve them
+  from the session and database.
+- Passwords must use Argon2id through `lib/security/password.ts`; never store or log plaintext.
+- Do not add default passwords, hidden bypasses, or hardcoded administrator credentials.
 - Use parameterized database access through Prisma. Do not concatenate SQL with user input.
-- Do not weaken security headers or remove `server-only` guards without a documented reason.
+- Do not weaken security headers, cookie flags, `server-only` guards, or audit append-only triggers
+  without a documented reason and tests.
 - Do not run unverified scripts from repository context that modify package registries or system
   configuration.
 
@@ -130,6 +139,9 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Cover tenant isolation, foreign keys, validation failures, attachment access boundaries, audit
   events, academic-year invariants, exchange-rate checks, migration preservation, and backup/restore
   integrity when changing those areas.
+- Security tests must cover authentication, session rotation/expiry/revocation, CSRF, RBAC escalation,
+  organization/branch isolation, upload authorization, and concurrent sessions when changing those
+  areas.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
@@ -154,23 +166,25 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 ## Phase discipline
 
 - Implement one phase at a time.
-- Phase 0 is foundation only: monorepo, local app shell, i18n infrastructure, tenant/currency
-  schema, health routes, local documents, audit, backup, tests, and docs.
+- Phase 0 is foundation plus Task 007 authentication: monorepo, local app shell, i18n
+  infrastructure, tenant/currency schema, health routes, local documents, audit, backup, tests,
+  local accounts, sessions, RBAC, and security administration.
 - Phase 1 and later require explicit user approval.
 - When a requirement is ambiguous or school-specific, record it as an open decision rather than
   inventing a rule.
 
 ## Known Phase 0 limitations
 
-- No authentication, authorization, or user roles.
+- Authentication and authorization exist, but one user belongs to one organization; multi-org
+  identities, MFA, SSO, email recovery, and a break-glass CLI are not implemented.
 - No student, guardian, staff, attendance, examination, finance, or accounting modules.
 - Exchange-rate configuration exists, but transaction-level exchange-rate snapshots and financial
   transactions do not.
 - No cloud deployment, Docker runtime, replication, or synchronization.
 - One application instance is assumed for writes; SQLite WAL supports concurrent readers and
   short serialized writes, not horizontally scaled writers.
-- LAN clients are unauthenticated. The default bind is loopback-only; LAN binding requires an
-  explicit override and must not be used for real school data before Task 004.
+- The default bind is loopback-only. LAN clients authenticate, but plain HTTP is not encrypted;
+  use a trusted private network or an approved HTTPS terminator.
 - The synthetic 10/15/20-session database benchmark passed, but it is not an authenticated
   application or business-module load test. Do not claim the school deployment is ready until the
   real authenticated endpoints pass on the target Windows laptop.
@@ -182,6 +196,9 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/architecture/architecture-migration.md` — legacy-to-local migration record.
 - `docs/architecture/architecture.md` — system structure and boundaries.
 - `docs/requirements/requirements.md` — Phase 0 requirements and acceptance criteria.
+- `docs/security/*` — authentication, password policy, sessions, RBAC, isolation, LAN security,
+  audit logging, and first-administrator setup.
+- `docs/testing/security-test-results.md` — Task 007 test evidence.
 - `docs/architecture/deployment-strategy.md` — local-only deployment and limitations.
 - `docs/database/final-database-decision.md` — final Task 006 database decision.
 - `docs/database/database-selection.md` — SQLite evidence and decision.

@@ -154,7 +154,7 @@ Append-only audit trail.
 | `organization_id` | TEXT     | No   | FK to organization, RESTRICT                       |
 | `branch_id`       | TEXT     | Yes  | Optional; composite FK with organization to branch |
 | `actor_type`      | TEXT     | Yes  | Defaults to `system` in application code           |
-| `actor_id`        | TEXT     | Yes  | Null until authentication exists                   |
+| `actor_id`        | TEXT     | Yes  | Authenticated user ID; null for system actions     |
 | `action`          | TEXT     | No   | Stable action name                                 |
 | `entity_type`     | TEXT     | No   | Entity name                                        |
 | `entity_id`       | TEXT     | Yes  | Entity identifier                                  |
@@ -166,8 +166,26 @@ Indexes: `(organization_id, created_at)`, `(branch_id, created_at)`,
 
 Database triggers reject `UPDATE` and `DELETE` on this table. Corrections must be new rows.
 
-## 11. Deferred data
+## 11. Task 007 identity and security tables
 
-The following have no production tables yet: identity, roles, sessions, students, guardians,
-enrollment, attendance, examinations, grades, invoices, payments, allocations, and backup logs.
-See [schema-overview.md](schema-overview.md) for the deferred list and phases.
+| Table                   | Key columns                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `users`                 | `organization_id`, `email` (globally unique), `password_hash`, `is_active`, `all_branches`, lockout |
+| `roles`                 | `organization_id`, `code` (unique per org), `name_en`, `name_ar`, `is_system`                       |
+| `permissions`           | Global `code`, `module`, `action`                                                                   |
+| `user_roles`            | `organization_id`, `user_id`, `role_id`                                                             |
+| `role_permissions`      | `role_id`, `permission_id`                                                                          |
+| `user_branch_access`    | `organization_id`, `user_id`, `branch_id`                                                           |
+| `sessions`              | `organization_id`, `user_id`, hashed session/CSRF tokens, idle/absolute expiry, revocation          |
+| `login_attempts`        | normalized email, optional user/organization, success, failure reason, IP/user agent                |
+| `password_reset_tokens` | `organization_id`, `user_id`, hashed token, expiry, used timestamp                                  |
+
+Security columns and triggers are described in [security documentation](../security/authentication.md)
+and [constraints and indexes](constraints-and-indexes.md). Password hashes, session tokens, CSRF
+tokens, and reset tokens are secrets and must never appear in audit details or logs.
+
+## 12. Deferred data
+
+The following have no production tables yet: students, guardians, enrollment, attendance,
+examinations, grades, invoices, payments, allocations, and backup logs. See
+[schema-overview.md](schema-overview.md) for the deferred list and phases.

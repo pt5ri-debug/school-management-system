@@ -2,11 +2,12 @@
 
 ## 1. Current readiness
 
-**LAN readiness: NOT READY for real school use.**
+**LAN authentication: implemented. Physical Windows/LAN validation: not performed in this
+environment.**
 
-The application can bind to a private LAN address, but Phase 0 has no authentication or
-authorization. The safe default is loopback-only. Do not expose the application to school users or
-real school data until Task 004 is implemented and verified.
+The application can bind to a private LAN address. Protected routes require authentication and
+permission checks. The safe default is loopback-only. Plain HTTP is not transport-encrypted; use a
+trusted private network or an approved HTTPS terminator.
 
 ## 2. Default: local-only
 
@@ -15,27 +16,27 @@ real school data until Task 004 is implemented and verified.
 ```dotenv
 HOST=127.0.0.1
 PORT=3000
-ALLOW_UNAUTHENTICATED_LAN=false
 ```
 
-`npm run dev` and `npm run start` use the same launcher and refuse a non-loopback bind unless the
-override is true.
+`npm run dev` and `npm run start` use the same launcher. To serve a trusted LAN, set `HOST=0.0.0.0`
+or the laptop's private IPv4 address. `ALLOW_UNAUTHENTICATED_LAN` is deprecated and has no effect.
 
-## 3. Isolated pre-authentication test only
-
-If a developer must test LAN connectivity before authentication exists, use a trusted, isolated
-private network and explicitly acknowledge the risk:
+## 3. Trusted LAN configuration
 
 ```dotenv
 HOST=0.0.0.0
 PORT=3000
-ALLOW_UNAUTHENTICATED_LAN=true
+APP_ORIGIN=http://192.168.1.20:3000
+SESSION_COOKIE_SECURE=false
 ```
+
+Set `APP_ORIGIN` to the exact URL clients use. Do not set `SESSION_COOKIE_SECURE=true` on plain
+HTTP. For HTTPS, set it to true and use the HTTPS URL.
 
 Then, from an Administrator PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\configure-lan-firewall.ps1 -AllowUnauthenticated
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\configure-lan-firewall.ps1 -AllowAuthenticated
 ```
 
 The helper creates one inbound TCP rule for the configured port, **Private profile only**, with
@@ -45,7 +46,7 @@ The helper creates one inbound TCP rule for the configured port, **Private profi
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\configure-lan-firewall.ps1 -Remove
 ```
 
-Revert `HOST` to `127.0.0.1` and set `ALLOW_UNAUTHENTICATED_LAN=false` immediately after testing.
+Revert `HOST` to `127.0.0.1` when LAN access is no longer required.
 
 ## 4. Find the laptop address
 

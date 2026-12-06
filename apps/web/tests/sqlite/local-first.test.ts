@@ -6,6 +6,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PrismaClient } from '@/src/generated/prisma/client';
+import { authHeaders, loginUser } from '../security/helpers';
 import { applyAllMigrations } from './apply-migrations';
 
 let tempDir: string;
@@ -71,6 +72,39 @@ beforeAll(async () => {
   });
   branchAId = branchA.id;
   branchBId = branchB.id;
+
+  const { hashPassword } = await import('@/lib/security/password');
+  const permissions = await prisma.permission.findMany();
+  const adminRole = await prisma.role.create({
+    data: {
+      organizationId: organizationAId,
+      code: 'administrator',
+      nameEn: 'Administrator',
+      nameAr: 'مدير',
+      isSystem: true,
+    },
+  });
+  await prisma.rolePermission.createMany({
+    data: permissions.map((permission) => ({
+      roleId: adminRole.id,
+      permissionId: permission.id,
+    })),
+  });
+  const routeAdmin = await prisma.user.create({
+    data: {
+      organizationId: organizationAId,
+      email: 'route-admin@example.test',
+      nameEn: 'Route Admin',
+      passwordHash: await hashPassword('RoutePassword123!'),
+      allBranches: true,
+    },
+  });
+  await prisma.userRole.create({
+    data: { organizationId: organizationAId, userId: routeAdmin.id, roleId: adminRole.id },
+  });
+  await prisma.userBranchAccess.create({
+    data: { organizationId: organizationAId, userId: routeAdmin.id, branchId: branchAId },
+  });
 });
 
 afterAll(async () => {
@@ -209,23 +243,30 @@ describe('SQLite local-first database', () => {
     ).rejects.toMatchObject({ code: 'not-found' });
   });
 
-  it('exposes upload and retrieval through route handlers', async () => {
+  it('exposes authenticated upload and retrieval through route handlers', async () => {
     const { POST } = await import('@/app/api/v1/attachments/route');
     const { GET } = await import('@/app/api/v1/attachments/[id]/route');
+    const session = await loginUser('route-admin@example.test', 'RoutePassword123!');
     const form = new FormData();
-    form.set('organizationId', organizationAId);
+    form.set('organizationId', organizationBId);
     form.set('branchId', branchAId);
     form.set('file', new File(['route test'], 'route.txt', { type: 'text/plain' }));
 
     const createdResponse = await POST(
-      new Request('http://localhost/api/v1/attachments', { method: 'POST', body: form }),
+      new Request('http://localhost/api/v1/attachments', {
+        method: 'POST',
+        headers: authHeaders(session.session.token, session.session.csrfToken),
+        body: form,
+      }),
     );
     expect(createdResponse.status).toBe(201);
-    const created = (await createdResponse.json()) as { id: string };
+    const created = (await createdResponse.json()) as { id: string; organizationId: string };
+    expect(created.organizationId).toBe(organizationAId);
 
     const getResponse = await GET(
       new Request(
-        `http://localhost/api/v1/attachments/${created.id}?organizationId=${organizationAId}&branchId=${branchAId}`,
+        `http://localhost/api/v1/attachments/${created.id}?organizationId=${organizationBId}&branchId=${branchAId}`,
+        { headers: authHeaders(session.session.token) },
       ),
       { params: Promise.resolve({ id: created.id }) },
     );
@@ -235,10 +276,14 @@ describe('SQLite local-first database', () => {
 
   it('rejects an oversized upload before parsing the body', async () => {
     const { POST } = await import('@/app/api/v1/attachments/route');
+    const session = await loginUser('route-admin@example.test', 'RoutePassword123!');
     const response = await POST(
       new Request('http://localhost/api/v1/attachments', {
         method: 'POST',
-        headers: { 'content-length': String(20 * 1024 * 1024) },
+        headers: {
+          ...authHeaders(session.session.token, session.session.csrfToken),
+          'content-length': String(20 * 1024 * 1024),
+        },
       }),
     );
     expect(response.status).toBe(413);

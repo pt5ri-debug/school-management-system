@@ -21,9 +21,11 @@ describe('local-first status routes', () => {
       capabilities: string[];
     };
     expect(response.status).toBe(200);
-    expect(body.phase).toBe('phase-0-local-first');
+    expect(body.phase).toBe('phase-0-local-first-auth');
     expect(body.deploymentProfile).toBe('local-lan');
     expect(body.locales).toEqual(['ar', 'en']);
     expect(body.capabilities).toContain('sqlite-local-storage');
+    expect(body.capabilities).toContain('authentication');
+    expect(body.capabilities).toContain('rbac-authorization');
   });
 });

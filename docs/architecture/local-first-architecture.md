@@ -7,7 +7,8 @@ target.
 
 The system is a single Next.js application for one Windows 11 laptop. It uses a local SQLite
 database and local files, with no cloud service, no separate API process, and no Docker runtime.
-LAN binding is supported by configuration but is blocked by default until authentication exists.
+LAN binding is supported by configuration. Task 007 adds local authentication and permission-based
+authorization; plain HTTP is not transport-encrypted.
 
 ## 2. Principles
 
@@ -16,9 +17,9 @@ LAN binding is supported by configuration but is blocked by default until authen
 3. **No hidden infrastructure.** No PostgreSQL server, Docker, Redis, queue, microservice, or
    external authentication service is required.
 4. **Explicit security boundary.** Organization and branch scoping are enforced in the schema and
-   application code. Authentication is still a Phase 1 requirement.
-5. **Safe default.** The server binds to `127.0.0.1`. A non-loopback bind is refused unless the
-   operator explicitly accepts the unauthenticated-LAN risk.
+   application code. Authentication, server-side sessions, CSRF, and RBAC are implemented.
+5. **Safe default.** The server binds to `127.0.0.1`. A non-loopback bind is an explicit operator
+   choice for a trusted private network; HTTP does not encrypt traffic.
 6. **Reversible migration.** The previous stack remains archived under `legacy/` for reference.
 
 ## 3. Runtime components
@@ -29,6 +30,7 @@ Windows 11 laptop
 │ Next.js application (one process)                            │
 │  ├─ App Router pages: /ar, /en, RTL/LTR                      │
 │  ├─ Route handlers: /api/health/*, /api/v1/status,           │
+│  │                  /api/v1/auth/*, /api/v1/admin/*,         │
 │  │                  /api/v1/attachments                      │
 │  ├─ Prisma Client + better-sqlite3 adapter                   │
 │  └─ Local filesystem storage                                 │
@@ -40,7 +42,7 @@ Windows 11 laptop
 │  └─ logs/                       server stdout/stderr         │
 └──────────────────────────────────────────────────────────────┘
              ▲
-             │ private LAN, after authentication is approved
+             │ private LAN, authenticated
              │
       School browsers
 ```
@@ -87,15 +89,16 @@ moving data requires stopping the application and taking a verified backup first
 `apps/web/scripts/run-next.mjs` reads `HOST` and `PORT` from the root `.env` (and optionally
 `apps/web/.env`) and starts Next.js with those values.
 
-| Setting                     | Default     | Meaning                                             |
-| --------------------------- | ----------- | --------------------------------------------------- |
-| `HOST`                      | `127.0.0.1` | Loopback-only local access.                         |
-| `PORT`                      | `3000`      | Application port.                                   |
-| `ALLOW_UNAUTHENTICATED_LAN` | `false`     | Explicit override required for a non-loopback bind. |
+| Setting                 | Default     | Meaning                                                 |
+| ----------------------- | ----------- | ------------------------------------------------------- |
+| `HOST`                  | `127.0.0.1` | Loopback-only local access.                             |
+| `PORT`                  | `3000`      | Application port.                                       |
+| `APP_ORIGIN`            | empty       | Optional exact origin for unsafe-request origin checks. |
+| `SESSION_COOKIE_SECURE` | `false`     | Set true only when serving over HTTPS.                  |
 
-A non-loopback `HOST` without the override fails before Next.js starts. This is deliberate: Phase 0
-has no authentication. The Windows start script enforces the same rule and prints the local URL.
-See [LAN configuration](../deployment/lan-configuration.md).
+A non-loopback `HOST` serves the authenticated application on the chosen interface. Use a trusted
+private network; plain HTTP is not encrypted. See
+[LAN security](../security/lan-security.md) and [LAN configuration](../deployment/lan-configuration.md).
 
 ## 7. Database and concurrency
 
@@ -120,7 +123,9 @@ The schema preserves the approved foundation requirements:
 - Kindergarten, Primary, Preparatory, and Secondary stages;
 - Arabic/English dictionaries and RTL/LTR layouts;
 - ISO 4217 currency configuration, precision, and rounding policy;
-- organization/branch-scoped attachments and audit events.
+- organization/branch-scoped attachments and audit events;
+- local users, organization-scoped roles, permissions, branch access, server-side sessions, login
+  attempts, and password-reset tokens.
 
 Student, guardian, staff, attendance, examination, finance, accounting, payroll, and portal
 workflows are not implemented in Phase 0. Their future authorization and business rules must be

@@ -55,7 +55,7 @@ invoice creation, payment recording, financial report reads, and document upload
 
 ## 5. What the evidence does not prove
 
-- It does not test authenticated sessions; authentication is not implemented.
+- It does not test authenticated sessions; authentication was added in Task 007 but the synthetic harness does not exercise it.
 - It does not test the real business endpoints; they do not exist in Phase 0.
 - It does not test Windows 11, Windows antivirus, Windows file locking, or a physical LAN.
 - It does not test a multi-hour soak, a large database, disk-full behavior, or backup encryption.

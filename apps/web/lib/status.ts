@@ -2,7 +2,7 @@ import type { LivenessResponse, SystemStatusResponse } from '@sms/shared';
 
 export const SERVICE_NAME = 'school-management-system';
 export const APP_VERSION = '0.1.0';
-export const PHASE = 'phase-0-local-first';
+export const PHASE = 'phase-0-local-first-auth';
 
 export function liveness(): LivenessResponse {
   return {
@@ -25,6 +25,10 @@ export function systemStatus(): SystemStatusResponse {
       'organization-scoping',
       'branch-scoping',
       'bilingual-dictionaries',
+      'authentication',
+      'rbac-authorization',
+      'server-side-sessions',
+      'csrf-protection',
       'iso-4217-currency-configuration',
       'sqlite-local-storage',
       'local-attachments',

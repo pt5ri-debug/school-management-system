@@ -1,6 +1,6 @@
 param(
   [switch]$Remove,
-  [switch]$AllowUnauthenticated
+  [switch]$AllowAuthenticated
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,9 +33,9 @@ if ($Remove) {
   exit 0
 }
 
-if (-not $AllowUnauthenticated) {
-  Write-Host "LAN exposure is blocked until authentication and authorization are implemented and verified." -ForegroundColor Yellow
-  Write-Host "Use -AllowUnauthenticated only for isolated pre-authentication testing on a trusted private network."
+if (-not $AllowAuthenticated) {
+  Write-Host "LAN exposure requires an explicit acknowledgement that authentication is enabled." -ForegroundColor Yellow
+  Write-Host "Use -AllowAuthenticated only on a trusted private network. Prefer HTTPS for transport security."
   exit 1
 }
 
@@ -49,4 +49,4 @@ New-NetFirewallRule `
   -Profile Private `
   -RemoteAddress LocalSubnet | Out-Null
 Write-Host "Created an inbound TCP $port rule for the Private profile and LocalSubnet only."
-Write-Host "WARNING: the application is still unauthenticated. Do not use this on an untrusted network."
+Write-Host "WARNING: HTTP does not encrypt traffic. Use this rule only on a trusted private network and consider HTTPS."

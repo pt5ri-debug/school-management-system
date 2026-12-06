@@ -27,7 +27,7 @@ flowchart LR
     Backups[("Verified backups\nBACKUP_DIR")]
     Scripts["Start / Stop / Backup\nPowerShell + batch"]
   end
-  Browser -->|"HTTP, loopback by default; LAN only after auth"| Next
+  Browser -->|"HTTP, loopback by default; trusted LAN; auth required"| Next
   Next --> Shared
   Next -->|"Prisma + better-sqlite3"| DB
   Next -->|"read/write outside public/"| Files
@@ -67,10 +67,15 @@ application. `apps/web` uses Next.js `transpilePackages` for the shared TypeScri
 
 ### 4.2 Route handlers
 
-- `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status`.
-- `/api/v1/attachments` (POST) and `/api/v1/attachments/[id]` (GET).
-- Handlers are thin: validate with Zod, call `lib/attachments`, map known errors to safe responses.
-- All database and filesystem code imports `server-only`.
+- Public: `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status`.
+- Authentication: `/api/v1/auth/login`, `logout`, `me`, `password`, `reset-password`, `setup`.
+- Administration: `/api/v1/admin/users`, `roles`, `branches`, `permissions`, `audit`, and session
+  revocation routes. Every administration route checks a permission.
+- Attachments: `/api/v1/attachments` (POST) and `/api/v1/attachments/[id]` (GET), now authenticated
+  and branch-authorized.
+- Handlers are thin: validate with Zod, call a service, map known errors to safe responses. Unsafe
+  cookie-authenticated handlers check origin and CSRF before the service call.
+- All database, filesystem, and security code imports `server-only` where applicable.
 - No stack traces, filesystem paths, or SQL details are returned to clients.
 
 ### 4.3 Data access
@@ -133,11 +138,22 @@ name, generates a UUID stored name, writes with exclusive-create semantics, and 
 Prisma transaction, and deletes the file if the transaction fails. Reads verify the stored path stays
 inside the upload root.
 
-### 4.5 Audit
+### 4.5 Audit and security logging
 
-`lib/audit.ts` appends `AuditLog` rows. Phase 0 records attachment creation. No update/delete API is
-exposed, and SQLite triggers reject direct `UPDATE`/`DELETE` on `audit_logs`. Audit details must not
-contain secrets or sensitive personal data.
+`lib/audit.ts` appends `AuditLog` rows. Attachment creation, login success/failure, logout, password
+changes, password-reset requests/completion, user/role/branch changes, session revocation, and
+bootstrap write organization-scoped audit events. `LoginAttempt` records every authentication
+attempt, including unknown accounts. Both tables reject `UPDATE`/`DELETE` through SQLite triggers.
+Audit details must not contain secrets or sensitive personal data.
+
+### 4.6 Authentication and sessions
+
+`lib/security/` contains Argon2id password hashing, policy checks, session creation/validation,
+CSRF helpers, permission checks, bootstrap, and administration services. Sessions are server-side:
+the browser holds an opaque random token, while SQLite stores only its SHA-256 hash. The session
+cookie is HttpOnly and SameSite=Strict; the CSRF cookie is readable by the same-origin UI and must
+match both the `x-csrf-token` header and the session's stored CSRF hash. See
+[authentication](../security/authentication.md) and [session management](../security/session-management.md).
 
 ## 5. Tenancy and authorization design
 
@@ -169,18 +185,18 @@ than leaking existence.
 
 ### 5.3 Cross-branch roles
 
-Cross-branch authorization (for example a principal responsible for two branches, or a central
-administrator) is **not implemented in Phase 0**. The future design should introduce:
+Cross-branch authorization is implemented through organization-scoped roles and explicit
+`UserBranchAccess` rows. A user with `allBranches=true` can access every branch in their own
+organization; a branch-scoped user can access only assigned branches. Authorization is resolved from
+the authenticated session, not from a client-supplied organization or branch identifier.
 
-1. authenticated principals and role assignments;
-2. a role-assignment table scoped by organization and an explicit set of branches (or organization-
-   wide);
-3. a request context that resolves allowed organizations/branches server-side;
-4. a policy layer that filters every query, not just the UI;
-5. tests for horizontal privilege escalation across branches.
-
-Until that design exists, the route-level scope checks are a data-boundary safeguard, not user
-authorization.
+`UserRole` and `UserBranchAccess` use composite organization foreign keys, so a role or branch from
+another organization cannot be linked even if application code is bypassed. Admin endpoints use
+permission codes (`security.user.*`, `security.role.manage`, `security.session.manage`,
+`security.audit.view`) rather than hardcoded role names. Tests cover cross-organization updates,
+cross-branch uploads, role escalation attempts, and CSRF failures. See
+[authorization and RBAC](../security/authorization-and-rbac.md) and
+[organization and branch isolation](../security/organization-and-branch-isolation.md).
 
 ## 6. Bilingual design
 

@@ -52,7 +52,27 @@ of one school organization. Arabic and English are first-class languages from da
 | F-021 | Branch belongs to one organization | `Branch.organizationId` is required and foreign-key enforced.                                                       |
 | F-022 | Branch code uniqueness             | Branch codes are unique per organization, not globally.                                                             |
 | F-023 | Scoped reads/writes                | Services include organization scope; branch writes verify branch ownership. Cross-scope access returns no data/404. |
-| F-024 | Cross-branch roles                 | Deferred to a future authorization phase; no role model is invented in Phase 0.                                     |
+| F-024 | Cross-branch roles                 | Implemented in Task 007 through organization-scoped roles and explicit `UserBranchAccess`/`allBranches`.            |
+
+### 3.3A Authentication, sessions, and authorization (Task 007)
+
+| ID    | Requirement                   | Acceptance                                                                                                                                                 |
+| ----- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-070 | Local authentication          | Argon2id password hashes; no default account/password; generic login failures; unknown-account timing equalization.                                        |
+| F-071 | Password policy               | Configurable length/classes; weak/common passwords rejected; passwords and reset tokens never logged.                                                      |
+| F-072 | Login protection              | Configurable failed-attempt lockout; append-only login attempts; disabled accounts cannot log in.                                                          |
+| F-073 | Server-side sessions          | Random token stored only as SHA-256 hash; HttpOnly/SameSite cookies; idle and absolute expiry; rotation on login.                                          |
+| F-074 | Revocation                    | Logout, password change/reset, account deactivation, and administrator action revoke sessions.                                                             |
+| F-075 | CSRF and origin               | Unsafe cookie-authenticated requests require a matching double-submit token; supplied Origin must match `APP_ORIGIN`/request origin.                       |
+| F-076 | RBAC                          | Permission codes, organization-scoped roles, multiple roles per user, deny-by-default route checks, no hardcoded role-name authorization.                  |
+| F-077 | Organization isolation        | Authenticated organization comes from the session; cross-organization reads/writes return 404; composite organization foreign keys.                        |
+| F-078 | Branch isolation              | `UserBranchAccess`/`allBranches` checked server-side; cross-branch upload/download denied; branch must belong to the user's organization.                  |
+| F-079 | Privilege escalation controls | Actors cannot grant permissions they lack, assign roles with permissions they lack, grant all-branch access they lack, or change their own roles/branches. |
+| F-080 | Security administration       | Authorized administrators can manage users, roles, branch access, sessions, reset tokens, and view security audit events.                                  |
+| F-081 | First administrator setup     | One-time `BOOTSTRAP_TOKEN`; setup disabled after the first user; no default credentials.                                                                   |
+| F-082 | Security audit                | Auth/admin events in append-only `AuditLog`; all login attempts in append-only `LoginAttempt`; no secrets in either.                                       |
+| F-083 | Protected attachments         | Existing attachment upload/download require authentication, permission, CSRF for upload, and branch authorization.                                         |
+| F-084 | LAN authentication            | Protected routes require authentication; HTTP LAN is documented as unencrypted; HTTPS is a deployment decision.                                            |
 
 ### 3.4 Currency configuration
 
@@ -100,7 +120,8 @@ of one school organization. Arabic and English are first-class languages from da
 ### 4.1 Security
 
 - No secrets in source, logs, test fixtures, or documentation.
-- No authentication is implemented in Phase 0; LAN access must be restricted to a trusted network.
+- Authentication, session, CSRF, RBAC, and organization/branch isolation controls are implemented.
+  LAN access must still use a trusted private network; plain HTTP is not transport-encrypted.
 - Uploaded files must not be served directly from `public/`.
 - Error responses must not expose stack traces, filesystem paths, SQL, or secrets.
 - Backups and database files must not be committed.
@@ -151,7 +172,7 @@ of one school organization. Arabic and English are first-class languages from da
 
 - Student, guardian, staff, attendance, examination, results, fees, payments, accounting, payroll,
   library, transport, or portal modules.
-- Authentication, authorization, user roles, password reset, or audit actor identity.
+- Multi-organization identities, MFA/SSO, email/SMS recovery, a break-glass CLI, or TLS termination.
 - Exchange-rate snapshots or financial transactions.
 - Tax, grading, promotion, legal, or accounting rules.
 - Cloud hosting, Docker, Kubernetes, Redis, queues, microservices, replication, or synchronization.
@@ -166,7 +187,8 @@ Phase 0 is accepted when:
 2. `npm run db:setup` creates/applies the SQLite schema.
 3. `npm run dev` and `npm run build && npm run start` serve `/ar` and `/en` with correct direction.
 4. `/api/health/live` returns 200; `/api/health/ready` returns 200 with SQLite available.
-5. `/api/v1/status` reports `local-lan` and `phase-0-local-first`, and does not claim LAN readiness.
+5. `/api/v1/status` reports `local-lan` and `phase-0-local-first-auth`, including authentication
+   and RBAC capabilities.
 6. Attachment upload/retrieval works with organization/branch scoping and writes an audit row.
 7. `npm run test`, `npm run test:concurrency`, `npm run lint`, `npm run typecheck`, and
    `npm run build` pass.
@@ -179,16 +201,18 @@ Phase 0 is accepted when:
 12. **Deployment gate, not yet met:** the same workload must pass against authenticated real
     student/attendance/invoice/payment/report/upload endpoints on the target Windows 11 laptop.
     Until then the system is not school-ready and must not be declared deployment-ready.
-13. **LAN gate, not yet met:** the application must not bind to a non-loopback interface for real
-    school use until authentication and authorization are implemented and verified. Local
-    pre-authentication LAN testing requires the explicit override and a trusted isolated network.
+13. **LAN gate:** authentication and authorization are implemented and security tests pass. LAN use
+    still requires a trusted private network; plain HTTP is not encrypted. HTTPS remains a
+    deployment decision.
 
 ## 7. Open decisions
 
 The following require explicit decisions before later phases:
 
-- Authentication and session model for LAN users.
-- Role and cross-branch authorization model.
+- Multi-organization identity model.
+- MFA/SSO and email-based recovery.
+- TLS termination and certificate management.
+- Break-glass recovery procedure for the last administrator.
 - Student/guardian identity and privacy retention.
 - Academic calendar per branch versus organization.
 - Grading, promotion, and legal rules by jurisdiction.
