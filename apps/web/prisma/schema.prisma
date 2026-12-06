@@ -44,6 +44,13 @@ model Organization {
   enabledCurrencies   OrganizationCurrency[]
   branches            Branch[]
   academicYears       AcademicYear[]
+  academicTerms       AcademicTerm[]
+  educationalStages   EducationalStage[]
+  grades              Grade[]
+  classrooms          Classroom[]
+  sections            Section[]
+  schoolCalendars     SchoolCalendar[]
+  academicCalendarEvents AcademicCalendarEvent[]
   exchangeRates       ExchangeRate[]
   attachments         Attachment[]
   auditLogs           AuditLog[]
@@ -87,10 +94,18 @@ model Branch {
   nameEn         String  @map("name_en")
   nameAr         String  @map("name_ar")
   timeZone       String? @map("time_zone")
+  phone          String?
+  email          String?
+  addressEn      String? @map("address_en")
+  addressAr      String? @map("address_ar")
   isActive       Boolean @default(true) @map("is_active")
 
   organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   stages           BranchStage[]
+  classrooms       Classroom[]
+  sections         Section[]
+  schoolCalendar   SchoolCalendar?
+  calendarEvents   AcademicCalendarEvent[]
   attachments      Attachment[]
   auditLogs        AuditLog[]
   userBranchAccess UserBranchAccess[]
@@ -106,15 +121,18 @@ model Branch {
   @@map("branches")
 }
 
-/// SQLite has no scalar lists. A join table preserves multiple stages per branch.
+/// Branch applicability for configurable educational stages. The composite foreign keys
+/// prevent attaching a stage from another organization.
 model BranchStage {
-  branchId String @map("branch_id")
-  stage    String
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  stageId        String @map("stage_id")
 
-  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  branch Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  stage  EducationalStage @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
 
-  @@id([branchId, stage])
-  @@index([stage])
+  @@id([branchId, stageId])
+  @@index([organizationId, stageId])
   @@map("branch_stages")
 }
 
@@ -128,6 +146,9 @@ model AcademicYear {
   isActive       Boolean  @default(false) @map("is_active")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  terms        AcademicTerm[]
+  sections     Section[]
+  calendarEvents AcademicCalendarEvent[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -136,6 +157,208 @@ model AcademicYear {
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
   @@map("academic_years")
+}
+
+/// Organization-wide catalog of stages. The four initial stages are seeded data, not code branches.
+model EducationalStage {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  displayOrder   Int     @default(0) @map("display_order")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branches     BranchStage[]
+  grades       Grade[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, nameEn])
+  @@unique([organizationId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, displayOrder])
+  @@map("educational_stages")
+}
+
+/// Terms belong to one academic year. Database triggers enforce year containment and non-overlap;
+/// the service validates the same rules before writing.
+model AcademicTerm {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  academicYearId String   @map("academic_year_id")
+  code           String
+  nameEn         String   @map("name_en")
+  nameAr         String   @map("name_ar")
+  startsOn       DateTime @map("starts_on")
+  endsOn         DateTime @map("ends_on")
+  displayOrder   Int      @default(0) @map("display_order")
+  isActive       Boolean  @default(true) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  academicYear AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, academicYearId, code])
+  @@unique([organizationId, academicYearId, nameEn])
+  @@unique([organizationId, academicYearId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, academicYearId, startsOn])
+  @@map("academic_terms")
+}
+
+/// Organization-wide grade catalog. A grade always belongs to one educational stage.
+model Grade {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  stageId        String  @map("stage_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  displayOrder   Int     @default(0) @map("display_order")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stage        EducationalStage   @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  sections     Section[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, stageId, code])
+  @@unique([organizationId, stageId, nameEn])
+  @@unique([organizationId, stageId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, stageId, isActive, displayOrder])
+  @@map("grades")
+}
+
+/// Optional physical room in a branch. Multiple sections may share a classroom.
+model Classroom {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  capacity       Int?
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  sections     Section[]    @relation("SectionClassroom")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([branchId, code])
+  @@unique([branchId, nameEn])
+  @@unique([branchId, nameAr])
+  @@unique([organizationId, branchId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("classrooms")
+}
+
+/// A section is the branch/year/grade teaching group. enrolled_count is maintained by the
+/// future enrollment module and is used to block unsafe capacity reductions in Task 009.
+model Section {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  academicYearId String  @map("academic_year_id")
+  gradeId        String  @map("grade_id")
+  classroomId    String? @map("classroom_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  capacity       Int
+  enrolledCount  Int     @default(0) @map("enrolled_count")
+  status         String  @default("ACTIVE")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear  @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  grade        Grade         @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  classroom    Classroom?    @relation("SectionClassroom", fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([branchId, academicYearId, code])
+  @@unique([branchId, academicYearId, nameEn])
+  @@unique([branchId, academicYearId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, academicYearId, status])
+  @@index([organizationId, gradeId])
+  @@map("sections")
+}
+
+/// One working-week configuration per branch. Weekdays use 0=Sunday through 6=Saturday.
+model SchoolCalendar {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @unique @map("branch_id")
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  days         SchoolCalendarDay[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("school_calendars")
+}
+
+model SchoolCalendarDay {
+  organizationId String  @map("organization_id")
+  calendarId     String  @map("calendar_id")
+  weekday        Int
+  isWorking      Boolean @default(true) @map("is_working")
+
+  calendar SchoolCalendar @relation(fields: [organizationId, calendarId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([calendarId, weekday])
+  @@index([organizationId, calendarId])
+  @@map("school_calendar_days")
+}
+
+/// Calendar event or holiday. A null branch is organization-wide; a null year is not year-bound.
+model AcademicCalendarEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  academicYearId String?  @map("academic_year_id")
+  titleEn        String   @map("title_en")
+  titleAr        String   @map("title_ar")
+  descriptionEn  String?  @map("description_en")
+  descriptionAr  String?  @map("description_ar")
+  eventType      String   @map("event_type")
+  startsOn       DateTime @map("starts_on")
+  endsOn         DateTime @map("ends_on")
+  isActive       Boolean  @default(true) @map("is_active")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  academicYear AcademicYear? @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId, startsOn])
+  @@index([organizationId, branchId, startsOn])
+  @@index([organizationId, academicYearId])
+  @@map("academic_calendar_events")
 }
 
 /// Historical currency-rate configuration. Transaction rows must snapshot the rate they used.

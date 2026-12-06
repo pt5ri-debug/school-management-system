@@ -162,8 +162,13 @@ match both the `x-csrf-token` header and the session's stored CSRF hash. See
 - `Organization` is the tenant root.
 - `Branch.organizationId` ties every branch to exactly one organization.
 - Branch-scoped tables carry both `organization_id` and `branch_id` where applicable.
-- `Branch`, `AcademicYear`, and `ExchangeRate` are organization-scoped. Branch and academic-year
-  names/codes have composite uniqueness with the organization.
+- `Branch`, `AcademicYear`, `AcademicTerm`, `EducationalStage`, and `Grade` are organization-scoped.
+  Branch and academic-year names/codes have composite uniqueness with the organization.
+- `BranchStage` carries `organization_id`, `branch_id`, and `stage_id` with composite foreign keys,
+  so a branch cannot offer a stage from another organization.
+- `Classroom`, `Section`, and branch-specific `AcademicCalendarEvent` rows carry both organization
+  and branch identifiers. `Section` also carries `academic_year_id` and `grade_id`, with composite
+  foreign keys back to those organization-scoped rows.
 - `ExchangeRate` stores historical exact rate text and effective dates; transaction snapshots are
   still deferred.
 - Foreign keys use `RESTRICT` for references that must not silently cascade (currency, attachments,
@@ -197,6 +202,26 @@ permission codes (`security.user.*`, `security.role.manage`, `security.session.m
 cross-branch uploads, role escalation attempts, and CSRF failures. See
 [authorization and RBAC](../security/authorization-and-rbac.md) and
 [organization and branch isolation](../security/organization-and-branch-isolation.md).
+
+### 5.4 Academic structure scoping
+
+The Task 009 academic module follows the same boundary:
+
+- Organization-wide configuration: educational stages, grades, academic years, and academic terms.
+  These actions require all-branch access for writes; read access is permission-checked.
+- Branch-scoped configuration: classrooms, sections, branch working days, and branch calendar
+  events. The service calls `assertBranchAccess` before every write and before filtered reads.
+- A section must use a grade whose stage is offered by the selected branch. The service checks
+  `BranchStage` before creating or updating a section; the database also enforces organization and
+  branch ownership through composite foreign keys.
+- Organization-wide calendar events have `branch_id = NULL` and require all-branch access to create
+  or change. Branch-specific events are visible to users with access to that branch; branch-scoped
+  users also see organization-wide events.
+- A branch-scoped actor cannot create or read another branch's sections, classrooms, or
+  branch-specific events. Cross-organization identifiers return 404; accessible-organization but
+  unauthorized branch identifiers return 403.
+- Role permissions are additive but never widen branch scope. Holding `academic.section.create`
+  does not grant access to a branch absent from `UserBranchAccess`.
 
 ## 6. Bilingual design
 
@@ -249,13 +274,14 @@ file without sidecars, copies uploads, writes a manifest with a SHA-256 database
 counts, runs `integrity_check`, verifies the copy, and prunes old folders by retention. `--verify` re-checks an existing backup. A backup is not a synchronization
 mechanism; it is a point-in-time recovery artifact.
 
-## 10. Explicit non-goals for Phase 0
+## 10. Explicit non-goals for Task 009
 
-- Student, guardian, staff, attendance, examination, finance, accounting, HR, payroll, or portal
-  modules.
-- Authentication, authorization, user roles, or audit actor identity.
+- Student enrollment, guardians, staff, attendance, examination, grading rules, finance, accounting,
+  HR, payroll, or portal modules.
+- Timetable generation or automatic section allocation. Working days are configuration only.
 - Exchange-rate snapshots, invoices, payments, journals, or tax rules.
-- Cloud hosting, Docker, Kubernetes, separate API servers, Redis, queues, or microservices.
+- Cloud hosting, Docker, Kubernetes, separate API servers, Redis, queues, or microservices for the
+  active local profile.
 - Multi-primary replication, offline-first clients, or automatic bidirectional synchronization.
 - Student health data or other special-category personal data.
 

@@ -200,8 +200,28 @@ keys and is limited to guardian/student profile types by trigger and service val
 No student, attendance, examination, finance, or accounting table is added. The profile table is an
 identity-linking record only and must not hold health or other special-category data.
 
+## 11.2 Task 009 academic structure tables
+
+| Table                      | Key columns                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `educational_stages`       | `organization_id`, `code`, `name_en`, `name_ar`, `display_order`, `is_active`                                                                                 |
+| `grades`                   | `organization_id`, `stage_id`, `code`, `name_en`, `name_ar`, `display_order`, `is_active`                                                                     |
+| `academic_terms`           | `organization_id`, `academic_year_id`, `code`, `name_en`, `name_ar`, `starts_on`, `ends_on`, `display_order`, `is_active`                                     |
+| `classrooms`               | `organization_id`, `branch_id`, `code`, `name_en`, `name_ar`, `capacity`, `is_active`                                                                         |
+| `sections`                 | `organization_id`, `branch_id`, `academic_year_id`, `grade_id`, optional `classroom_id`, `code`, `name_en`, `name_ar`, `capacity`, `enrolled_count`, `status` |
+| `school_calendars`         | `organization_id`, `branch_id` (unique), `name_en`, `name_ar`                                                                                                 |
+| `school_calendar_days`     | `organization_id`, `calendar_id`, `weekday` 0–6, `is_working`                                                                                                 |
+| `academic_calendar_events` | `organization_id`, optional `branch_id`, optional `academic_year_id`, `title_en`, `title_ar`, `event_type`, `starts_on`, `ends_on`, `is_active`               |
+
+Composite foreign keys keep branch rows inside their organization. `educational_stages` is unique
+per `(organization_id, code)`, `(organization_id, name_en)`, and `(organization_id, name_ar)`;
+grades are unique per stage; terms are unique per year and code/name. A partial unique index permits
+one active academic year per organization. Section capacity is positive and cannot be less than
+`enrolled_count`. Calendar event dates allow a one-day event. No academic table stores money.
+
 ## 12. Deferred data
 
 The following have no production tables yet: students, guardians, enrollment, attendance,
-examinations, grades, invoices, payments, allocations, and backup logs. See
-[schema-overview.md](schema-overview.md) for the deferred list and phases.
+examinations, student results, invoices, payments, allocations, and backup logs. The `grades`
+catalog in Task 009 is structure only. See [schema-overview.md](schema-overview.md) for the deferred
+list and phases.

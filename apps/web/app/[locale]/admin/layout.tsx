@@ -4,7 +4,7 @@ import { getDictionary, isLocale } from '@sms/i18n';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { ChangePasswordForm } from '@/components/admin/change-password-form';
 import { SignOutButton } from '@/components/admin/sign-out-button';
-import { hasPermission } from '@/lib/security/authorization';
+import { hasAnyPermission, hasPermission } from '@/lib/security/authorization';
 import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
 
 export const dynamic = 'force-dynamic';
@@ -57,10 +57,21 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       <AdminNav
         locale={locale}
         labels={dictionary.admin.userAdmin}
+        academicLabels={dictionary.admin.academic}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
         canManageProfiles={hasPermission(context, 'security.user.profile')}
+        canViewAcademic={hasAnyPermission(context, [
+          'academic.year.view',
+          'academic.term.view',
+          'academic.stage.view',
+          'academic.grade.view',
+          'academic.section.view',
+          'academic.classroom.view',
+          'academic.calendar.view',
+        ])}
+        canManageAcademicSettings={hasPermission(context, 'academic.settings.manage')}
       />
       {children}
     </section>

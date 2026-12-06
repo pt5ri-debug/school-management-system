@@ -164,6 +164,25 @@ points, zero, and values longer than 40 characters. The application still must:
 - Existing append-only audit and login-attempt triggers remain in force. User, role, profile,
   branch-access, lock, session, and password-reset administration actions write audit events.
 
+## 10.2 Task 009 academic constraints
+
+- `educational_stages` is unique per organization code, English name, and Arabic name. `grades` is
+  unique per stage code/name. `academic_terms` is unique per year code/name.
+- `academic_terms` has `ends_on > starts_on`; application validation requires the term to stay
+  inside its academic year and prevents overlapping terms in the same year.
+- `classrooms.capacity` is positive when present. `sections.capacity` is positive and the application
+  rejects reducing it below `enrolled_count`.
+- `sections` and `classrooms` use composite organization/branch foreign keys. `sections` also uses
+  composite organization/year and organization/grade foreign keys.
+- `branch_stages` uses composite organization/branch and organization/stage foreign keys. The
+  service verifies the grade's stage is offered by the section's branch.
+- `school_calendars` is unique per branch; `school_calendar_days` is unique per calendar/weekday and
+  constrains weekday to 0–6. At least one working day is enforced by the service.
+- `academic_calendar_events` allows `ends_on = starts_on` for a one-day event. A null `branch_id`
+  means organization-wide.
+- The one-active-academic-year partial unique index remains in force. Academic writes write audit
+  events; no academic table is append-only.
+
 ## 11. What is not enforced
 
 - Cross-branch authorization roles are enforced in application code plus composite foreign keys;

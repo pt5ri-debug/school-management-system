@@ -108,14 +108,36 @@ Delivered:
 Explicitly not delivered: student/guardian business records, attendance, examinations, finance,
 accounting, HR, payroll, portals, MFA/SSO, email/SMS delivery, or multi-organization identities.
 
-## Phase 1 — Organization setup and business configuration
+## Phase 1 — Academic structure and school configuration (Task 009, complete)
 
-**Goal:** complete the school configuration surfaces that were intentionally left outside Task 007.
+**Goal:** configure the school organization, branches, academic calendar, and class structure without
+starting student, attendance, examination, or finance modules.
+
+Delivered:
+
+- Organization profile view and branch create/update with offered educational stages.
+- Configurable educational stages and grades, with Arabic/English names and display order.
+- Organization-wide academic years and terms, one active year, term date containment, and
+  non-overlap validation.
+- Branch classrooms, sections, and optional classroom assignment, with section capacity and
+  branch-stage consistency checks.
+- Academic calendar events that can be organization-wide or branch-specific.
+- Per-branch working-day configuration for future timetable work.
+- Permission codes, audit actions, service layer, REST route handlers, and bilingual admin pages.
+- SQLite migration with composite tenant foreign keys, uniqueness, and check constraints.
+- Integration tests for academic CRUD, isolation, date/capacity rules, and settings.
+
+Explicitly not delivered: student enrollment, attendance, examinations, grading rules, timetable
+generation, finance, accounting, payroll, portals, cloud, replication, or synchronization. Working
+days are configuration only.
+
+## Phase 1b — Remaining business configuration and onboarding
+
+**Goal:** complete the configuration surfaces that remain outside Task 009.
 
 Candidate scope:
 
-- Organization and branch setup screens (create/edit branches, stages, time zones).
-- Academic year setup and active-year selection.
+- Branch time-zone configuration and organization identity editing.
 - Currency setup screens for enabled currencies, precision, and rounding policy.
 - User onboarding for administrators, staff, teachers, parents, and students as business modules
   require them.
