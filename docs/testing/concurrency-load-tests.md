@@ -1,5 +1,9 @@
 # Concurrency and Capacity Validation
 
+> Task 006 rerun: [concurrency-test-results.md](concurrency-test-results.md). The Task 006 run
+> recorded 1,840 ms / 2,761 ms / 3,715 ms for 10 / 15 / 20 sessions with zero errors, lost updates,
+> duplicates, or scope violations. The table below is the earlier Phase 0.5 evidence.
+
 ## 1. Status
 
 **Conditional pass for SQLite at the database level. Not yet a school-readiness pass.**

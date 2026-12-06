@@ -43,16 +43,19 @@ upload file counts.
 
 ## 4. Restore
 
-1. Stop the application with `Stop-School-System.bat`.
-2. Take a safety copy of the current database and documents.
-3. Verify the chosen backup with `npm run verify:backup -- <folder>`.
-4. Copy the backup `school.db` to the configured database path.
-5. Copy the backup `uploads/` contents to the configured documents folder.
-6. Start the application and check `/api/health/ready`.
-7. Keep the previous copy until the school confirms the restored data.
+Use the guarded restore script. It verifies the backup, creates a safety backup of current data,
+requires explicit confirmation, restores the database and uploads, and verifies the result.
 
-With the recommended layout, the targets are `SchoolData/database/school.db` and
-`SchoolData/documents`.
+1. Stop the application with `Stop-School-System.bat`.
+2. Verify the chosen backup with `npm run verify:backup -- <folder>`.
+3. Restore with:
+   `npm run restore -- --backup <folder> --confirm RESTORE`.
+4. Or run `Restore-School-Data.bat` and type `RESTORE` when prompted.
+5. Start the application and check `/api/health/ready`.
+6. Keep the safety backup and `.replaced-*` files until the school confirms the restored data.
+
+Full procedure and failure handling: [database-restore.md](database-restore.md). Daily scheduling:
+[backup-policy.md](backup-policy.md).
 
 ## 5. Retention and off-device copies
 

@@ -55,10 +55,12 @@ npm run test:load -- --users 10,15,20 --iterations 1000
 npm run format:check
 npm run backup
 npm run verify:backup
+npm run restore -- --backup <folder> --confirm RESTORE
 ```
 
-Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`, and
-`Backup-School-Data.bat`. The PowerShell implementations live in `scripts/windows/`. The optional
+Windows operators use `Start-School-System.bat`, `Stop-School-System.bat`,
+`Backup-School-Data.bat`, and `Restore-School-Data.bat`. The PowerShell implementations live in
+`scripts/windows/`. The optional
 `configure-lan-firewall.ps1` requires an explicit `-AllowUnauthenticated` acknowledgement and
 creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
@@ -94,11 +96,11 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 ## Money and currency rules
 
 - Never store monetary amounts as JavaScript floating-point numbers.
-- Phase 0 stores only currency configuration. Future monetary columns must use integer minor units
-  or exact decimal strings, never `FLOAT`/`REAL`.
-- Future financial transactions must store an immutable exchange-rate snapshot (source currency,
-  target currency, rate, timestamp, and policy) at transaction time. Do not rely on a mutable
-  current-rate table.
+- Phase 0 stores currency and historical exchange-rate configuration. Future monetary columns must
+  use integer minor units or exact decimal strings, never `FLOAT`/`REAL`.
+- `ExchangeRate.rate` is exact decimal text. Future financial transactions must store an immutable
+  exchange-rate snapshot (source currency, target currency, rate, timestamp, and policy) at
+  transaction time. Do not rely on a mutable current-rate table.
 - Do not invent tax, accounting, grading, or legal rules. Record them as decisions required later.
 - ISO 4217 alphabetic codes are three uppercase letters. The database currency table is the
   authoritative enabled-currency reference.
@@ -126,7 +128,10 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
   SQLite.
 - Keep tests deterministic and isolated. Use temporary directories and clean them up.
 - Cover tenant isolation, foreign keys, validation failures, attachment access boundaries, audit
-  events, and backup integrity when changing those areas.
+  events, academic-year invariants, exchange-rate checks, migration preservation, and backup/restore
+  integrity when changing those areas.
+- Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
+  database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
   `npm run build` before opening a pull request. Run `npm run test:load -- --users 10,15,20
 --iterations 1000` when changing database concurrency, locking, transactions, or financial
@@ -159,7 +164,8 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
 - No authentication, authorization, or user roles.
 - No student, guardian, staff, attendance, examination, finance, or accounting modules.
-- No exchange-rate snapshots or financial transactions.
+- Exchange-rate configuration exists, but transaction-level exchange-rate snapshots and financial
+  transactions do not.
 - No cloud deployment, Docker runtime, replication, or synchronization.
 - One application instance is assumed for writes; SQLite WAL supports concurrent readers and
   short serialized writes, not horizontally scaled writers.
@@ -177,14 +183,24 @@ creates a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/architecture/architecture.md` — system structure and boundaries.
 - `docs/requirements/requirements.md` — Phase 0 requirements and acceptance criteria.
 - `docs/architecture/deployment-strategy.md` — local-only deployment and limitations.
+- `docs/database/final-database-decision.md` — final Task 006 database decision.
 - `docs/database/database-selection.md` — SQLite evidence and decision.
+- `docs/database/schema-overview.md` — actual and deferred schema.
+- `docs/database/data-dictionary.md` — actual columns and types.
+- `docs/database/constraints-and-indexes.md` — constraints, triggers, indexes.
+- `docs/database/multi-currency-data-integrity.md` — exact money and rate rules.
+- `docs/database/migration-strategy.md` — migration and recovery procedure.
 - `docs/database/data-model-decisions.md` — schema, money/currency, concurrency and idempotency
   decisions.
 - `docs/deployment/windows-installation.md` — Windows install and first run.
 - `docs/deployment/lan-configuration.md` — safe LAN/firewall configuration.
+- `docs/operations/backup-policy.md` — backup schedule, retention, integrity.
+- `docs/operations/database-restore.md` — guarded restore procedure.
 - `docs/operations/backup-and-restore.md` — backup, verification, restore.
 - `docs/operations/startup-and-shutdown.md` — Windows lifecycle.
 - `docs/testing/concurrency-test-plan.md` — required concurrency scenarios.
+- `docs/testing/database-integrity-test-plan.md` — integrity test matrix and status.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
+- `docs/testing/concurrency-test-results.md` — Task 006 actual results.
 - `docs/roadmap/implementation-phases.md` — phased plan.

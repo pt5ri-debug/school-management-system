@@ -6,6 +6,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PrismaClient } from '@/src/generated/prisma/client';
+import { applyAllMigrations } from './apply-migrations';
 
 let tempDir: string;
 let prisma: PrismaClient;
@@ -24,17 +25,7 @@ beforeAll(async () => {
   process.env.BACKUP_DIR = path.join(tempDir, 'backups');
   process.env.BACKUP_RETENTION_DAYS = '14';
 
-  const migrationRoot = path.join(process.cwd(), 'prisma', 'migrations');
-  const migrationName = fs
-    .readdirSync(migrationRoot, { withFileTypes: true })
-    .find((entry) => entry.isDirectory() && entry.name.endsWith('_init'))?.name;
-  if (!migrationName) {
-    throw new Error('Initial SQLite migration not found');
-  }
-  const sql = await fsp.readFile(path.join(migrationRoot, migrationName, 'migration.sql'), 'utf8');
-  const raw = new Database(databasePath);
-  raw.exec(sql);
-  raw.close();
+  applyAllMigrations(databasePath);
 
   vi.resetModules();
   ({ prisma } = await import('@/lib/db'));

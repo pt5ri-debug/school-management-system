@@ -112,9 +112,9 @@ Final run on 2026-12-06 (4 vCPU AMD EPYC, 15.6 GiB RAM, Linux; Node 24.22.3; bet
 
 | Sessions | Operations | Duration | p95   | p99    | Errors | Lost | Duplicate invoices/payments | Scope violations | Backup + restore |
 | -------- | ---------- | -------- | ----- | ------ | ------ | ---- | --------------------------- | ---------------- | ---------------- |
-| 10       | 10,000     | 1.83 s   | 3.5ms | 19.3ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
-| 15       | 15,000     | 2.76 s   | 4.3ms | 34.0ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
-| 20       | 20,000     | 3.58 s   | 5.8ms | 37.6ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+| 10       | 10,000     | 1.84 s   | 3.7ms | 18.7ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+| 15       | 15,000     | 2.76 s   | 4.5ms | 34.0ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
+| 20       | 20,000     | 3.72 s   | 8.4ms | 53.9ms | 0      | 0    | 0 / 0                       | 0                | Passed           |
 
 Recommendation: **retain SQLite for the 10–20-user single-laptop LAN profile**, with the caveats
 that only one application instance may own the database, transactions stay short, write contention
@@ -135,9 +135,9 @@ inside the upload root.
 
 ### 4.5 Audit
 
-`lib/audit.ts` appends `AuditLog` rows. Phase 0 records attachment creation. The table is modeled as
-append-only; no update/delete API is exposed. Audit details must not contain secrets or sensitive
-personal data.
+`lib/audit.ts` appends `AuditLog` rows. Phase 0 records attachment creation. No update/delete API is
+exposed, and SQLite triggers reject direct `UPDATE`/`DELETE` on `audit_logs`. Audit details must not
+contain secrets or sensitive personal data.
 
 ## 5. Tenancy and authorization design
 
@@ -146,14 +146,19 @@ personal data.
 - `Organization` is the tenant root.
 - `Branch.organizationId` ties every branch to exactly one organization.
 - Branch-scoped tables carry both `organization_id` and `branch_id` where applicable.
-- `Branch` and `AcademicYear` have composite uniqueness `(organization_id, code/name)` and a
-  composite unique index `(organization_id, id)` to make scoped lookups explicit.
+- `Branch`, `AcademicYear`, and `ExchangeRate` are organization-scoped. Branch and academic-year
+  names/codes have composite uniqueness with the organization.
+- `ExchangeRate` stores historical exact rate text and effective dates; transaction snapshots are
+  still deferred.
 - Foreign keys use `RESTRICT` for references that must not silently cascade (currency, attachments,
   audit) and `CASCADE` for owned child rows where deletion is intentional (organization branches,
   branch stages, organization currencies). CHECK constraints enforce currency precision 0–4,
-  rounding modes, locale values, stage values, and non-negative attachment sizes.
-- SQLite foreign keys are enabled by default in the adapter and explicitly set in the setup
-  connection and backup verification.
+  rounding modes, locale values, stage values, academic-year dates, exchange-rate format, and
+  non-negative attachment sizes.
+- Attachments and audit rows use a composite `(organization_id, branch_id)` foreign key, so the
+  database rejects a branch from another organization even if application validation is bypassed.
+- SQLite foreign keys are explicitly enabled in the application setup, backup verifier, restore
+  verifier, and tests. Do not assume a new connection enables them.
 
 ### 5.2 Application scoping
 

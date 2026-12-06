@@ -35,11 +35,13 @@ Phase 0 models only foundation configuration and local operations:
 | `Branch`               | A branch owned by exactly one organization; unique code per organization. |
 | `BranchStage`          | Join table for a branch's supported school stages.                        |
 | `AcademicYear`         | Organization-level academic year.                                         |
+| `ExchangeRate`         | Historical exact rate configuration scoped to one organization.           |
 | `Attachment`           | Local file metadata scoped to organization and optional branch.           |
 | `AuditLog`             | Append-only audit events scoped to organization and optional branch.      |
 
 Student, guardian, staff, attendance, examination, finance, accounting, payroll, and portal tables
-are intentionally absent. Do not add them without an approved phase.
+are intentionally absent. Do not add them without an approved phase. Task 006 adds only the
+foundation-level `ExchangeRate` configuration table; it does not add finance workflows.
 
 ## 3. Organization and branch scoping
 
@@ -86,7 +88,22 @@ Phase 0 does not store monetary amounts. When monetary fields are added:
   arithmetic by itself. Do not assume the database will round or reject an imprecise value.
 - Add tests for rounding, precision overflow, negative values, and currency-specific minor units.
 
-### 4.3 Exchange-rate snapshots
+### 4.3 Exchange-rate configuration
+
+Task 006 adds `ExchangeRate` as historical configuration:
+
+- `organizationId` scope;
+- base and quote ISO currency codes;
+- exact positive decimal `rate` stored as text;
+- `effectiveFrom` / optional `effectiveTo`;
+- optional `source`;
+- unique `(organizationId, baseCurrencyCode, quoteCurrencyCode, effectiveFrom)`.
+
+The database does not select a rate for a transaction. It also does not prevent overlapping
+effective intervals; the future finance module must define and test the selection policy. The rate
+means `1 base = rate quote`.
+
+### 4.4 Exchange-rate snapshots
 
 Future financial transactions must persist an immutable snapshot at transaction time:
 
@@ -162,6 +179,11 @@ convenience, but the transaction row must remain self-contained for audit and re
 - `npm run db:setup` generates the client and applies migrations.
 - Never edit a deployed database by hand without a documented recovery plan.
 - Back up before applying migrations on a school laptop.
+- Task 006 migration: `20261206165925_task_006_database_finalization`. It adds `exchange_rates`,
+  academic-year date and active-year constraints, composite branch-ownership foreign keys, and
+  append-only audit triggers. It rebuilds tables by copying rows; the migration-preservation test
+  passes.
+- Full procedure: [migration-strategy.md](migration-strategy.md).
 
 ## 12. SQLite operational settings
 
@@ -220,3 +242,17 @@ These are design requirements for Phase 2–5; they are not implemented in the P
 - Upload virus scanning and retention.
 - Backup encryption and off-device retention.
 - Any future cloud/multi-site synchronization design.
+
+## 14. Task 006 finalization
+
+- Database decision: SQLite remains selected conditionally. See
+  [final-database-decision.md](final-database-decision.md).
+- Actual schema: nine foundation tables. See [schema-overview.md](schema-overview.md) and
+  [data-dictionary.md](data-dictionary.md).
+- Constraints, triggers, and indexes: [constraints-and-indexes.md](constraints-and-indexes.md).
+- Multi-currency integrity: [multi-currency-data-integrity.md](multi-currency-data-integrity.md).
+- Migration procedure: [migration-strategy.md](migration-strategy.md).
+- Backup policy: [backup-policy.md](../operations/backup-policy.md).
+- Restore procedure: [database-restore.md](../operations/database-restore.md).
+- Test evidence: [database-integrity-test-plan.md](../testing/database-integrity-test-plan.md) and
+  [concurrency-test-results.md](../testing/concurrency-test-results.md).

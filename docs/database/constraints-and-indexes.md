@@ -1,0 +1,141 @@
+# Constraints and Indexes
+
+## 1. Enforcement model
+
+SQLite does not enforce all rules through column types. The project uses four layers:
+
+1. Prisma schema and application validation for input shape;
+2. SQL foreign keys and unique indexes;
+3. SQL CHECK constraints, partial unique indexes, and triggers in migrations;
+4. transaction boundaries and application-level organization/branch scope checks.
+
+The database is a backstop. Application services must still include organization scope and verify
+branch ownership before writing.
+
+## 2. Foreign keys
+
+| Child                                      | Parent                           | Delete/update       | Purpose                                                   |
+| ------------------------------------------ | -------------------------------- | ------------------- | --------------------------------------------------------- |
+| `organizations.base_currency_code`         | `currencies.code`                | RESTRICT / RESTRICT | Base currency must exist and cannot be deleted while used |
+| `organization_currencies.organization_id`  | `organizations.id`               | CASCADE / CASCADE   | Owned configuration                                       |
+| `organization_currencies.currency_code`    | `currencies.code`                | RESTRICT / RESTRICT | Currency reference                                        |
+| `branches.organization_id`                 | `organizations.id`               | CASCADE / CASCADE   | Branch ownership                                          |
+| `branch_stages.branch_id`                  | `branches.id`                    | CASCADE / CASCADE   | Owned stages                                              |
+| `academic_years.organization_id`           | `organizations.id`               | CASCADE / CASCADE   | Organization-owned year                                   |
+| `exchange_rates.organization_id`           | `organizations.id`               | CASCADE / CASCADE   | Organization-owned rates                                  |
+| `exchange_rates.base_currency_code`        | `currencies.code`                | RESTRICT / RESTRICT | Base currency reference                                   |
+| `exchange_rates.quote_currency_code`       | `currencies.code`                | RESTRICT / RESTRICT | Quote currency reference                                  |
+| `attachments.organization_id`              | `organizations.id`               | RESTRICT / CASCADE  | Audit-preserving ownership                                |
+| `attachments (organization_id, branch_id)` | `branches (organization_id, id)` | RESTRICT / CASCADE  | Reject cross-organization branch                          |
+| `audit_logs.organization_id`               | `organizations.id`               | RESTRICT / CASCADE  | Audit-preserving ownership                                |
+| `audit_logs (organization_id, branch_id)`  | `branches (organization_id, id)` | RESTRICT / CASCADE  | Reject cross-organization branch                          |
+
+`PRAGMA foreign_keys = ON` is set in `lib/db.ts`, the backup verifier, the restore verifier, and
+the test migration helper. A connection that does not enable it does not get foreign-key enforcement.
+
+## 3. Unique and primary keys
+
+| Object                    | Key                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `currencies`              | `code`                                                                       |
+| `organizations`           | `slug`                                                                       |
+| `organization_currencies` | `(organization_id, currency_code)`                                           |
+| `branches`                | `(organization_id, code)` and `(organization_id, id)`                        |
+| `branch_stages`           | `(branch_id, stage)`                                                         |
+| `academic_years`          | `(organization_id, name)` and `(organization_id, id)`                        |
+| `academic_years` active   | partial unique `(organization_id)` where `is_active = 1`                     |
+| `exchange_rates`          | `(organization_id, base_currency_code, quote_currency_code, effective_from)` |
+| `attachments`             | `stored_name`, `storage_path`                                                |
+| `audit_logs`              | `id`                                                                         |
+
+## 4. CHECK constraints
+
+The initial migration and Task 006 migration add checks that Prisma cannot express:
+
+- Currency code length 3 and uppercase.
+- Currency minor units 0–4.
+- Organization locale `ar`/`en`.
+- Organization currency precision 0–4.
+- Organization rounding mode in the approved list.
+- Organization-currency precision override null or 0–4.
+- Branch stage in `kindergarten`, `primary`, `preparatory`, `secondary`.
+- Attachment size non-negative.
+- Academic year `ends_on > starts_on`.
+- Exchange rate base and quote differ.
+- Exchange rate is a positive plain decimal with no sign, exponent, or multiple decimal points.
+- Exchange rate effective-to is null or later than effective-from.
+
+## 5. Indexes
+
+Initial indexes:
+
+- `organizations.base_currency_code`
+- `organization_currencies.currency_code`
+- `branches (organization_id, is_active)`
+- `branch_stages.stage`
+- `academic_years (organization_id, is_active)`
+- `attachments (organization_id, created_at)`
+- `attachments (branch_id, created_at)`
+- `audit_logs (organization_id, created_at)`
+- `audit_logs (branch_id, created_at)`
+
+Task 006 adds:
+
+- `exchange_rates (organization_id, effective_from)`
+- `exchange_rates (organization_id, quote_currency_code, effective_from)`
+- `attachments (organization_id, branch_id, created_at)`
+- `audit_logs (entity_type, entity_id, created_at)`
+- partial unique `academic_years (organization_id) WHERE is_active = 1`
+
+## 6. Append-only audit
+
+The Task 006 migration creates:
+
+```sql
+CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs ...
+CREATE TRIGGER audit_logs_no_delete BEFORE DELETE ON audit_logs ...
+```
+
+Both triggers abort with `audit_logs is append-only`. Tests verify that update and delete fail. A
+correction must be a new audit row; historical audit evidence is not silently rewritten.
+
+## 7. Cross-organization branch protection
+
+`attachments` and `audit_logs` were rebuilt with composite foreign keys:
+
+```sql
+FOREIGN KEY (organization_id, branch_id)
+REFERENCES branches (organization_id, id)
+```
+
+This prevents an organization-A record from pointing to a branch owned by organization B even if
+application validation is bypassed. A null `branch_id` is allowed for organization-level records.
+
+## 8. Academic-year invariants
+
+- `ends_on > starts_on` is a CHECK constraint.
+- At most one active year per organization is enforced by a partial unique index.
+- A second active year returns a unique-constraint error; the application must explicitly deactivate
+  the old year in a transaction.
+- Existing databases with invalid dates or multiple active years will fail migration safely; resolve
+  the data before retrying, after taking a verified backup.
+
+## 9. Exchange-rate checks
+
+`rate` is text, not REAL. The check rejects signs, exponent notation, empty values, multiple decimal
+points, zero, and values longer than 40 characters. The application still must:
+
+- validate ISO currency codes;
+- ensure the rate is positive and within the approved precision;
+- ensure effective intervals do not overlap according to business policy;
+- copy the exact rate into future transaction snapshots.
+
+## 10. What is not enforced
+
+- Cross-branch authorization roles: no role/session tables exist yet.
+- Student enrollment uniqueness: no student/enrollment tables exist yet.
+- Payment idempotency and allocation balance: no invoice/payment tables exist yet.
+- Overlapping exchange-rate intervals: no approved business policy yet; application validation and
+  tests must be added with the finance module.
+- Status-transition rules: no status-bearing business tables exist yet.
+- Backup encryption: not implemented.

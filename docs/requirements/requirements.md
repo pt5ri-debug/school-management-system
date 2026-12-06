@@ -56,14 +56,15 @@ of one school organization. Arabic and English are first-class languages from da
 
 ### 3.4 Currency configuration
 
-| ID    | Requirement                | Acceptance                                                                                 |
-| ----- | -------------------------- | ------------------------------------------------------------------------------------------ |
-| F-030 | ISO 4217 reference         | `Currency` stores three-letter codes, English/Arabic names, minor units, active flag.      |
-| F-031 | Organization base currency | `Organization.baseCurrencyCode` references `Currency`.                                     |
-| F-032 | Precision and rounding     | Organization stores precision 0–4 and a fixed rounding mode.                               |
-| F-033 | Enabled currencies         | `OrganizationCurrency` stores enabled currencies and optional precision overrides.         |
-| F-034 | No floating point          | No monetary amount is stored as a float. Phase 0 stores configuration only.                |
-| F-035 | Exchange-rate snapshots    | Deferred to future finance transactions; no mutable current-rate assumption is documented. |
+| ID    | Requirement                   | Acceptance                                                                                                                                                                     |
+| ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-030 | ISO 4217 reference            | `Currency` stores three-letter codes, English/Arabic names, minor units, active flag.                                                                                          |
+| F-031 | Organization base currency    | `Organization.baseCurrencyCode` references `Currency`.                                                                                                                         |
+| F-032 | Precision and rounding        | Organization stores precision 0–4 and a fixed rounding mode.                                                                                                                   |
+| F-033 | Enabled currencies            | `OrganizationCurrency` stores enabled currencies and optional precision overrides.                                                                                             |
+| F-034 | No floating point             | No monetary amount is stored as a float. Phase 0 stores configuration only.                                                                                                    |
+| F-035 | Exchange-rate snapshots       | Deferred to future finance transactions; no mutable current-rate assumption is documented.                                                                                     |
+| F-036 | Historical rate configuration | `ExchangeRate` stores exact decimal text, effective dates, source, and organization scope; duplicate effective timestamps are rejected. Transaction snapshots remain deferred. |
 
 ### 3.5 Academic year and branch stages
 

@@ -15,7 +15,7 @@ Delivered:
 - Next.js App Router with `/ar` and `/en`, RTL/LTR, locale cookie and language switcher.
 - Next.js route handlers for health, readiness, status, attachment upload, and attachment retrieval.
 - SQLite + Prisma 7 schema for Currency, Organization, OrganizationCurrency, Branch, BranchStage,
-  AcademicYear, Attachment, AuditLog.
+  AcademicYear, ExchangeRate, Attachment, AuditLog.
 - Organization/branch scoping with foreign keys and composite uniqueness.
 - Local attachment storage outside `public/`, SHA-256 metadata, and audit event.
 - SQLite online backup with manifest, integrity verification, upload copy, and retention.
@@ -44,6 +44,26 @@ Delivered:
 
 Outcome: SQLite is recommended for the current single-laptop 10–20-user profile. This is **not**
 yet an authenticated application/business workload test.
+
+## Phase 0.6 — Database finalization (Task 006, complete)
+
+**Goal:** finalize the database decision, foundation schema, integrity controls, migration safety,
+and backup/restore path before business modules.
+
+Delivered:
+
+- SQLite retained conditionally after evaluating local PostgreSQL.
+- `ExchangeRate` historical configuration table with exact decimal text.
+- Academic-year date check and one-active-year partial unique index.
+- Composite branch-ownership foreign keys on attachments and audit logs.
+- Append-only audit triggers.
+- Verified restore script with explicit confirmation, safety backup, and post-restore checks.
+- Daily Windows backup task scripts.
+- Database decision, schema, data dictionary, constraints, multi-currency, migration, backup,
+  restore, and test documentation.
+
+Explicitly not delivered: identity, students, attendance, examinations, finance workflows,
+accounting, payroll, portals, Windows laptop validation, or authenticated LAN load testing.
 
 ## Phase 1 — Authentication, authorization, and organization setup
 

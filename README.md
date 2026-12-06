@@ -37,21 +37,24 @@ offline replica of a cloud system.
 - Arabic and English dictionaries, locale-aware routing, `dir="rtl"` / `dir="ltr"` layouts, and a
   language switcher.
 - Multi-currency configuration foundations: ISO 4217 currency reference data, an organization base
-  currency, precision and rounding policy, and per-organization enabled currencies. Financial
-  transactions and exchange-rate snapshots are deliberately deferred.
+  currency, precision and rounding policy, per-organization enabled currencies, and historical
+  exact exchange-rate configuration. Financial transactions and transaction-level snapshots are
+  deliberately deferred.
 - A minimal Prisma schema for `Currency`, `Organization`, `OrganizationCurrency`, `Branch`,
-  `BranchStage`, `AcademicYear`, `Attachment`, and `AuditLog`.
+  `BranchStage`, `AcademicYear`, `ExchangeRate`, `Attachment`, and `AuditLog`.
 - Local document upload and retrieval with MIME/size validation, SHA-256 metadata, tenant scoping,
   and an append-only audit event. Files are stored outside `public/`.
 - Liveness and readiness health routes, a status route, and automated smoke/integration tests.
 - A SQLite online backup script with integrity verification, a manifest, upload copying, and
-  retention cleanup.
-- Windows batch entry points for start, stop, and backup.
+  retention cleanup, plus a guarded restore script with a pre-restore safety backup.
+- Windows batch entry points for start, stop, backup, and restore; optional daily Task Scheduler
+  backup.
 - Configurable host/port binding and an explicit unauthenticated-LAN guard.
 - A least-privilege GitHub Actions workflow for install, lint, typecheck, tests, concurrency check,
   and build.
 - A reproducible synthetic SQLite workload harness for 10, 15, and 20 concurrent sessions. It is a
   database-level benchmark, not an authenticated application load test; see
+  [docs/testing/concurrency-test-results.md](docs/testing/concurrency-test-results.md) and
   [docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
 - Documentation for architecture, requirements, deployment, data-model decisions, testing, and the
   roadmap.
@@ -232,6 +235,7 @@ Never commit `.env`, database files, uploads, backups, or real school data. They
 npm run format:check
 npm run lint
 npm run typecheck
+npm run prisma:validate
 npm run test
 npm run test:sqlite
 npm run test:concurrency
@@ -240,8 +244,9 @@ npm run build
 ```
 
 `npm run test` runs the shared package tests and the web route/SQLite integration tests. The SQLite
-integration test applies the real migration to a temporary database and covers foreign keys, tenant
-scoping, attachments, audit events, busy retry behavior, and backup verification.
+integration tests apply every real migration to temporary databases and cover foreign keys, tenant
+and branch scoping, academic-year invariants, exact exchange-rate checks, audit immutability,
+migration preservation, transaction rollback, busy retry, and backup/restore integrity.
 `npm run test:concurrency` runs four separate processes writing to one WAL-mode SQLite database.
 `npm run test:load` runs the synthetic mixed-workload harness and writes a JSON report when
 `--report` is supplied.
@@ -261,13 +266,14 @@ execution host (4 vCPU AMD EPYC, 15.6 GiB RAM, Linux) were:
 
 | Sessions | Operations | Duration | p95   | p99    | Errors | Lost updates | Duplicate invoices/payments | Backup + restore |
 | -------- | ---------- | -------- | ----- | ------ | ------ | ------------ | --------------------------- | ---------------- |
-| 10       | 10,000     | 1.83 s   | 3.5ms | 19.3ms | 0      | 0            | 0 / 0                       | Passed           |
-| 15       | 15,000     | 2.76 s   | 4.3ms | 34.0ms | 0      | 0            | 0 / 0                       | Passed           |
-| 20       | 20,000     | 3.58 s   | 5.8ms | 37.6ms | 0      | 0            | 0 / 0                       | Passed           |
+| 10       | 10,000     | 1.84 s   | 3.7ms | 18.7ms | 0      | 0            | 0 / 0                       | Passed           |
+| 15       | 15,000     | 2.76 s   | 4.5ms | 34.0ms | 0      | 0            | 0 / 0                       | Passed           |
+| 20       | 20,000     | 3.72 s   | 8.4ms | 53.9ms | 0      | 0            | 0 / 0                       | Passed           |
 
 This is **database-level synthetic evidence**, not proof that the future authenticated student and
 finance application will meet the target. Authentication and those business modules are not
 implemented in Phase 0. The full methodology, raw evidence, and limitations are in
+[docs/testing/concurrency-test-results.md](docs/testing/concurrency-test-results.md) and
 [docs/testing/concurrency-load-tests.md](docs/testing/concurrency-load-tests.md).
 
 ## Backup and restore
@@ -288,11 +294,19 @@ npm run verify:backup
 npm run verify:backup -- backups/20261206-134500
 ```
 
-To restore, stop the application, copy the backup's `school.db` over the configured database path,
-copy the backup's `uploads/` over the configured upload folder, and restart. With the recommended
-layout these are `SchoolData/database/school.db` and `SchoolData/documents`. Keep the old database
-until the restored copy has been verified. Backups are local files; copy them to a separate drive
-according to the school's retention policy.
+To restore, stop the application and run the guarded restore script:
+
+```bash
+npm run restore -- --backup SchoolData/backups/20261206-134500 --confirm RESTORE
+```
+
+The script verifies the backup, creates a safety backup of current data, requires explicit
+confirmation, restores the database and uploads, and verifies the restored database. On Windows,
+`Restore-School-Data.bat` prompts for the same confirmation. Keep the safety backup and
+`.replaced-*` files until the restored copy has been verified. Backups are local files; copy them to
+a separate drive according to the school's retention policy. See
+[docs/operations/database-restore.md](docs/operations/database-restore.md) and
+[docs/operations/backup-policy.md](docs/operations/backup-policy.md).
 
 ## Database recommendation
 
@@ -340,13 +354,23 @@ describe or implement synchronization before that design exists.
 - [Architecture](docs/architecture/architecture.md)
 - [Requirements](docs/requirements/requirements.md)
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
+- [Final database decision](docs/database/final-database-decision.md)
 - [Database selection](docs/database/database-selection.md)
+- [Schema overview](docs/database/schema-overview.md)
+- [Data dictionary](docs/database/data-dictionary.md)
+- [Constraints and indexes](docs/database/constraints-and-indexes.md)
+- [Multi-currency integrity](docs/database/multi-currency-data-integrity.md)
+- [Migration strategy](docs/database/migration-strategy.md)
 - [Data-model decisions](docs/database/data-model-decisions.md)
 - [Windows installation](docs/deployment/windows-installation.md)
 - [LAN configuration](docs/deployment/lan-configuration.md)
+- [Backup policy](docs/operations/backup-policy.md)
+- [Database restore](docs/operations/database-restore.md)
 - [Backup and restore](docs/operations/backup-and-restore.md)
 - [Startup and shutdown](docs/operations/startup-and-shutdown.md)
+- [Database integrity test plan](docs/testing/database-integrity-test-plan.md)
 - [Concurrency test plan](docs/testing/concurrency-test-plan.md)
 - [Concurrency and load-test evidence](docs/testing/concurrency-load-tests.md)
+- [Task 006 concurrency results](docs/testing/concurrency-test-results.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)
 - [Agent instructions](AGENTS.md)
