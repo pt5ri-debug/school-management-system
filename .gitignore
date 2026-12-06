@@ -11,7 +11,7 @@ out/
 apps/web/next-env.d.ts
 
 # Generated Prisma client
-apps/api/src/generated/
+apps/web/src/generated/
 
 # Test output
 coverage/
@@ -36,8 +36,18 @@ Thumbs.db
 .vscode/
 *.swp
 
-# Docker local data
-.docker-data/
+# Local application data (never commit school data)
+apps/web/data/
+apps/web/backups/
+apps/web/logs/
+logs/
+.run/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
 
 # Temporary files
 .agent_tmp/

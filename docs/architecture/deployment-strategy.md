@@ -1,250 +1,164 @@
 # Deployment Strategy
 
-## 1. Summary
+## 1. Decision
 
-The application supports two deployment profiles built from the same source and container images:
+Phase 0 targets a **single local deployment** on one Windows 11 laptop. The laptop runs the Next.js
+application and owns the SQLite database, uploaded files, and backups. Other devices in the school
+use a browser over the private LAN.
 
-1. **Cloud profile** — managed infrastructure, HTTPS, managed secrets, off-host backups.
-2. **On-premises / local-network profile** — Docker Compose on a school server, local PostgreSQL,
-   local backups, optional internet access.
+This is a deliberate replacement for the earlier cloud/on-premises dual-profile plan. The previous
+Docker Compose, PostgreSQL, and NestJS API stack is archived under `legacy/` and is not part of the
+active deployment.
 
-These profiles are **separate installations**. They are not replicas of each other. There is no
-dual-primary database replication, no automatic bidirectional synchronization, and no offline-first
-operation. A future synchronization solution requires a separate design and explicit approval.
+## 2. Deployment profile
 
-## 2. Deployment profiles
+| Concern         | Phase 0 decision                                      |
+| --------------- | ----------------------------------------------------- |
+| Host            | One Windows 11 laptop                                 |
+| Application     | One Next.js process (`next start` on `0.0.0.0:3000`)  |
+| Data            | SQLite file under `apps/web/data` by default          |
+| Files           | Local folder under `apps/web/data/uploads` by default |
+| Backups         | Local folder under `apps/web/backups` by default      |
+| Network         | Private school LAN only                               |
+| Internet        | Not required at runtime                               |
+| Containers      | Not used in the active profile                        |
+| Separate API    | Not used; route handlers are the API                  |
+| Replication     | Not implemented                                       |
+| Synchronization | Not implemented                                       |
 
-| Concern    | Cloud profile                          | On-premises / local-network profile               |
-| ---------- | -------------------------------------- | ------------------------------------------------- |
-| Compute    | Managed containers or VMs              | School server or local VM host                    |
-| Database   | Managed PostgreSQL 17 with backups     | PostgreSQL 17 container with a local volume       |
-| TLS        | Managed certificate at load balancer   | Reverse proxy with organization certificate       |
-| Secrets    | Managed secret store                   | Protected environment file or host secret store   |
-| Internet   | Available                              | May be limited or intermittent                    |
-| Updates    | Rolling image deployment               | Planned maintenance window with preloaded images  |
-| Scaling    | Horizontal at stateless API/web layers | Vertical, or multiple app containers if justified |
-| Backups    | Automated, off-host, tested restores   | Scheduled local backups plus off-site copies      |
-| Monitoring | Managed metrics/logs                   | Local logs plus optional remote forwarding        |
+## 3. Local network vs offline-first
 
-Both profiles use the same environment-variable contract and the same migration mechanism.
+These are different concepts:
 
-## 3. Cloud topology
+- **Local network deployment:** the application runs on the school laptop and clients reach it over
+  Wi-Fi/Ethernet. The laptop is the system of record. If the laptop is off, clients cannot use the
+  system.
+- **Offline-first operation:** each client keeps a local copy and synchronizes later. This is **not
+  implemented** and is not claimed.
 
-```mermaid
-flowchart TB
-  U[Users] -->|HTTPS| LB[Load balancer / TLS termination]
-  LB --> W1[Web container]
-  LB --> W2[Web container]
-  W1 --> A1[API container]
-  W2 --> A2[API container]
-  A1 --> DB[(Managed PostgreSQL 17)]
-  A2 --> DB
-  A1 --> SM[Secret manager]
-  A2 --> SM
-  DB --> BK[Off-host backups]
+The school laptop may operate without internet access. That does not make the browser clients
+offline-capable, and it does not create a second copy of the data.
+
+## 4. Installation procedure
+
+1. Install Node.js 22.12+ (Node 24 recommended) and npm 10+ on the laptop.
+2. Clone or copy the repository to a local folder.
+3. Run `npm ci`.
+4. Copy `.env.example` to `.env` and adjust data paths if needed.
+5. Run `npm run db:setup`.
+6. Run `npm run build`.
+7. Double-click `Start-School-System.bat`.
+
+The start script:
+
+- verifies `node_modules`, `.env`, and `.next`;
+- refuses to start a second managed instance;
+- applies pending Prisma migrations;
+- starts the server hidden and writes a PID file;
+- waits for port 3000;
+- prints `http://localhost:3000` and the laptop's private LAN URL;
+- warns that LAN access is unauthenticated until Task 004.
+
+## 5. Windows firewall and LAN access
+
+- Allow inbound TCP 3000 only on the private network profile.
+- Do not create a public inbound rule.
+- Do not port-forward 3000 on the router.
+- Use a trusted school Wi-Fi/VLAN. Guest networks should not reach the laptop.
+- The start script binds to `0.0.0.0` so LAN clients can connect; this is intentional.
+- There is no TLS termination in Phase 0. Do not use this profile over an untrusted network.
+
+## 6. Security posture and constraints
+
+Phase 0 has **no authentication or authorization**. Anyone who can reach port 3000 can call the
+available routes, including attachment upload/retrieval with a known organization and branch UUID.
+This is acceptable only for a foundation/demo installation on a trusted private network. Before
+real school data is entered:
+
+1. implement Task 004 authentication and authorization;
+2. define roles and cross-branch access;
+3. restrict the database and upload folders with Windows file permissions;
+4. review backup access and retention;
+5. decide whether TLS is required on the LAN.
+
+Do not expose the application to the public internet.
+
+## 7. Data locations and permissions
+
+Default relative locations:
+
+```text
+apps/web/data/school.db          SQLite database
+apps/web/data/uploads/           attachment files
+apps/web/backups/                verified backup folders
+logs/server.out.log              process stdout
+logs/server.err.log              process stderr
+.run/server.pid                  managed process ID
 ```
 
-Recommended properties:
+Use `DATABASE_URL`, `UPLOAD_DIR`, and `BACKUP_DIR` to move data to another drive. Keep uploads and
+backups outside `apps/web/public/`. Grant write access only to the Windows account that runs the
+application. Do not place the database on a network share that multiple machines write to.
 
-- TLS terminated before the application; HTTP redirected to HTTPS.
-- API and web containers are stateless and replaceable.
-- PostgreSQL is not exposed to the public internet.
-- Database credentials come from a managed secret store, never from an image or repository.
-- Backups are automated, encrypted, retained according to policy, and restore-tested.
-- Logs and metrics are shipped off-host.
-- Network policies allow only the web-to-API and API-to-database paths required.
+## 8. Backup and restore
 
-## 4. On-premises / local-network topology
+`Backup-School-Data.bat` / `npm run backup` performs an online SQLite backup, checkpoints WAL into
+a standalone database file, copies uploads, writes a manifest with a SHA-256 hash and counts,
+verifies `integrity_check`, and prunes old folders by `BACKUP_RETENTION_DAYS`.
 
-```mermaid
-flowchart TB
-  LAN[School LAN users] -->|HTTPS| RP[Reverse proxy / TLS]
-  RP --> W[Web container]
-  W --> A[API container]
-  A --> DB[(PostgreSQL 17 container + volume)]
-  A --> HC[API health check]
-  W --> HC2[Web health check]
-  DB --> BK[Scheduled local backup]
-  BK --> OFF[Off-site backup copy]
-```
+Restore outline:
 
-Recommended properties:
+1. Stop the application with `Stop-School-System.bat`.
+2. Verify the chosen backup with `npm run verify:backup -- <folder>`.
+3. Preserve the current database and uploads under a different name.
+4. Copy the backup `school.db` to the configured database path.
+5. Copy the backup `uploads/` to the configured upload folder.
+6. Start the application and check `/api/health/ready`.
+7. Keep the old copy until the school confirms the restored data.
 
-- A reverse proxy terminates TLS with an organization-controlled certificate.
-- PostgreSQL uses a named volume on a reliable local disk; the volume is included in backups.
-- Containers run as non-root where possible; the provided images use the `node` user.
-- Images are preloaded during a maintenance window for sites with limited internet access.
-- The server has a static local address or stable DNS name on the school network.
-- Time synchronization is configured; incorrect clock time affects TLS and audit timestamps.
-- Local backups are copied off the server so a disk failure does not destroy both data and backups.
-- Remote access, if required, goes through an approved VPN or gateway, not a direct database
-  exposure.
+Copy backups to a separate physical drive or approved storage according to school policy. Phase 0
+does not encrypt backups.
 
-### 4.1 Local network is not offline-first
+## 9. Upgrade procedure
 
-A local-network deployment still requires connectivity between users and the school server. It does
-**not** provide:
+1. Stop the application.
+2. Back up the current database and uploads.
+3. Pull/copy the new version.
+4. Run `npm ci`.
+5. Run `npm run db:setup` (generates the client and applies committed migrations).
+6. Run `npm run build`.
+7. Start the application and verify readiness.
+8. If the upgrade fails, stop, restore the pre-upgrade backup, and investigate.
 
-- Offline browser operation.
-- Store-and-forward synchronization.
-- Conflict resolution between disconnected sites.
-- Background replication to a cloud installation.
-- Automatic failover to another site.
+Never run two application instances against the same SQLite file during an upgrade.
 
-Any of those capabilities require a separately designed solution.
+## 10. Capacity and reliability expectations
 
-## 5. Environment contract
+- Intended for one school laptop and a small number of concurrent LAN users.
+- SQLite WAL supports concurrent readers and short serialized writes.
+- The application assumes one writer process. Do not run multiple `next start` instances against
+  the same database.
+- The laptop is a single point of failure. Backups and a documented restore procedure are required.
+- Disk space must cover the database, uploads, backups, and logs. Define retention with the school.
 
-| Variable                   | Profile | Notes                                                   |
-| -------------------------- | ------- | ------------------------------------------------------- |
-| `DATABASE_URL`             | Both    | PostgreSQL connection string; must not be committed     |
-| `NODE_ENV`                 | Both    | `production` in deployed environments                   |
-| `API_PORT`                 | Both    | API listen port, default `3001`                         |
-| `CORS_ORIGINS`             | Both    | Explicit web origin(s); wildcard rejected in production |
-| `NEXT_PUBLIC_API_BASE_URL` | Both    | Browser-visible API URL; baked into the web build       |
-| `POSTGRES_USER`            | Compose | PostgreSQL user                                         |
-| `POSTGRES_PASSWORD`        | Compose | Must be supplied through `.env` or secret injection     |
-| `POSTGRES_DB`              | Compose | PostgreSQL database name                                |
-| `POSTGRES_PORT`            | Compose | Host port mapping                                       |
-| `COMPOSE_DATABASE_URL`     | Compose | Optional internal URL override for encoded passwords    |
+## 11. Explicitly not implemented
 
-Secrets must be injected at deployment time. Do not bake them into images, Docker Compose files,
-source code, build arguments, or documentation. `NEXT_PUBLIC_*` values are public by definition and
-must never contain secrets.
+- Cloud hosting or a cloud deployment profile.
+- Docker Compose or container orchestration in the active stack.
+- PostgreSQL, Redis, queues, or separate API services.
+- Dual-primary database replication.
+- Automatic bidirectional synchronization.
+- Offline-first browser clients.
+- Multi-site active/active operation.
 
-Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL. Use URL-safe
-password characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose profile, or set
-`COMPOSE_DATABASE_URL` to an internal URL with percent-encoded credentials. Host-run PostgreSQL
-connection strings must percent-encode reserved URL characters in `DATABASE_URL`.
+Cloud and local installations are separate deployment profiles until a separately designed and
+approved synchronization solution exists. Do not claim otherwise in documentation or UI.
 
-## 6. Container images
+## 12. Future decision points
 
-- **API image** (`apps/api/Dockerfile`):
-  - Multi-stage build.
-  - Prisma client generated at build time.
-  - Runtime stage is pruned of development dependencies.
-  - Runs as the non-root `node` user.
-  - Exposes port `3001`.
-  - Includes a `migrator` target that retains the Prisma CLI and migrations.
-- **Web image** (`apps/web/Dockerfile`):
-  - Multi-stage build.
-  - Next.js standalone output.
-  - Runs as the non-root `node` user.
-  - Exposes port `3000`.
-
-The images are portable across profiles. Registry choice, image signing, and vulnerability scanning
-are deployment decisions for the organization; Phase 0 does not configure a registry.
-
-## 7. Database migrations
-
-- Migrations are committed SQL files under `apps/api/prisma/migrations`.
-- CI and deployments use `prisma migrate deploy`.
-- Docker Compose runs a one-shot `migrate` service before the API starts.
-- The API must not start against an unmigrated schema in a deployed environment.
-- Migrations must be forward-only in shared environments. Destructive resets are forbidden outside
-  disposable local databases.
-- Before a production migration, take a verified backup and review the SQL for locking and data-loss
-  risk.
-- Rollback strategy must be defined per migration. Phase 0 has only the initial migration; future
-  phases must document expand/contract strategies for breaking changes.
-
-## 8. Health checks and startup ordering
-
-| Component     | Check               | Expected                                |
-| ------------- | ------------------- | --------------------------------------- |
-| PostgreSQL    | `pg_isready`        | Accepting connections                   |
-| API liveness  | `GET /health/live`  | `200`                                   |
-| API readiness | `GET /health/ready` | `200` only when PostgreSQL is reachable |
-| Web liveness  | `GET /api/health`   | `200`                                   |
-
-Docker Compose uses:
-
-- PostgreSQL health check before running migrations.
-- `migrate` completion before starting the API.
-- API health before starting the web container.
-
-Kubernetes or another orchestrator should use the same liveness/readiness split. Do not send traffic
-to an API instance whose readiness check fails.
-
-## 9. Security requirements
-
-- Use HTTPS in every deployed environment.
-- Keep `NODE_ENV=production` in production so HSTS and CSP are enabled.
-- Keep CORS restricted to the actual web origin.
-- Store database credentials in a secret manager or protected host secret store.
-- Do not expose PostgreSQL ports outside the private network.
-- Run containers as non-root.
-- Apply operating-system and image security updates on a defined schedule.
-- Scan images for vulnerabilities before release.
-- Restrict administrative access to the database and host.
-- Configure log retention and access controls.
-- Do not log personal data, credentials, tokens, or connection strings.
-- Phase 0 has no authentication. Do not expose a Phase 0 deployment to untrusted users as if it were
-  a complete school system.
-
-## 10. Backup and recovery
-
-Phase 0 defines expectations but does not automate backups. Before any real data is stored:
-
-- Define recovery point objective (RPO) and recovery time objective (RTO).
-- Schedule PostgreSQL backups appropriate to the data volume.
-- Encrypt backups at rest and in transit.
-- Store at least one copy off the primary host.
-- Test restore procedures on a schedule.
-- Document who can restore and who approves a restore.
-- Ensure backups do not contain secrets in plaintext beyond what the database itself contains.
-
-No backup automation is implemented in Phase 0.
-
-## 11. Data residency and privacy
-
-- Cloud and on-premises installations may have different residency obligations.
-- The organization must approve where data is stored and who can access it.
-- Phase 0 stores no student health data or other sensitive personal data.
-- Future phases require a data protection review before storing personal data.
-- Cross-border access and synchronization require explicit approval.
-
-## 12. Upgrade strategy
-
-1. Review release notes and migration SQL.
-2. Take a verified database backup.
-3. Build and scan new images.
-4. Apply migrations in a controlled maintenance window.
-5. Deploy the API, then the web app.
-6. Verify health endpoints and a smoke-test flow.
-7. Keep the previous image tags available for rollback.
-8. For breaking schema changes, use expand/contract migrations so old and new application versions
-   can coexist during the rollout.
-
-Phase 0 does not implement blue/green or canary deployment. The stateless design supports them in a
-future deployment pipeline.
-
-## 13. Synchronization gate (explicitly not implemented)
-
-Cloud and local deployments are separate profiles. If the organization later requires data exchange
-between them, a separate design must be approved first. That design must address:
-
-- Which entities are shared and which are site-local.
-- Identity and ownership of records created in different sites.
-- Conflict detection and resolution rules.
-- Ordering, idempotency, and replay protection.
-- Audit trail and provenance.
-- Data residency and encryption.
-- Failure handling and reconciliation.
-- Authorization across sites.
-- Testing strategy, including partitioned-network scenarios.
-
-Until such a design is approved, do not claim that synchronization exists, do not add replication,
-and do not imply that local deployments automatically reconcile with the cloud.
-
-## 14. Phase 0 operational limitations
-
-- No production authentication or authorization.
-- No automated backups.
-- No monitoring stack, alerting, or centralized logging.
-- No image registry, signing, or vulnerability-scanning pipeline.
-- No TLS termination configuration in the repository.
-- No high availability or automatic failover.
-- No synchronization or offline mode.
-
-These are deliberate Phase 0 exclusions, not hidden capabilities.
+- Authentication and session management for LAN users.
+- TLS on the LAN.
+- Backup encryption and off-device retention.
+- Whether a second laptop should be a warm standby, a backup target, or something else.
+- If cloud is later required, how data will be migrated and whether synchronization is needed.
+- Monitoring and support model for a school-owned Windows laptop.

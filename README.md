@@ -1,285 +1,268 @@
 # School Management & Student Affairs System
 
-A bilingual (Arabic and English), multi-branch, multi-currency school management platform for
-Kindergarten, Primary, Preparatory, and Secondary stages.
+A bilingual (Arabic and English), multi-branch school management platform for Kindergarten,
+Primary, Preparatory, and Secondary stages.
 
-> **Current status: Phase 0 — Foundation only.**
-> No student, attendance, examination, finance, accounting, or portal workflows are implemented.
-> Phase 1 must not start without explicit approval.
+> **Current status: Phase 0 — local-first foundation only.**
+> The application is a single Next.js application backed by a local SQLite database. It is
+> designed to run on one Windows 11 laptop and serve authorized clients on the school LAN.
+> No student, attendance, examination, finance, accounting, portal, or authentication workflows
+> are implemented yet. Phase 1 must not start without explicit approval.
+
+## Architecture change
+
+The earlier Phase 0 implementation used a Next.js frontend, a NestJS API, PostgreSQL, and Docker
+Compose. That stack has been moved to [`legacy/`](legacy/) and is **not** part of the active build.
+The active architecture is local-first:
+
+- one Next.js application with server route handlers;
+- one SQLite database file on the school laptop;
+- local filesystem storage for attachments;
+- Windows start, stop, and backup scripts;
+- LAN access through the laptop's private IPv4 address.
+
+Cloud deployment, PostgreSQL, Docker, a separate API process, and synchronization are not
+implemented in this profile. The local deployment is a complete standalone installation, not an
+offline replica of a cloud system.
 
 ## What Phase 0 delivers
 
-- An npm-workspaces TypeScript monorepo with a Next.js frontend, NestJS API, and three shared
-  packages.
-- Organization and branch data boundaries in PostgreSQL, with composite tenant keys and domain
-  check constraints.
-- Arabic and English dictionaries, locale-aware routing, `dir="rtl"` / `dir="ltr"` layout support,
-  and a language switcher.
+- An npm-workspaces TypeScript monorepo with `apps/web` and three shared packages.
+- Organization and branch data boundaries in SQLite, with composite tenant keys, foreign-key
+  enforcement, and application-level scope checks.
+- Arabic and English dictionaries, locale-aware routing, `dir="rtl"` / `dir="ltr"` layouts, and a
+  language switcher.
 - Multi-currency configuration foundations: ISO 4217 currency reference data, an organization base
-  currency, currency precision, rounding policy, and per-organization enabled currencies.
-- A minimal Prisma schema for `Organization`, `Branch`, `AcademicYear`, `Currency`, and
-  `OrganizationCurrency`. Exchange-rate snapshots and financial transaction tables are deliberately
-  deferred.
-- Liveness and readiness health endpoints for the API, a web health route, and automated smoke
-  tests.
-- Multi-stage Dockerfiles, a Docker Compose stack (PostgreSQL, migrations, API, web), and a
-  least-privilege GitHub Actions workflow.
-- Documentation for architecture, requirements, deployment profiles, data-model decisions, and the
-  implementation roadmap.
+  currency, precision and rounding policy, and per-organization enabled currencies. Financial
+  transactions and exchange-rate snapshots are deliberately deferred.
+- A minimal Prisma schema for `Currency`, `Organization`, `OrganizationCurrency`, `Branch`,
+  `BranchStage`, `AcademicYear`, `Attachment`, and `AuditLog`.
+- Local document upload and retrieval with MIME/size validation, SHA-256 metadata, tenant scoping,
+  and an append-only audit event. Files are stored outside `public/`.
+- Liveness and readiness health routes, a status route, and automated smoke/integration tests.
+- A SQLite online backup script with integrity verification, a manifest, upload copying, and
+  retention cleanup.
+- Windows batch entry points for start, stop, and backup.
+- A least-privilege GitHub Actions workflow for install, lint, typecheck, tests, concurrency check,
+  and build.
+- Documentation for architecture, requirements, deployment, data-model decisions, and the roadmap.
 
 ## Technology stack
 
-| Area            | Choice                                  | Pinned version        |
-| --------------- | --------------------------------------- | --------------------- |
-| Runtime         | Node.js                                 | 24.x in CI            |
-| Package manager | npm workspaces                          | npm 12 locally        |
-| Language        | TypeScript                              | 5.9.3                 |
-| Frontend        | Next.js App Router, React, Tailwind CSS | 16.5.0, 19.3.1, 4.3.5 |
-| Backend         | NestJS REST API                         | 12.6.3                |
-| Database        | PostgreSQL                              | 17                    |
-| ORM             | Prisma Client and Prisma Migrate        | 7.10.1                |
-| Validation      | Zod                                     | 4.6.7                 |
-| Unit tests      | Vitest                                  | 5.1.2                 |
-| Lint/format     | ESLint flat config, Prettier            | 10.16.0, 3.10.2       |
+| Area            | Choice                                  | Pinned version            |
+| --------------- | --------------------------------------- | ------------------------- |
+| Runtime         | Node.js                                 | 24.x in CI                |
+| Package manager | npm workspaces                          | npm 12 locally            |
+| Language        | TypeScript                              | 5.9.3                     |
+| Application     | Next.js App Router, React, Tailwind CSS | 16.5.0, 19.3.1, 4.3.5     |
+| Server routes   | Next.js Route Handlers                  | 16.5.0                    |
+| Database        | SQLite                                  | via better-sqlite3 12.6.0 |
+| ORM             | Prisma Client and Prisma Migrate        | 7.10.1                    |
+| SQLite adapter  | `@prisma/adapter-better-sqlite3`        | 7.10.1                    |
+| Validation      | Zod                                     | 4.6.7                     |
+| Unit tests      | Vitest                                  | 5.1.2                     |
+| Lint/format     | ESLint flat config, Prettier            | 10.16.0, 3.10.2           |
 
-Prisma 7 is the current stable major. It is ESM-first and requires a driver adapter; this repository
-uses `@prisma/adapter-pg` and a generated client with `moduleFormat = "esm"`. NestJS 12 is also
-ESM-only, so the API package is `"type": "module"` and uses `NodeNext` module resolution.
+Prisma 7 requires a driver adapter; this repository uses the SQLite adapter. The generated Prisma
+client is emitted to `apps/web/src/generated/prisma` and is ignored by Git.
+
+Prisma 7.10.1 transitively pins `effect@3.20.0`, which has a ReDoS advisory. The root workspace
+pins `effect@3.22.6` and adds a nested override for `@prisma/config`; `npm audit` is clean. Re-check
+this override when Prisma is upgraded.
+
+`npm ci` may print a deprecation warning for `prebuild-install`. It is a transitive dependency used
+by `better-sqlite3` to fetch a prebuilt binary, not a direct dependency. The project does not use
+deprecated or experimental packages directly.
 
 ## Repository layout
 
 ```text
 .
 ├── apps
-│   ├── api                 # NestJS REST API, Prisma schema and migrations
-│   └── web                 # Next.js App Router frontend
+│   └── web                  # Next.js app, route handlers, Prisma schema, local scripts
+│       ├── app              # App Router pages and API routes
+│       ├── components       # Small UI components
+│       ├── lib              # Database, storage, audit, status and environment helpers
+│       ├── prisma           # SQLite schema and migration
+│       ├── scripts          # Backup, verification and concurrency checks
+│       └── tests            # Vitest route and SQLite integration tests
 ├── packages
-│   ├── i18n                # Arabic/English dictionaries, locale and direction helpers
-│   ├── shared              # Domain types, school stages, money and tenant helpers
-│   └── validation          # Shared Zod schemas
-├── docs
-│   ├── architecture        # architecture.md, deployment-strategy.md
-│   ├── database            # data-model-decisions.md
-│   ├── requirements        # requirements.md
-│   └── roadmap             # implementation-phases.md
-├── infrastructure          # Deployment entry point and operational notes
+│   ├── i18n                 # Arabic/English dictionaries, locale and direction helpers
+│   ├── shared               # Domain types, school stages, money and tenant helpers
+│   └── validation           # Shared Zod schemas
+├── scripts/windows          # PowerShell start, stop and backup helpers
+├── docs                     # Architecture, requirements, deployment, data model, roadmap
+├── legacy                   # Archived PostgreSQL/NestJS/Docker stack; not built
 ├── .github/workflows/ci.yml
-├── docker-compose.yml
 ├── .env.example
 ├── AGENTS.md
+├── Start-School-System.bat
+├── Stop-School-System.bat
+├── Backup-School-Data.bat
 └── README.md
 ```
 
 ## Prerequisites
 
+- Windows 11 for the intended deployment target (development can also run on Linux/macOS).
 - Node.js **22.12 or newer** (Node 24 is used in CI).
 - npm **10 or newer** (npm 12 is used locally).
-- PostgreSQL **17** for host-run development, or Docker with Compose v2.
-- Docker **24 or newer** if you want to run the containerized stack.
+- A local folder where the school database and attachments can be stored.
+- No PostgreSQL server, Docker installation, or internet connection is required.
 
-## Quick start: host-run development
+`better-sqlite3` ships prebuilt binaries for common Windows/Node combinations. If npm cannot find a
+prebuilt binary, install the Microsoft C++ build tools and Python, then run `npm rebuild
+better-sqlite3`. The repository's root `package.json` contains an npm `allowScripts` entry so the
+native install script can run.
 
-1. Create your local environment file and replace the placeholder password:
+## Setup
 
-   ```bash
-   cp .env.example .env
-   ```
-
-   Set `POSTGRES_PASSWORD` and the matching password inside `DATABASE_URL`. The two values must
-   match. Compose interpolates `POSTGRES_PASSWORD` directly into its internal database URL, so use
-   URL-safe characters (`A-Z`, `a-z`, `0-9`, `_`, `-`) for the Compose password, or set
-   `COMPOSE_DATABASE_URL` to an internal URL with percent-encoded credentials. For a host-run
-   PostgreSQL instance, percent-encode special characters inside `DATABASE_URL`. Never commit
-   `.env`.
-
-2. Install dependencies:
+1. Install dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
-3. Start PostgreSQL:
+2. Create the local environment file:
 
    ```bash
-   docker compose up -d postgres
+   copy .env.example .env
    ```
 
-   If you already have PostgreSQL 17 running locally, skip this step and point `DATABASE_URL` at it.
+   The defaults store the database at `apps/web/data/school.db`, attachments at
+   `apps/web/data/uploads`, and backups at `apps/web/backups`. Change `DATABASE_URL` if the school
+   data must live on another drive. Use forward slashes in Windows paths, for example
+   `DATABASE_URL=file:D:/SchoolData/school.db`.
 
-4. Generate the Prisma client and apply the committed migration:
+   Do not add `NODE_ENV` to `.env`. The build and local-start scripts set `NODE_ENV=production`
+   explicitly with `cross-env`, so a stale shell value does not break `next build`.
+
+3. Generate the Prisma client and apply the committed migration:
 
    ```bash
-   npm run prisma:generate
-   npm run prisma:migrate:deploy
+   npm run db:setup
    ```
 
-5. Start the API and web app together:
+4. Start development mode:
 
    ```bash
    npm run dev
    ```
 
-   `npm run dev` builds the shared packages first, then starts:
-   - Web: <http://localhost:3000> (redirects to `/ar` or `/en`)
-   - API liveness: <http://localhost:3001/health/live>
-   - API readiness: <http://localhost:3001/health/ready>
-   - API status: <http://localhost:3001/api/v1/status>
+   Open <http://localhost:3000>. The locale routes are `/ar` and `/en`.
 
-## Environment configuration
-
-All configuration is environment-based. The API validates its environment with Zod at startup and
-fails fast with a message that lists invalid keys without echoing values.
-
-| Variable                   | Required | Default                 | Purpose                                                 |
-| -------------------------- | -------- | ----------------------- | ------------------------------------------------------- |
-| `POSTGRES_USER`            | Docker   | `sms`                   | PostgreSQL user for Compose                             |
-| `POSTGRES_PASSWORD`        | Docker   | none — must be set      | PostgreSQL password for Compose                         |
-| `POSTGRES_DB`              | Docker   | `school_management`     | PostgreSQL database for Compose                         |
-| `POSTGRES_PORT`            | Docker   | `5432`                  | Host port mapped to PostgreSQL                          |
-| `DATABASE_URL`             | Yes      | none                    | PostgreSQL connection string used by Prisma and the API |
-| `NODE_ENV`                 | No       | `development`           | `development`, `test`, or `production`                  |
-| `API_PORT`                 | No       | `3001`                  | API listening port                                      |
-| `CORS_ORIGINS`             | No       | `http://localhost:3000` | Comma-separated browser origins allowed to call the API |
-| `LOG_LEVEL`                | No       | `log`                   | Nest logger level                                       |
-| `NEXT_PUBLIC_API_BASE_URL` | No       | `http://localhost:3001` | Browser-visible API base URL; baked into the web build  |
-
-The API also accepts a root `.env` file when run from `apps/api`. Environment variables already set
-in the process take precedence over file values.
-
-## Root scripts
-
-| Command                         | What it does                                                             |
-| ------------------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`                   | Build shared packages and run API + web in watch mode                    |
-| `npm run build:packages`        | Compile `@sms/shared`, `@sms/i18n`, `@sms/validation` to `dist`          |
-| `npm run build`                 | Build packages, API, and web                                             |
-| `npm run lint`                  | ESLint across the repository                                             |
-| `npm run lint:fix`              | ESLint with automatic fixes                                              |
-| `npm run typecheck`             | Build packages, generate Next.js route types, then typecheck API and web |
-| `npm run test`                  | Build packages, then run all unit/component tests                        |
-| `npm run test:e2e`              | Build packages, then run API integration tests against PostgreSQL        |
-| `npm run format`                | Format with Prettier                                                     |
-| `npm run format:check`          | Verify formatting without writing                                        |
-| `npm run prisma:generate`       | Generate the Prisma client                                               |
-| `npm run prisma:migrate`        | Create/apply a development migration (`prisma migrate dev`)              |
-| `npm run prisma:migrate:deploy` | Apply committed migrations (`prisma migrate deploy`)                     |
-
-Run `npm run build` with `NODE_ENV` unset or set to `production`. If a shell has exported
-`NODE_ENV=development` from a sourced `.env`, Next.js refuses to create a production build.
-
-## Health and status endpoints
-
-| Endpoint             | Service | Behavior                                                                                            |
-| -------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `GET /health/live`   | API     | Returns `200` when the process is alive; does not query PostgreSQL                                  |
-| `GET /health/ready`  | API     | Runs `SELECT 1`; returns `200` when PostgreSQL is reachable, otherwise `503` with a generic message |
-| `GET /api/v1/status` | API     | Returns service metadata and Phase 0 capabilities; no configuration or secrets                      |
-| `GET /api/health`    | Web     | Returns `200` with the web service name and version                                                 |
-
-The readiness response never includes database error details, connection strings, or credentials.
-
-## Tests
+## Production build and local start
 
 ```bash
-# Unit and component tests (no database required)
-npm run test
-
-# API integration tests; requires PostgreSQL and applied migrations
-npm run test:e2e
+npm run build
+npm run start
 ```
 
-The integration tests exercise a real PostgreSQL database and verify:
+`npm run start` runs `next start --hostname 0.0.0.0 --port 3000`, so the laptop listens on its LAN
+interfaces. The database must be migrated with `npm run prisma:migrate:deploy` after a fresh
+checkout and after pulling a migration. `npm run db:setup` performs both generation and migration.
 
-- Liveness, readiness, and status responses.
-- That the same branch code can exist in two organizations.
-- That a duplicate branch code inside one organization is rejected.
-- That academic year names are scoped per organization.
-- That a branch cannot be read or mutated through another organization's scope.
+### Windows daily use
 
-GitHub Actions runs install, Prisma generation, migrations, formatting, lint, typecheck, unit tests,
-API integration tests, and builds in `.github/workflows/ci.yml` with `contents: read` permissions
-and a PostgreSQL service container.
+After the first successful `npm ci`, `npm run build`, and `npm run db:setup`:
 
-## Docker: full stack
+- Double-click `Start-School-System.bat` to check dependencies, apply pending migrations, start the
+  hidden server, wait for port 3000, and print the local and LAN URLs.
+- Double-click `Stop-School-System.bat` to stop the managed server process. It does not delete data.
+- Double-click `Backup-School-Data.bat` to create a verified online backup while the application is
+  running.
 
-1. Create `.env` from `.env.example` and set a strong `POSTGRES_PASSWORD`.
-2. Build and start everything:
+The start script writes logs to `logs/server.out.log` and `logs/server.err.log` and a PID file to
+`.run/server.pid`. Do not expose port 3000 to the public internet.
 
-   ```bash
-   docker compose up --build
-   ```
+## Health and status routes
 
-   Compose starts PostgreSQL, runs `prisma migrate deploy` in a one-shot `migrate` service, then
-   starts the API and web containers. The web container waits for the API health check.
+| Route                     | Purpose                                                                     |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `/api/health`             | Liveness response used by smoke tests.                                      |
+| `/api/health/live`        | Liveness response without a database query.                                 |
+| `/api/health/ready`       | Readiness; returns 200 only when a real SQLite query succeeds, else 503.    |
+| `/api/v1/status`          | Application phase, local-lan profile, locales, and capabilities.            |
+| `/api/v1/attachments`     | `POST` multipart upload with `organizationId`, optional `branchId`, `file`. |
+| `/api/v1/attachments/:id` | `GET` with `organizationId` and optional `branchId` query parameters.       |
 
-3. Open:
-   - Web: <http://localhost:3000>
-   - API liveness: <http://localhost:3001/health/live>
-   - API readiness: <http://localhost:3001/health/ready>
+## Environment variables
 
-4. Stop the stack:
+| Variable                | Required | Default                 | Notes                                                                                    |
+| ----------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | No       | `file:./data/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.                                     |
+| `UPLOAD_DIR`            | No       | `data/uploads`          | Attachment folder. Relative paths resolve from `apps/web/`. Must stay outside `public/`. |
+| `MAX_UPLOAD_BYTES`      | No       | `10485760`              | Per-file upload limit.                                                                   |
+| `BACKUP_DIR`            | No       | `backups`               | Backup destination. Relative paths resolve from `apps/web/`.                             |
+| `BACKUP_RETENTION_DAYS` | No       | `14`                    | Backup folders older than this are removed after a successful backup.                    |
 
-   ```bash
-   docker compose down
-   ```
+Never commit `.env`, database files, uploads, backups, or real school data. They are covered by
+`.gitignore`.
 
-   `docker compose down -v` also deletes the PostgreSQL volume and all local data. Use it only when
-   you intend to destroy the development database.
+## Tests and checks
 
-The Docker images are multi-stage and run as the non-root `node` user. The web image uses Next.js
-standalone output. The API runtime image is pruned of development dependencies; migrations run in a
-separate `migrator` build target that retains the Prisma CLI.
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run test
+npm run test:sqlite
+npm run test:concurrency
+npm run build
+```
 
-## Deployment profiles
+`npm run test` runs the shared package tests and the web route/SQLite integration tests. The SQLite
+integration test applies the real migration to a temporary database and covers foreign keys, tenant
+scoping, attachments, audit events, and backup verification. `npm run test:concurrency` runs four
+separate processes writing to one WAL-mode SQLite database.
 
-The same containerized application supports two deployment profiles:
+## Backup and restore
 
-- **Cloud profile:** managed PostgreSQL, HTTPS termination, managed secrets, off-host backups, and
-  horizontal scaling at the stateless API/web layers.
-- **On-premises / local-network profile:** Docker Compose on a school server, local PostgreSQL
-  volume, HTTPS reverse proxy, local backups, and preloaded images for sites with limited internet
-  access.
+Create a backup:
 
-These are **separate deployment profiles**. Cloud and local installations are not synchronized.
-There is no dual-primary database replication, no automatic bidirectional synchronization, and no
-offline-first operation. A local-network deployment still requires connectivity to its local server;
-it is not the same thing as offline operation.
+```bash
+npm run backup
+```
 
-See [docs/architecture/deployment-strategy.md](docs/architecture/deployment-strategy.md) for the
-full profile design, security requirements, backup expectations, and the gate that a future
-synchronization solution must pass before it can be approved.
+The script uses the SQLite online backup API, checkpoints WAL into a standalone `school.db`
+without sidecar files, copies the uploads folder, writes a `manifest.json` with a SHA-256 hash and
+file counts, runs `integrity_check`, verifies the copy, and prunes old backup folders according to
+`BACKUP_RETENTION_DAYS`. Verify the latest backup or a specific folder:
 
-## Security baseline
+```bash
+npm run verify:backup
+npm run verify:backup -- backups/20261206-134500
+```
 
-- No secrets are committed. `.env` files are ignored; `.env.example` contains placeholders only.
-- The API validates environment configuration and does not log connection strings or credentials.
-- Health and status responses expose no configuration or database details.
-- Helmet security headers are enabled. HSTS and CSP are enabled only in production so local HTTP
-  development is not broken.
-- CORS uses an explicit origin allowlist and refuses a wildcard in production.
-- The CI workflow uses least-privilege `contents: read` permissions.
-- Phase 0 stores no student health data or other sensitive personal data.
-- Authentication, authorization, row-level security, and audit logging are **not implemented yet**.
-  They are Phase 1+ work and must not be assumed by clients.
+To restore, stop the application, copy the backup's `school.db` over the configured database path,
+copy the backup's `uploads/` over the configured upload folder, and restart. Keep the old database
+until the restored copy has been verified. Backups are local files; copy them to a separate drive
+according to the school's retention policy.
 
-## Known limitations and intentionally deferred work
+## Deployment profile
 
-- No authentication, sessions, roles, or authorization guards.
-- No student, guardian, staff, attendance, examination, finance, or accounting modules.
-- No exchange-rate table or financial transaction table; the design is documented only.
-- No row-level security in PostgreSQL. Tenant isolation currently relies on schema design,
-  application-layer discipline, and composite keys for future foreign keys.
-- No Redis, background job queue, or cache. Phase 0 has no concrete need for them.
-- No offline synchronization, dual-primary replication, or conflict resolution.
-- No file storage, notifications, reporting, or integrations.
-- No Next.js-specific ESLint plugin: the current `eslint-config-next` React plugin peer range does
-  not include ESLint 10. The repository uses ESLint 10 with `typescript-eslint` and
-  `eslint-plugin-react-hooks`, plus Next.js type checking during `next build`.
-- The Prisma client is generated into `apps/api/src/generated/` and is gitignored. Run
-  `npm run prisma:generate` after installing dependencies or changing the schema.
-- Next.js generates `apps/web/next-env.d.ts` and `.next/types`; both are gitignored. The web
-  `typecheck` script runs `next typegen` before `tsc` so a clean checkout can typecheck without a
-  prior build.
+This repository implements the **local-only / LAN** profile: one Windows laptop runs the
+application and stores the data; other school devices use a browser over the private network.
+There is no cloud deployment in this profile, no Docker Compose, no separate API service, no
+multi-primary replication, and no automatic bidirectional synchronization. A local installation is
+not an offline-first client that syncs later; it is the system of record for that installation.
+
+A future cloud or multi-site synchronization design requires a separate approved phase. Do not
+describe or implement synchronization before that design exists.
+
+## Security and current limitations
+
+- **No authentication or authorization is implemented yet.** Anyone who can reach port 3000 on the
+  LAN can use the available routes. Restrict access to a trusted private network and implement
+  Task 004 before real school data is entered.
+- The attachment routes validate organization and branch identifiers, but they do not identify a
+  user. This is a Phase 0 foundation, not a production access-control model.
+- No student health data, special-category data, or other sensitive personal data is stored in
+  Phase 0. Only organization/branch configuration, currency configuration, academic years,
+  attachment metadata, and audit events are modeled.
+- Do not commit secrets. Do not put the database, uploads, or backups in a web-served directory.
+- School-specific legal, grading, tax, and accounting rules are intentionally not invented; see
+  `docs/database/data-model-decisions.md`.
 
 ## Documentation
 
@@ -287,12 +270,5 @@ synchronization solution must pass before it can be approved.
 - [Requirements](docs/requirements/requirements.md)
 - [Deployment strategy](docs/architecture/deployment-strategy.md)
 - [Data-model decisions](docs/database/data-model-decisions.md)
-- [Implementation phases](docs/roadmap/implementation-phases.md)
-- [Infrastructure](infrastructure/README.md)
-- [Engineering agent guidance](AGENTS.md)
-
-## Phase discipline
-
-This repository implements one phase at a time. Phase 0 is a foundation, not a partially working
-school system. Do not add business modules, legal rules, grading rules, tax rules, or accounting
-policies without an approved requirements decision. Do not start Phase 1 without explicit approval.
+- [Implementation roadmap](docs/roadmap/implementation-phases.md)
+- [Agent instructions](AGENTS.md)
