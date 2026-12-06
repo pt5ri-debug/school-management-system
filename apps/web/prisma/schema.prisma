@@ -53,6 +53,7 @@ model Organization {
   userBranchAccess    UserBranchAccess[]
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  profiles            PersonProfile[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -93,6 +94,8 @@ model Branch {
   attachments      Attachment[]
   auditLogs        AuditLog[]
   userBranchAccess UserBranchAccess[]
+  defaultUsers     User[]             @relation("DefaultBranch")
+  profiles         PersonProfile[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -165,17 +168,28 @@ model User {
   id                String    @id @default(uuid())
   organizationId    String    @map("organization_id")
   email             String    @unique
+  username          String?   @unique
+  employeeNumber    String?   @map("employee_number")
   nameEn            String    @map("name_en")
   nameAr            String?   @map("name_ar")
+  category          String    @default("ADMIN_STAFF")
   passwordHash      String    @map("password_hash")
   passwordChangedAt DateTime  @default(now()) @map("password_changed_at")
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
   isActive          Boolean   @default(true) @map("is_active")
+  isLocked          Boolean   @default(false) @map("is_locked")
+  lockedReason      String?   @map("locked_reason")
+  lockedAt          DateTime? @map("locked_at")
   allBranches       Boolean   @default(false) @map("all_branches")
+  defaultBranchId   String?   @map("default_branch_id")
+  personProfileId   String?   @unique @map("person_profile_id")
   failedLoginCount  Int       @default(0) @map("failed_login_count")
   lockedUntil       DateTime? @map("locked_until")
   lastLoginAt       DateTime? @map("last_login_at")
 
   organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  defaultBranch       Branch?              @relation("DefaultBranch", fields: [organizationId, defaultBranchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile       PersonProfile?       @relation("UserProfile", fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
   roles               UserRole[]
   branchAccess        UserBranchAccess[]
   sessions            Session[]
@@ -185,7 +199,12 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@unique([organizationId, id])
+  @@unique([organizationId, employeeNumber])
+  @@unique([organizationId, personProfileId])
   @@index([organizationId, isActive])
+  @@index([organizationId, isLocked])
+  @@index([organizationId, category])
+  @@index([organizationId, createdAt])
   @@index([lockedUntil])
   @@map("users")
 }
@@ -220,6 +239,7 @@ model Permission {
   code        String  @unique
   module      String
   action      String
+  scope       String  @default("organization")
   nameEn      String  @map("name_en")
   nameAr      String  @map("name_ar")
   description String?
@@ -339,6 +359,50 @@ model PasswordResetToken {
 
   @@index([userId, expiresAt])
   @@map("password_reset_tokens")
+}
+
+/// Minimal identity profile used for account linking. Academic, payroll, and health data belong to later modules.
+model PersonProfile {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  profileType    String  @map("profile_type")
+  referenceCode  String  @map("reference_code")
+  nameEn         String  @map("name_en")
+  nameAr         String? @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user           User?        @relation("UserProfile")
+  guardianLinks  GuardianStudentLink[] @relation("GuardianProfile")
+  studentLinks   GuardianStudentLink[] @relation("StudentProfile")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, profileType, referenceCode])
+  @@unique([organizationId, id])
+  @@index([organizationId, profileType])
+  @@index([organizationId, branchId])
+  @@map("person_profiles")
+}
+
+/// Minimal guardian-to-student association. One guardian can link to multiple students.
+model GuardianStudentLink {
+  organizationId    String @map("organization_id")
+  guardianProfileId String @map("guardian_profile_id")
+  studentProfileId  String @map("student_profile_id")
+  relationship      String?
+
+  guardian PersonProfile @relation("GuardianProfile", fields: [organizationId, guardianProfileId], references: [organizationId, id], onDelete: Cascade)
+  student  PersonProfile @relation("StudentProfile", fields: [organizationId, studentProfileId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([organizationId, guardianProfileId, studentProfileId])
+  @@index([studentProfileId])
+  @@map("guardian_student_links")
 }
 
 /// Local filesystem attachment metadata. The file itself lives outside public/.

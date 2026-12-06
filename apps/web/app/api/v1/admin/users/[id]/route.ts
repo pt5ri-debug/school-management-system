@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { updateUser } from '@/lib/security/admin';
+import { getUser, updateUser } from '@/lib/security/admin';
 import { jsonError } from '@/lib/security/errors';
 import { assertCsrf, assertSameOrigin, readJson } from '@/lib/security/http';
 import { requirePermission } from '@/lib/security/authorization';
@@ -9,6 +9,19 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type RouteContext = { params: Promise<{ id: string }> };
+
+export async function GET(request: Request, route: RouteContext): Promise<NextResponse> {
+  try {
+    const context = await requirePermission(request, 'security.user.view');
+    const { id } = await route.params;
+    return NextResponse.json(
+      { user: await getUser(context, id) },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (error) {
+    return jsonError(error);
+  }
+}
 
 export async function PATCH(request: Request, route: RouteContext): Promise<NextResponse> {
   try {

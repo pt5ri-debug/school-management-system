@@ -1,0 +1,68 @@
+import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { getDictionary, isLocale } from '@sms/i18n';
+import { AdminNav } from '@/components/admin/admin-nav';
+import { ChangePasswordForm } from '@/components/admin/change-password-form';
+import { SignOutButton } from '@/components/admin/sign-out-button';
+import { hasPermission } from '@/lib/security/authorization';
+import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
+
+export const dynamic = 'force-dynamic';
+
+type AdminLayoutProps = {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+export default async function AdminLayout({ children, params }: AdminLayoutProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const context = await getServerSession();
+  if (!context) redirect(`/${locale}/login`);
+  const dictionary = getDictionary(locale);
+
+  if (context.user.mustChangePassword) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-8 shadow-sm">
+          <h1 className="text-2xl font-semibold text-ink">{dictionary.auth.changePassword}</h1>
+          <p className="mt-2 text-sm text-ink/70">
+            {dictionary.admin.userAdmin.mustChangePassword}
+          </p>
+          <div className="mt-6 rounded-xl bg-white p-5">
+            <ChangePasswordForm csrfToken={await getServerCsrfToken()} labels={dictionary.auth} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            {dictionary.auth.signedInAs}: {context.user.email}
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold text-ink">
+            {dictionary.admin.userAdmin.dashboardTitle}
+          </h1>
+        </div>
+        <SignOutButton
+          locale={locale}
+          csrfToken={await getServerCsrfToken()}
+          label={dictionary.auth.signOut}
+        />
+      </div>
+      <AdminNav
+        locale={locale}
+        labels={dictionary.admin.userAdmin}
+        canManageRoles={hasPermission(context, 'security.role.manage')}
+        canAudit={hasPermission(context, 'security.audit.view')}
+        canManageSessions={hasPermission(context, 'security.session.manage')}
+        canManageProfiles={hasPermission(context, 'security.user.profile')}
+      />
+      {children}
+    </section>
+  );
+}

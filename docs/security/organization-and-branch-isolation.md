@@ -48,3 +48,20 @@ Security tests cover:
 - upload denial for an unauthorized branch;
 - download denial across organizations (404) and without permission (403);
 - composite foreign-key rejection at the database boundary.
+
+## User-administration branch scope (Task 008)
+
+- An actor with `allBranches=true` sees and administers all accounts in the organization.
+- An actor with `allBranches=false` sees only accounts that have branch access or a default branch
+  in the actor's `branchIds` set.
+- Cross-branch user detail, update, role assignment, branch assignment, lock, password reset,
+  session list/revocation, activity, and profile linking return 404. This avoids confirming that an
+  account exists in another branch.
+- User-list filters, dashboard counts, recent accounts, session lists, and profile lists use the same
+  branch scope.
+- A branch manager cannot grant `allBranches`, a role containing permissions they lack, or access to
+  a branch outside their own set.
+- The default branch is a convenience pointer only. It never grants access by itself; effective
+  access is `UserBranchAccess` or `allBranches`.
+- `PersonProfile` branch access is checked for profile list, profile linking, account creation, and
+  account profile changes. A profile outside the actor's branch scope is treated as not found.

@@ -74,6 +74,22 @@ of one school organization. Arabic and English are first-class languages from da
 | F-083 | Protected attachments         | Existing attachment upload/download require authentication, permission, CSRF for upload, and branch authorization.                                         |
 | F-084 | LAN authentication            | Protected routes require authentication; HTTP LAN is documented as unencrypted; HTTPS is a deployment decision.                                            |
 
+### 3.3B User management and system administration (Task 008)
+
+| ID    | Requirement                    | Acceptance                                                                                                                                                                           |
+| ----- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-090 | Account categories             | Accounts have one of SYSTEM_ADMIN, ORG_ADMIN, BRANCH_MANAGER, PRINCIPAL, ADMIN_STAFF, TEACHER, ACCOUNTANT, STUDENT_AFFAIRS, LIBRARIAN, STUDENT, GUARDIAN, or AUDITOR.                |
+| F-091 | Account identity fields        | Optional unique username, employee number, English/Arabic names, default branch, and linked person profile.                                                                          |
+| F-092 | Profile linking                | A `PersonProfile` can be linked to at most one account; profile type must match the account category; guardian links require guardian and student profile types in one organization. |
+| F-093 | Branch-scoped administration   | Actors without `allBranches` list, read, update, lock, reset, revoke sessions for, and link profiles only for accounts in their assigned branches. Cross-branch access returns 404.  |
+| F-094 | Organization administration    | Actors with `allBranches` can administer the whole organization, subject to permission and anti-escalation checks.                                                                   |
+| F-095 | Anti-escalation                | Actors cannot assign roles/permissions or all-branch access beyond their own permissions and branch authority; self role/branch/lock changes are rejected.                           |
+| F-096 | Account lifecycle              | Activate/deactivate, lock/unlock, revoke sessions, and issue one-time password-reset tokens. Deactivation and locking revoke active sessions.                                        |
+| F-097 | Temporary password enforcement | Accounts created or reset by an administrator can be required to change the password before using protected admin routes.                                                            |
+| F-098 | Role administration            | Authorized administrators can create/update roles, copy roles where safe, and activate/deactivate custom roles. System roles remain protected.                                       |
+| F-099 | Admin surfaces                 | Bilingual admin pages for dashboard, users, roles, permissions, branch access, sessions, audit log, and profiles; API routes enforce the same server-side rules.                     |
+| F-100 | Sensitive-data boundary        | Phase 0 profiles contain identity-linking metadata only. No health, academic, attendance, financial, or special-category data is stored.                                             |
+
 ### 3.4 Currency configuration
 
 | ID    | Requirement                   | Acceptance                                                                                                                                                                     |
@@ -204,6 +220,9 @@ Phase 0 is accepted when:
 13. **LAN gate:** authentication and authorization are implemented and security tests pass. LAN use
     still requires a trusted private network; plain HTTP is not encrypted. HTTPS remains a
     deployment decision.
+14. Task 008 user management passes its integration tests, including branch-scoped administration,
+    profile ownership/type checks, self-escalation rejection, deactivation/lock session revocation,
+    temporary-password enforcement, role copy/status, and dashboard/audit scoping.
 
 ## 7. Open decisions
 

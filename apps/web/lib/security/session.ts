@@ -15,6 +15,10 @@ export interface SessionUserView {
   email: string;
   nameEn: string;
   nameAr: string | null;
+  category: string;
+  mustChangePassword: boolean;
+  defaultBranchId: string | null;
+  personProfileId: string | null;
   isActive: boolean;
   allBranches: boolean;
   roles: string[];
@@ -107,6 +111,10 @@ function contextFromSession(session: SessionWithUser): AuthContext {
       email: session.user.email,
       nameEn: session.user.nameEn,
       nameAr: session.user.nameAr,
+      category: session.user.category,
+      mustChangePassword: session.user.mustChangePassword,
+      defaultBranchId: session.user.defaultBranchId,
+      personProfileId: session.user.personProfileId,
       isActive: session.user.isActive,
       allBranches: session.user.allBranches,
       roles: [...roleCodes],
@@ -137,11 +145,16 @@ export async function loadSessionByToken(token: string): Promise<AuthContext | n
     session.revokedAt ||
     session.idleExpiresAt <= now ||
     session.absoluteExpiresAt <= now ||
-    !session.user.isActive
+    !session.user.isActive ||
+    session.user.isLocked
   ) {
     await revokeSessionById(
       session.id,
-      session.user.isActive ? 'expired' : 'account_disabled',
+      session.user.isLocked
+        ? 'account_locked'
+        : session.user.isActive
+          ? 'expired'
+          : 'account_disabled',
     ).catch(() => undefined);
     return null;
   }

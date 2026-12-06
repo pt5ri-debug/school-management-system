@@ -144,6 +144,26 @@ points, zero, and values longer than 40 characters. The application still must:
 - `login_attempts` and `audit_logs` reject `UPDATE`/`DELETE`; they are append-only.
 - `user_roles` and `user_branch_access` are composite-keyed to prevent duplicate assignments.
 
+## 10.1 Task 008 user-management constraints and triggers
+
+- `users.username` is globally unique when present; `users.employee_number` is unique per
+  organization when present.
+- `users.person_profile_id` is unique and uses a composite organization foreign key, so one profile
+  cannot be linked to two accounts and cannot cross organizations.
+- `users.default_branch_id` uses a composite organization/branch foreign key; application services
+  also require the default branch to be inside the actor's authority and, for branch-scoped
+  accounts, inside the assigned branch set.
+- `person_profiles` has a composite organization/branch foreign key and a unique
+  `(organization_id, profile_type, reference_code)` key. Indexes cover organization/profile type and
+  organization/branch.
+- `guardian_student_links` uses composite organization/profile foreign keys and a primary key on
+  `(organization_id, guardian_profile_id, student_profile_id)`. Triggers reject linking a profile
+  that is not a guardian or student, and reject guardian and student being the same profile.
+- Task 008 triggers also normalize email/username casing on insert/update and enforce the minimal
+  profile-type vocabulary. They do not replace application authorization checks.
+- Existing append-only audit and login-attempt triggers remain in force. User, role, profile,
+  branch-access, lock, session, and password-reset administration actions write audit events.
+
 ## 11. What is not enforced
 
 - Cross-branch authorization roles are enforced in application code plus composite foreign keys;

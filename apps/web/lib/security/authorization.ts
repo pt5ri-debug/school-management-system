@@ -24,6 +24,13 @@ export async function requirePermission(
   permission: string,
 ): Promise<AuthContext> {
   const context = await requireAuth(request);
+  if (context.user.mustChangePassword) {
+    throw new SecurityError(
+      403,
+      'password_change_required',
+      'A password change is required before this action',
+    );
+  }
   if (!hasPermission(context, permission)) throw forbidden();
   return context;
 }
@@ -33,6 +40,13 @@ export async function requireAnyPermission(
   permissions: readonly string[],
 ): Promise<AuthContext> {
   const context = await requireAuth(request);
+  if (context.user.mustChangePassword) {
+    throw new SecurityError(
+      403,
+      'password_change_required',
+      'A password change is required before this action',
+    );
+  }
   if (!hasAnyPermission(context, permissions)) throw forbidden();
   return context;
 }
