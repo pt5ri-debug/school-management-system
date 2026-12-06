@@ -12,6 +12,7 @@ import { normalizeEmail } from './auth';
 import { assertPasswordPolicy, hashPassword } from './password';
 import { ensureSecurityPermissions } from './permissions';
 import { DEFAULT_EDUCATIONAL_STAGES } from '../academic/defaults';
+import { ensureAdmissionSettings, ensureDocumentCategories } from '../admissions/shared';
 
 export interface BootstrapInput {
   organization: {
@@ -131,6 +132,9 @@ export async function bootstrapFirstAdministrator(
         update: {},
       });
     }
+
+    await ensureAdmissionSettings(tx, organization.id);
+    await ensureDocumentCategories(tx, organization.id);
 
     const permissions = await tx.permission.findMany({ select: { id: true, code: true } });
     const adminRole =

@@ -1,4 +1,4 @@
-# Security Test Results — Task 007 and Task 008
+# Security and Admission Test Results — Task 007, Task 008, and Task 010
 
 Date: 2026-12-05
 Environment: Linux development container, Node.js 24, npm workspaces, temporary SQLite databases.
@@ -13,20 +13,21 @@ external penetration test.
 | `npm run lint`            | Pass   | ESLint completed with no errors.                                        |
 | `npm run typecheck`       | Pass   | Shared packages built; Next.js type generation and `tsc --noEmit` pass. |
 | `npm run prisma:validate` | Pass   | `prisma/schema.prisma` is valid.                                        |
-| `npm run test`            | Pass   | 19 files, 107 tests (84 in `apps/web`).                                 |
+| `npm run test`            | Pass   | Web: 17 files, 96 tests; packages: 4 files, 23 tests.                   |
 | `npm run test:sqlite`     | Pass   | 5 files, 23 tests.                                                      |
 | `npm run build`           | Pass   | Next.js production build completed; all auth/admin routes compiled.     |
 
 `npm run test` includes 40 security tests:
 
-| Suite                                    | Tests | Focus                                                                                                       |
-| ---------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `tests/security/auth.test.ts`            | 12    | Login, cookies, Argon2id, CSRF, origin, rotation, lockout, reset, mass assignment                           |
-| `tests/security/bootstrap.test.ts`       | 4     | Setup disabled/invalid token, first admin, one-time behavior                                                |
-| `tests/security/authorization.test.ts`   | 10    | RBAC, organization/branch isolation, upload authorization, deactivation                                     |
-| `tests/security/sessions.test.ts`        | 7     | Independent sessions, expiry, revocation, concurrent logins/requests                                        |
-| `tests/security/hardening.test.ts`       | 6     | Password hashing/policy, DB boundaries, append-only attempts, expiry, token hashes                          |
-| `tests/security/user-management.test.ts` | 13    | Task 008 user CRUD, filters, profiles, branch scope, anti-escalation, lifecycle, role copy, dashboard/audit |
+| Suite                                           | Tests | Focus                                                                                                       |
+| ----------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `tests/security/auth.test.ts`                   | 12    | Login, cookies, Argon2id, CSRF, origin, rotation, lockout, reset, mass assignment                           |
+| `tests/security/bootstrap.test.ts`              | 4     | Setup disabled/invalid token, first admin, one-time behavior                                                |
+| `tests/security/authorization.test.ts`          | 10    | RBAC, organization/branch isolation, upload authorization, deactivation                                     |
+| `tests/security/sessions.test.ts`               | 7     | Independent sessions, expiry, revocation, concurrent logins/requests                                        |
+| `tests/security/hardening.test.ts`              | 6     | Password hashing/policy, DB boundaries, append-only attempts, expiry, token hashes                          |
+| `tests/security/user-management.test.ts`        | 13    | Task 008 user CRUD, filters, profiles, branch scope, anti-escalation, lifecycle, role copy, dashboard/audit |
+| `tests/admissions/admission-enrollment.test.ts` | 6     | Task 010 lifecycle, documents, duplicates, capacity rollback, concurrent last seat, branch isolation        |
 
 ## Manual HTTP smoke
 
@@ -75,6 +76,9 @@ The token, test password, and database were deleted after the run and are not in
 - Password change revokes other sessions while keeping the current session valid.
 - One-time password reset tokens are hashed, expire, and cannot be reused.
 - `login_attempts` and `audit_logs` reject update/delete at the database boundary.
+- Task 010: draft/submit/approve, atomic student and guardian creation, document requirement and
+  review, duplicate acknowledgement, capacity rollback, concurrent last-seat approval, enrollment,
+  transfer, withdrawal, re-admission, and cross-branch application isolation.
 - Task 008: account creation with category, username, employee number, profile, default branch, and
   forced password change; combined search/status/role/branch filters; profile cross-organization and
   already-linked rejection; self role/branch/lock rejection; branch-manager permission and branch

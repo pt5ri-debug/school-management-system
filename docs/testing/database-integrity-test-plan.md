@@ -16,7 +16,7 @@ temporary SQLite files and synthetic data only. No real school data is used.
 | Unique constraints              | Duplicate branch code and duplicate active year rejected         | Passed                   |
 | Organization isolation          | Cross-organization branch read/write returns no rows             | Passed                   |
 | Branch isolation                | Attachment/audit row with another organization's branch rejected | Passed                   |
-| Student enrollment integrity    | No student/enrollment tables in Phase 0                          | Deferred                 |
+| Student enrollment integrity    | Admission approval, capacity rollback, transfer, withdrawal      | Passed (Task 010)        |
 | Financial Decimal precision     | Exchange-rate exact text and invalid-format checks               | Passed for configuration |
 | Payment duplicate prevention    | No invoice/payment tables in Phase 0                             | Deferred                 |
 | Transaction rollback            | Failed multi-step transaction leaves no row                      | Passed                   |
@@ -43,27 +43,26 @@ npm run build
 
 ## 4. Automated test files
 
-| File                                               | Coverage                                                                                           |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `apps/web/tests/sqlite/local-first.test.ts`        | Foundation schema, foreign keys, scoping, attachments, audit, backup                               |
-| `apps/web/tests/sqlite/database-integrity.test.ts` | Composite branch ownership, academic-year invariants, audit immutability, exchange rates, rollback |
-| `apps/web/tests/sqlite/migration-safety.test.ts`   | Task 006 migration preserves existing rows                                                         |
-| `apps/web/tests/sqlite/restore.test.ts`            | Backup/restore confirmation, safety backup, data and uploads                                       |
-| `apps/web/tests/sqlite/retry.test.ts`              | Real SQLite busy retry                                                                             |
-| `apps/web/tests/sqlite/apply-migrations.ts`        | Shared disposable migration helper                                                                 |
+| File                                                     | Coverage                                                                                           |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `apps/web/tests/sqlite/local-first.test.ts`              | Foundation schema, foreign keys, scoping, attachments, audit, backup                               |
+| `apps/web/tests/sqlite/database-integrity.test.ts`       | Composite branch ownership, academic-year invariants, audit immutability, exchange rates, rollback |
+| `apps/web/tests/sqlite/migration-safety.test.ts`         | Task 006 migration preserves existing rows                                                         |
+| `apps/web/tests/sqlite/restore.test.ts`                  | Backup/restore confirmation, safety backup, data and uploads                                       |
+| `apps/web/tests/sqlite/retry.test.ts`                    | Real SQLite busy retry                                                                             |
+| `apps/web/tests/admissions/admission-enrollment.test.ts` | Admission lifecycle, documents, duplicates, capacity, concurrency, branch isolation                |
+| `apps/web/tests/sqlite/apply-migrations.ts`              | Shared disposable migration helper                                                                 |
 
 ## 5. Deferred tests
 
 These cannot be honestly claimed in Task 006 because the tables or workflows do not exist:
 
-- student identifier uniqueness and enrollment history;
-- guardian/student relationships;
 - attendance duplicate prevention;
 - exam/grade integrity and report-card reproducibility;
 - invoice/payment Decimal arithmetic and allocation balance;
 - payment idempotency and duplicate-payment prevention;
 - cross-branch role authorization;
-- status-transition rules;
+- portal/self-service authorization;
 - backup encryption and off-device restore;
 - physical Windows 11 and LAN behavior.
 

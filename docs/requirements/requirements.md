@@ -105,6 +105,21 @@ of one school organization. Arabic and English are first-class languages from da
 | F-118 | Audit                       | Academic configuration changes write append-only audit events with the authenticated actor.                                                  |
 | F-119 | No business modules         | Task 009 stores structure only; no student enrollment, attendance, examination, grading, or financial workflow is implemented.               |
 
+### 3.3D Student admission and enrollment (Task 010)
+
+| ID    | Requirement                 | Acceptance                                                                                                                                                   |
+| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-120 | Admission workflow          | Draft, submit, review, document request, waitlist, approve, reject, and withdraw transitions are explicit; rejection requires a reason.                      |
+| F-121 | Atomic approval             | Approval creates or reuses the student and guardian, links the guardian, optionally enrolls, writes decision/audit history, and rolls back fully on failure. |
+| F-122 | Student and guardian data   | Student profiles are branch-scoped; guardians are organization- or branch-scoped and linked with primary/emergency/pickup/communication flags.               |
+| F-123 | Documents                   | Configurable categories, versioned uploads, current-version tracking, accept/reject/replacement review, and required-document enforcement.                   |
+| F-124 | Duplicate warning           | Normalized name and date-of-birth matches produce a warning that an authorized actor must acknowledge; no automatic legal match is invented.                 |
+| F-125 | Enrollment lifecycle        | Enroll, transfer, withdraw, and re-admit with history. At most one active enrollment per student and section capacity enforced atomically.                   |
+| F-126 | Numbering                   | Application, student, guardian, and enrollment numbers come from organization-scoped atomic sequences with configurable prefixes.                            |
+| F-127 | Isolation and authorization | Admission, student, guardian, document, and enrollment reads/writes are organization-scoped and branch-authorized; cross-organization IDs return 404.        |
+| F-128 | Audit                       | Workflow, status, guardian-link, document-review, and enrollment changes write audit/history records with the authenticated actor.                           |
+| F-129 | No later modules            | Task 010 does not implement attendance, examinations, grading, finance, accounting, portals, or health data.                                                 |
+
 ### 3.4 Currency configuration
 
 | ID    | Requirement                   | Acceptance                                                                                                                                                                     |
@@ -201,8 +216,9 @@ of one school organization. Arabic and English are first-class languages from da
 
 ## 5. Out of scope for Phase 0
 
-- Student, guardian, staff, attendance, examination, results, fees, payments, accounting, payroll,
-  library, transport, or portal modules.
+- Staff/HR, attendance, examination, results, fees, payments, accounting, payroll, library,
+  transport, or portal modules. Task 010 adds the administrative admission/student/guardian/
+  enrollment workflow as an approved exception.
 - Multi-organization identities, MFA/SSO, email/SMS recovery, a break-glass CLI, or TLS termination.
 - Exchange-rate snapshots or financial transactions.
 - Tax, grading, promotion, legal, or accounting rules.
@@ -241,6 +257,9 @@ Phase 0 is accepted when:
 15. Task 009 academic structure passes its integration tests, including stage/grade configuration,
     one-active-year and term-overlap rules, capacity protection, branch-stage consistency, calendar
     settings, and branch-scoped read/write isolation.
+16. Task 010 admission/enrollment passes its integration tests, including the full lifecycle,
+    required-document enforcement, duplicate acknowledgement, atomic capacity rollback, concurrent
+    last-seat approval, and cross-branch isolation.
 
 ## 7. Open decisions
 

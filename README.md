@@ -4,13 +4,13 @@ A bilingual (Arabic and English), multi-branch school management platform for Ki
 Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
-> Task 009 academic structure.**
+> Task 009 academic structure + Task 010 student admission and enrollment.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
-> interface, and the academic structure configuration module are implemented. Student enrollment,
-> attendance, examination, finance, accounting, HR, and portal workflows are not implemented.
-> Phase 1b must not start without explicit approval.
+> interface, academic structure configuration, and the admission-to-enrollment workflow are
+> implemented. Attendance, examination, finance, accounting, HR, and portal workflows are not
+> implemented. Phase 3 must not start without explicit approval.
 
 ## Active architecture
 
@@ -26,6 +26,31 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 010 delivers
+
+- Admission applications with draft, submitted, under-review, documents-pending, waitlisted,
+  approved, rejected, withdrawn, and enrolled states. Approval creates the student and guardian
+  records in one database transaction.
+- Student profiles with configurable student numbers, status history, guardian links, documents,
+  applications, and enrollment history.
+- Guardian records with primary, emergency, pickup, and communication flags per student link.
+- Enrollment, transfer, withdrawal, and re-admission workflows. Section capacity is enforced inside
+  the same write transaction; a full section rolls back the entire approval.
+- Duplicate-name/date-of-birth warnings before approval, configurable required-document rules, and
+  per-document accept/reject/replacement review.
+- Organization-configurable application, student, and guardian number prefixes and document
+  categories.
+- Permission-checked service layer and REST routes under `/api/v1/admin/admissions`,
+  `/api/v1/admin/students`, `/api/v1/admin/guardians`, `/api/v1/admin/enrollments`, and
+  `/api/v1/admin/admission-settings`, with CSRF and same-origin checks on writes.
+- Bilingual admin UI under `/{locale}/admin`: admissions, application detail, students, student
+  detail, guardians, enrollments, enrollment detail, and admission settings.
+- Integration tests for the full admission/enrollment lifecycle, document requirements, duplicate
+  warnings, atomic capacity rollback, concurrent last-seat approval, and cross-branch isolation.
+
+Task 010 does not implement attendance, examinations, grading rules, finance, accounting, payroll,
+portals, cloud deployment, or offline synchronization. It stores no student health data.
 
 ## What Task 009 delivers
 
@@ -46,9 +71,10 @@ does not synchronize with a cloud copy.
   moves with existing sections, calendar settings, and branch-scoped access.
 - Academic audit events for configuration changes.
 
-Task 009 does not implement student enrollment, attendance, examinations, grading rules, finance,
-accounting, payroll, portals, cloud deployment, or offline synchronization. The working-days
-setting is configuration only; timetable generation is not implemented.
+Task 009 itself did not implement student enrollment, attendance, examinations, grading rules,
+finance, accounting, payroll, portals, cloud deployment, or offline synchronization. Task 010 adds
+student admission and enrollment; attendance and later business modules remain out of scope. The
+working-days setting is configuration only; timetable generation is not implemented.
 
 ## What Task 008 delivers
 
@@ -58,8 +84,8 @@ setting is configuration only; timetable generation is not implemented.
 - Optional username, employee number, default branch, and required password change at next sign-in.
 - A minimal `PersonProfile` record for staff/teacher/student/guardian identity linking. It does not
   contain academic, attendance, financial, health, or special-category data.
-- Guardian-to-student profile links for future portal authorization; no student business record is
-  created.
+- Guardian-to-student profile links for future portal authorization. Task 008 itself did not create
+  a student business record; Task 010 adds the administrative student and guardian records.
 - Branch-scoped administration. A user without `all_branches` sees and manages only accounts linked
   to their assigned branches. Organization administrators with all-branch access see the
   organization.
@@ -92,9 +118,10 @@ setting is configuration only; timetable generation is not implemented.
   console page with a dashboard and dedicated user, role, permission, branch-access, session,
   audit-log, and profile pages.
 
-Still not implemented: student and guardian business records (profile links are identity-only),
-staff/HR, attendance, examinations, grading, finance/accounting, portals, email/SMS, MFA/SSO,
-multi-organization identities, TLS termination, or a dedicated break-glass CLI.
+Task 008's person profiles remain identity-linking records. Task 010 adds the student, guardian,
+admission, document, and enrollment business records. Still not implemented: staff/HR, attendance,
+examinations, grading, finance/accounting, portals, email/SMS, MFA/SSO, multi-organization
+identities, TLS termination, or a dedicated break-glass CLI.
 
 ## Technology stack
 
@@ -124,9 +151,10 @@ the transitive `prebuild-install` dependency used by `better-sqlite3`; it is not
 ├── apps
 │   └── web                  # Next.js app, API route handlers, Prisma, security services, scripts
 │       ├── app              # App Router pages and API routes
-│       ├── components       # Login, setup, admin console, user/role/profile administration
+│       ├── components       # Login, setup, admin, academic, and admission UI
 │       ├── lib              # Database, storage, audit, status, environment
 │       │   ├── academic     # Academic structure defaults, schemas, service, HTTP helpers
+│       │   ├── admissions   # Admission, student, guardian, document, enrollment services
 │       │   └── security     # Authentication, sessions, CSRF, RBAC, admin services
 │       ├── load-test        # Synthetic database workload harness
 │       ├── prisma           # SQLite schema and committed migrations
@@ -200,8 +228,10 @@ prebuilt binary, install Microsoft C++ build tools and Python, then run `npm reb
 
 6. Sign in at `/ar/login` or `/en/login`, then open `/ar/admin` or `/en/admin`. Task 008 admin
    pages are `/users`, `/roles`, `/permissions`, `/branch-access`, `/sessions`, `/audit-log`, and
-   `/profiles` under the locale prefix. Accounts created with a temporary password must change it
-   before the admin area becomes available.
+   `/profiles` under the locale prefix. Academic pages start at `/admin/school`; Task 010 pages are
+   `/admin/admissions`, `/admin/students`, `/admin/guardians`, `/admin/enrollments`, and
+   `/admin/admission-settings`. Accounts created with a temporary password must change it before
+   the admin area becomes available.
 
 ## Production build and local start
 
@@ -246,6 +276,11 @@ requires `-AllowAuthenticated` plus a trusted private network.
 | `POST /api/v1/auth/reset-password` | Consume a one-time administrator-issued reset token.                      |
 | `/api/v1/admin/*`                  | Permission-checked user, role, branch, session, and audit administration. |
 | `/api/v1/admin/academic/*`         | Permission-checked academic structure, calendar, and settings routes.     |
+| `/api/v1/admin/admissions/*`       | Permission-checked application, document, decision, and review routes.    |
+| `/api/v1/admin/students/*`         | Permission-checked student profiles, status, and guardian-link routes.    |
+| `/api/v1/admin/guardians/*`        | Permission-checked guardian records.                                      |
+| `/api/v1/admin/enrollments/*`      | Permission-checked enrollment, transfer, and withdrawal routes.           |
+| `/api/v1/admin/admission-*`        | Admission settings and document-category administration.                  |
 | `POST /api/v1/attachments`         | Authenticated multipart upload with optional `branchId` and `file`.       |
 | `GET /api/v1/attachments/:id`      | Authenticated download with optional `branchId` query parameter.          |
 
@@ -297,10 +332,12 @@ npm run test:load -- --users 10,15,20 --iterations 1000
 npm run build
 ```
 
-`npm run test` runs shared-package tests, web route/SQLite integration tests, and security tests.
-Security coverage includes Argon2id hashing, generic login failures, lockout, session
-rotation/expiry/revocation, CSRF, strict validation, RBAC escalation attempts, organization and
-branch isolation, upload authorization, and concurrent sessions. The latest evidence and exact
+`npm run test` runs shared-package tests, web route/SQLite integration tests, security tests, and
+the admission/enrollment lifecycle suite (9 tests). Security coverage includes Argon2id hashing, generic login
+failures, lockout, session rotation/expiry/revocation, CSRF, strict validation, RBAC escalation
+attempts, organization and branch isolation, upload authorization, and concurrent sessions.
+Admission coverage includes document requirements, duplicate warnings, atomic capacity rollback,
+concurrent last-seat approval, and cross-branch application isolation. The latest evidence and exact
 commands are in [security test results](docs/testing/security-test-results.md).
 
 `npm run test:concurrency` runs four separate processes against one WAL-mode SQLite database.
@@ -353,7 +390,9 @@ deployed. Do not document or claim a Docker run path that does not exist in the 
 - No dedicated break-glass CLI. If the only administrator is locked out, use a verified backup or a
   controlled local recovery with the application stopped.
 - The administration UI is intentionally minimal and is not a full identity-management product.
-- No student health or other special-category data is stored in Phase 0.
+- No student health or other special-category data is stored. Admission documents are limited to
+  configured identity/school categories; do not add health documents without an approved privacy
+  design.
 - School-specific legal, grading, tax, and accounting rules are not invented; they remain decisions
   for later phases.
 
