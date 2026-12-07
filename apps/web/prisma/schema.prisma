@@ -181,51 +181,68 @@ model Organization {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  hrSettings                HrSetting[]
+  hrDepartments             HrDepartment[]
+  hrJobGrades               HrJobGrade[]
+  hrJobTitles               HrJobTitle[]
+  hrEmploymentTypes         HrEmploymentType[]
+  hrContractTypes           HrContractType[]
+  hrEmploymentStatuses      HrEmploymentStatus[]
+  hrWorkSchedules           HrWorkSchedule[]
+  hrLeaveTypes              HrLeaveType[]
+  hrLeavePolicies           HrLeavePolicy[]
+  hrDocumentCategories      HrDocumentCategory[]
+  hrRequestTypes            HrRequestType[]
+  hrEmployees               HrEmployee[]
+  hrEmployeeStatusHistory   HrEmployeeStatusHistory[]
+  hrEmploymentAssignments   HrEmploymentAssignment[]
+  hrEmployeeQualifications  HrEmployeeQualification[]
+  hrEmployeeCertifications  HrEmployeeCertification[]
+  hrEmployeeSkills          HrEmployeeSkill[]
+  hrEmployeeNotes           HrEmployeeNote[]
+  hrContracts               HrContract[]
+  hrContractDocuments       HrContractDocument[]
+  hrEmployeeDocuments       HrEmployeeDocument[]
+  hrDocumentAccessLogs      HrDocumentAccessLog[]
+  hrStaffAttendance         HrStaffAttendance[]
+  hrAttendanceCorrections   HrAttendanceCorrection[]
+  hrLeaveBalances           HrLeaveBalance[]
+  hrLeaveRequests           HrLeaveRequest[]
+  hrLeaveRequestHistory     HrLeaveRequestHistory[]
+  hrPermissionRequests      HrPermissionRequest[]
+  hrEvaluationPeriods       HrEvaluationPeriod[]
+  hrEvaluationTemplates     HrEvaluationTemplate[]
+  hrEvaluationCriteria      HrEvaluationCriterion[]
+  hrEvaluations             HrEvaluation[]
+  hrEvaluationScores        HrEvaluationScore[]
+  hrTrainingCourses         HrTrainingCourse[]
+  hrTrainingAttendees       HrTrainingAttendee[]
+  hrTrainingPlans           HrTrainingPlan[]
+  hrEmployeeRequests        HrEmployeeRequest[]
+  hrEmployeeRequestHistory  HrEmployeeRequestHistory[]
+  hrLetters                 HrHrLetter[]
+  hrLetterEvents            HrHrLetterEvent[]
+  hrTeacherSubjects         HrTeacherSubject[]
+  hrTeacherStages           HrTeacherStage[]
+  hrTeacherClassAssignments HrTeacherClassAssignment[]
+  payrollSettings           PayrollSetting[]
+  payrollComponents         PayrollComponent[]
+  salaryStructures          SalaryStructure[]
+  employeeSalaries          EmployeeSalary[]
+  employeeSalaryEvents      EmployeeSalaryEvent[]
+  payrollPeriods            PayrollPeriod[]
+  payrollPeriodEvents       PayrollPeriodEvent[]
+  payrollEntries            PayrollEntry[]
+  payrollAdjustments        PayrollAdjustment[]
+  payrollPaymentBatches     PayrollPaymentBatch[]
+  payslips                  Payslip[]
+  payslipEvents             PayslipEvent[]
+  salaryStructureComponents SalaryStructureComponent[]
+  employeeSalaryComponents  EmployeeSalaryComponent[]
+  payrollEntryComponents    PayrollEntryComponent[]
+  payrollInputReferences    PayrollInputReference[]
+  payrollPayments           PayrollPayment[]
 
-  hrSettings                  HrSetting[]
-  hrDepartments               HrDepartment[]
-  hrJobGrades                 HrJobGrade[]
-  hrJobTitles                 HrJobTitle[]
-  hrEmploymentTypes           HrEmploymentType[]
-  hrContractTypes             HrContractType[]
-  hrEmploymentStatuses        HrEmploymentStatus[]
-  hrWorkSchedules             HrWorkSchedule[]
-  hrLeaveTypes                HrLeaveType[]
-  hrLeavePolicies             HrLeavePolicy[]
-  hrDocumentCategories        HrDocumentCategory[]
-  hrRequestTypes              HrRequestType[]
-  hrEmployees                 HrEmployee[]
-  hrEmployeeStatusHistory     HrEmployeeStatusHistory[]
-  hrEmploymentAssignments     HrEmploymentAssignment[]
-  hrEmployeeQualifications    HrEmployeeQualification[]
-  hrEmployeeCertifications    HrEmployeeCertification[]
-  hrEmployeeSkills            HrEmployeeSkill[]
-  hrEmployeeNotes             HrEmployeeNote[]
-  hrContracts                 HrContract[]
-  hrContractDocuments         HrContractDocument[]
-  hrEmployeeDocuments         HrEmployeeDocument[]
-  hrDocumentAccessLogs        HrDocumentAccessLog[]
-  hrStaffAttendance           HrStaffAttendance[]
-  hrAttendanceCorrections     HrAttendanceCorrection[]
-  hrLeaveBalances             HrLeaveBalance[]
-  hrLeaveRequests             HrLeaveRequest[]
-  hrLeaveRequestHistory       HrLeaveRequestHistory[]
-  hrPermissionRequests        HrPermissionRequest[]
-  hrEvaluationPeriods         HrEvaluationPeriod[]
-  hrEvaluationTemplates       HrEvaluationTemplate[]
-  hrEvaluationCriteria        HrEvaluationCriterion[]
-  hrEvaluations               HrEvaluation[]
-  hrEvaluationScores          HrEvaluationScore[]
-  hrTrainingCourses           HrTrainingCourse[]
-  hrTrainingAttendees         HrTrainingAttendee[]
-  hrTrainingPlans             HrTrainingPlan[]
-  hrEmployeeRequests          HrEmployeeRequest[]
-  hrEmployeeRequestHistory    HrEmployeeRequestHistory[]
-  hrLetters                   HrHrLetter[]
-  hrLetterEvents              HrHrLetterEvent[]
-  hrTeacherSubjects           HrTeacherSubject[]
-  hrTeacherStages             HrTeacherStage[]
-  hrTeacherClassAssignments   HrTeacherClassAssignment[]
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -341,37 +358,47 @@ model Branch {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  hrSettings                HrSetting[]
+  hrDepartments             HrDepartment[]
+  hrWorkSchedules           HrWorkSchedule[]
+  hrLeaveTypes              HrLeaveType[]
+  hrLeavePolicies           HrLeavePolicy[]
+  hrEmployees               HrEmployee[]
+  hrEmployeeStatusHistory   HrEmployeeStatusHistory[]
+  hrEmploymentAssignments   HrEmploymentAssignment[]
+  hrEmployeeNotes           HrEmployeeNote[]
+  hrContracts               HrContract[]
+  hrContractDocuments       HrContractDocument[]
+  hrEmployeeDocuments       HrEmployeeDocument[]
+  hrDocumentAccessLogs      HrDocumentAccessLog[]
+  hrStaffAttendance         HrStaffAttendance[]
+  hrAttendanceCorrections   HrAttendanceCorrection[]
+  hrLeaveBalances           HrLeaveBalance[]
+  hrLeaveRequests           HrLeaveRequest[]
+  hrLeaveRequestHistory     HrLeaveRequestHistory[]
+  hrPermissionRequests      HrPermissionRequest[]
+  hrEvaluationPeriods       HrEvaluationPeriod[]
+  hrEvaluationTemplates     HrEvaluationTemplate[]
+  hrEvaluations             HrEvaluation[]
+  hrTrainingCourses         HrTrainingCourse[]
+  hrTrainingAttendees       HrTrainingAttendee[]
+  hrTrainingPlans           HrTrainingPlan[]
+  hrEmployeeRequests        HrEmployeeRequest[]
+  hrEmployeeRequestHistory  HrEmployeeRequestHistory[]
+  hrLetters                 HrHrLetter[]
+  hrLetterEvents            HrHrLetterEvent[]
+  hrTeacherClassAssignments HrTeacherClassAssignment[]
+  payrollSettings           PayrollSetting[]
+  employeeSalaries          EmployeeSalary[]
+  employeeSalaryEvents      EmployeeSalaryEvent[]
+  payrollPeriods            PayrollPeriod[]
+  payrollPeriodEvents       PayrollPeriodEvent[]
+  payrollEntries            PayrollEntry[]
+  payrollAdjustments        PayrollAdjustment[]
+  payrollPaymentBatches     PayrollPaymentBatch[]
+  payslips                  Payslip[]
+  payslipEvents             PayslipEvent[]
 
-  hrSettings                  HrSetting[]
-  hrDepartments               HrDepartment[]
-  hrWorkSchedules             HrWorkSchedule[]
-  hrLeaveTypes                HrLeaveType[]
-  hrLeavePolicies             HrLeavePolicy[]
-  hrEmployees                 HrEmployee[]
-  hrEmployeeStatusHistory     HrEmployeeStatusHistory[]
-  hrEmploymentAssignments     HrEmploymentAssignment[]
-  hrEmployeeNotes             HrEmployeeNote[]
-  hrContracts                 HrContract[]
-  hrContractDocuments         HrContractDocument[]
-  hrEmployeeDocuments         HrEmployeeDocument[]
-  hrDocumentAccessLogs        HrDocumentAccessLog[]
-  hrStaffAttendance           HrStaffAttendance[]
-  hrAttendanceCorrections     HrAttendanceCorrection[]
-  hrLeaveBalances             HrLeaveBalance[]
-  hrLeaveRequests             HrLeaveRequest[]
-  hrLeaveRequestHistory       HrLeaveRequestHistory[]
-  hrPermissionRequests        HrPermissionRequest[]
-  hrEvaluationPeriods         HrEvaluationPeriod[]
-  hrEvaluationTemplates       HrEvaluationTemplate[]
-  hrEvaluations               HrEvaluation[]
-  hrTrainingCourses           HrTrainingCourse[]
-  hrTrainingAttendees         HrTrainingAttendee[]
-  hrTrainingPlans             HrTrainingPlan[]
-  hrEmployeeRequests          HrEmployeeRequest[]
-  hrEmployeeRequestHistory    HrEmployeeRequestHistory[]
-  hrLetters                   HrHrLetter[]
-  hrLetterEvents              HrHrLetterEvent[]
-  hrTeacherClassAssignments   HrTeacherClassAssignment[]
   @@unique([organizationId, code])
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
@@ -423,8 +450,8 @@ model AcademicYear {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
   @@unique([organizationId, name])
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
@@ -451,8 +478,8 @@ model EducationalStage {
   updatedAt     DateTime       @updatedAt @map("updated_at")
   feeStructures FeeStructure[]
 
-
   hrTeacherStages HrTeacherStage[]
+
   @@unique([organizationId, code])
   @@unique([organizationId, nameEn])
   @@unique([organizationId, nameAr])
@@ -516,8 +543,8 @@ model Grade {
   updatedAt     DateTime       @updatedAt @map("updated_at")
   feeStructures FeeStructure[]
 
-
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
   @@unique([organizationId, stageId, code])
   @@unique([organizationId, stageId, nameEn])
   @@unique([organizationId, stageId, nameAr])
@@ -544,8 +571,8 @@ model Classroom {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
   @@unique([branchId, code])
   @@unique([branchId, nameEn])
   @@unique([branchId, nameAr])
@@ -588,8 +615,8 @@ model Section {
   updatedAt     DateTime       @updatedAt @map("updated_at")
   feeStructures FeeStructure[]
 
-
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
   @@unique([branchId, academicYearId, code])
   @@unique([branchId, academicYearId, nameEn])
   @@unique([branchId, academicYearId, nameAr])
@@ -751,8 +778,8 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-
   hrEmployee HrEmployee? @relation("HrEmployeeUser")
+
   @@unique([organizationId, id])
   @@unique([organizationId, employeeNumber])
   @@unique([organizationId, personProfileId])
@@ -992,13 +1019,13 @@ model Attachment {
 
   createdAt DateTime @default(now()) @map("created_at")
 
+  hrEmployeeDocuments HrEmployeeDocument[]      @relation("HrEmployeeDocumentAttachment")
+  hrContractDocuments HrContractDocument[]      @relation("HrContractAttachment")
+  hrQualifications    HrEmployeeQualification[] @relation("HrQualificationAttachment")
+  hrCertifications    HrEmployeeCertification[] @relation("HrCertificationAttachment")
+  hrLeaveRequests     HrLeaveRequest[]          @relation("HrLeaveAttachment")
+  hrTrainingAttendees HrTrainingAttendee[]      @relation("HrTrainingAttachment")
 
-  hrEmployeeDocuments      HrEmployeeDocument[]       @relation("HrEmployeeDocumentAttachment")
-  hrContractDocuments      HrContractDocument[]       @relation("HrContractAttachment")
-  hrQualifications         HrEmployeeQualification[]  @relation("HrQualificationAttachment")
-  hrCertifications         HrEmployeeCertification[]  @relation("HrCertificationAttachment")
-  hrLeaveRequests          HrLeaveRequest[]           @relation("HrLeaveAttachment")
-  hrTrainingAttendees      HrTrainingAttendee[]       @relation("HrTrainingAttachment")
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
   @@index([branchId, createdAt])
@@ -2894,9 +2921,9 @@ model Subject {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-
-  hrTeacherSubjects HrTeacherSubject[]
+  hrTeacherSubjects         HrTeacherSubject[]
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
   @@unique([organizationId, code])
   @@unique([organizationId, nameEn])
   @@unique([organizationId, nameAr])
@@ -4475,22 +4502,22 @@ model TransportationCharge {
 
 /// Branch-scoped HR configuration. Values are school policy, not legal entitlements.
 model HrSetting {
-  id                       String  @id @default(uuid())
-  organizationId           String  @map("organization_id")
-  branchId                 String  @map("branch_id")
-  isEnabled                Boolean @default(true) @map("is_enabled")
-  employeeNumberPrefix     String  @default("EMP") @map("employee_number_prefix")
-  employeeNumberPadding    Int     @default(4) @map("employee_number_padding")
-  contractExpiryAlertDays  Int     @default(30) @map("contract_expiry_alert_days")
-  probationDefaultDays     Int     @default(90) @map("probation_default_days")
-  defaultWorkScheduleId    String? @map("default_work_schedule_id")
-  allowEmployeeSelfService Boolean @default(true) @map("allow_employee_self_service")
-  requireLeaveApproval     Boolean @default(true) @map("require_leave_approval")
-  allowPartialDayLeave     Boolean @default(true) @map("allow_partial_day_leave")
+  id                         String  @id @default(uuid())
+  organizationId             String  @map("organization_id")
+  branchId                   String  @map("branch_id")
+  isEnabled                  Boolean @default(true) @map("is_enabled")
+  employeeNumberPrefix       String  @default("EMP") @map("employee_number_prefix")
+  employeeNumberPadding      Int     @default(4) @map("employee_number_padding")
+  contractExpiryAlertDays    Int     @default(30) @map("contract_expiry_alert_days")
+  probationDefaultDays       Int     @default(90) @map("probation_default_days")
+  defaultWorkScheduleId      String? @map("default_work_schedule_id")
+  allowEmployeeSelfService   Boolean @default(true) @map("allow_employee_self_service")
+  requireLeaveApproval       Boolean @default(true) @map("require_leave_approval")
+  allowPartialDayLeave       Boolean @default(true) @map("allow_partial_day_leave")
   attendanceRequiresApproval Boolean @default(true) @map("attendance_requires_approval")
-  notes                    String?
-  createdBy                String  @map("created_by")
-  updatedBy                String? @map("updated_by")
+  notes                      String?
+  createdBy                  String  @map("created_by")
+  updatedBy                  String? @map("updated_by")
 
   organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch              Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -4521,10 +4548,10 @@ model HrDepartment {
   createdBy         String  @map("created_by")
   updatedBy         String? @map("updated_by")
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  parent       HrDepartment?  @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  children     HrDepartment[] @relation("HrDepartmentHierarchy")
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  parent       HrDepartment?            @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  children     HrDepartment[]           @relation("HrDepartmentHierarchy")
   employees    HrEmployee[]
   contracts    HrContract[]
   assignments  HrEmploymentAssignment[]
@@ -4552,7 +4579,7 @@ model HrJobGrade {
   createdBy      String  @map("created_by")
   updatedBy      String? @map("updated_by")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   jobTitles    HrJobTitle[]
   employees    HrEmployee[]
   assignments  HrEmploymentAssignment[]
@@ -4579,8 +4606,8 @@ model HrJobTitle {
   createdBy      String  @map("created_by")
   updatedBy      String? @map("updated_by")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  jobGrade     HrJobGrade?   @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  jobGrade     HrJobGrade?              @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
   employees    HrEmployee[]
   contracts    HrContract[]
   assignments  HrEmploymentAssignment[]
@@ -4607,7 +4634,7 @@ model HrEmploymentType {
   createdBy      String  @map("created_by")
   updatedBy      String? @map("updated_by")
 
-  organization  Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization  Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   employees     HrEmployee[]
   leavePolicies HrLeavePolicy[]
 
@@ -4657,10 +4684,10 @@ model HrEmploymentStatus {
   createdBy      String  @map("created_by")
   updatedBy      String? @map("updated_by")
 
-  organization       Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  employees          HrEmployee[]
-  statusHistoryFrom  HrEmployeeStatusHistory[] @relation("HrStatusHistoryFrom")
-  statusHistoryTo    HrEmployeeStatusHistory[] @relation("HrStatusHistoryTo")
+  organization      Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employees         HrEmployee[]
+  statusHistoryFrom HrEmployeeStatusHistory[] @relation("HrStatusHistoryFrom")
+  statusHistoryTo   HrEmployeeStatusHistory[] @relation("HrStatusHistoryTo")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -4673,28 +4700,28 @@ model HrEmploymentStatus {
 
 /// Branch work schedule. Weekdays use 0=Sunday through 6=Saturday.
 model HrWorkSchedule {
-  id                   String  @id @default(uuid())
-  organizationId       String  @map("organization_id")
-  branchId             String  @map("branch_id")
-  code                 String
-  nameEn               String  @map("name_en")
-  nameAr               String  @map("name_ar")
-  workingDays          String  @default("1,2,3,4,5") @map("working_days")
-  startTime            String  @map("start_time")
-  endTime              String  @map("end_time")
-  breakMinutes         Int     @default(0) @map("break_minutes")
-  graceMinutes         Int     @default(0) @map("grace_minutes")
-  requiredMinutesPerDay Int?   @map("required_minutes_per_day")
-  isDefault            Boolean @default(false) @map("is_default")
-  isActive             Boolean @default(true) @map("is_active")
-  createdBy            String  @map("created_by")
-  updatedBy            String? @map("updated_by")
+  id                    String  @id @default(uuid())
+  organizationId        String  @map("organization_id")
+  branchId              String  @map("branch_id")
+  code                  String
+  nameEn                String  @map("name_en")
+  nameAr                String  @map("name_ar")
+  workingDays           String  @default("1,2,3,4,5") @map("working_days")
+  startTime             String  @map("start_time")
+  endTime               String  @map("end_time")
+  breakMinutes          Int     @default(0) @map("break_minutes")
+  graceMinutes          Int     @default(0) @map("grace_minutes")
+  requiredMinutesPerDay Int?    @map("required_minutes_per_day")
+  isDefault             Boolean @default(false) @map("is_default")
+  isActive              Boolean @default(true) @map("is_active")
+  createdBy             String  @map("created_by")
+  updatedBy             String? @map("updated_by")
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
   employees    HrEmployee[]
   attendance   HrStaffAttendance[]
-  settings     HrSetting[]    @relation("HrSettingDefaultSchedule")
+  settings     HrSetting[]         @relation("HrSettingDefaultSchedule")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -4741,27 +4768,27 @@ model HrLeaveType {
 
 /// Policy values for a leave type, optionally scoped to one employment type.
 model HrLeavePolicy {
-  id                    String    @id @default(uuid())
-  organizationId        String    @map("organization_id")
-  branchId              String    @map("branch_id")
-  leaveTypeId           String    @map("leave_type_id")
-  employmentTypeId      String?   @map("employment_type_id")
-  employmentTypeKey     String    @default("ALL") @map("employment_type_key")
-  entitlementDays       Int       @default(0) @map("entitlement_days")
-  accrualPeriod         String    @default("NONE") @map("accrual_period")
-  maxCarryOverDays      Int       @default(0) @map("max_carry_over_days")
-  minNoticeDays         Int       @default(0) @map("min_notice_days")
-  maxConsecutiveDays    Int?      @map("max_consecutive_days")
-  requiresDocument      Boolean   @default(false) @map("requires_document")
-  effectiveFrom         DateTime? @map("effective_from")
-  effectiveTo           DateTime? @map("effective_to")
-  isActive              Boolean   @default(true) @map("is_active")
-  createdBy             String    @map("created_by")
-  updatedBy             String?   @map("updated_by")
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  leaveTypeId        String    @map("leave_type_id")
+  employmentTypeId   String?   @map("employment_type_id")
+  employmentTypeKey  String    @default("ALL") @map("employment_type_key")
+  entitlementDays    Int       @default(0) @map("entitlement_days")
+  accrualPeriod      String    @default("NONE") @map("accrual_period")
+  maxCarryOverDays   Int       @default(0) @map("max_carry_over_days")
+  minNoticeDays      Int       @default(0) @map("min_notice_days")
+  maxConsecutiveDays Int?      @map("max_consecutive_days")
+  requiresDocument   Boolean   @default(false) @map("requires_document")
+  effectiveFrom      DateTime? @map("effective_from")
+  effectiveTo        DateTime? @map("effective_to")
+  isActive           Boolean   @default(true) @map("is_active")
+  createdBy          String    @map("created_by")
+  updatedBy          String?   @map("updated_by")
 
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  leaveType      HrLeaveType      @relation(fields: [organizationId, leaveTypeId], references: [organizationId, id], onDelete: Restrict)
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  leaveType      HrLeaveType       @relation(fields: [organizationId, leaveTypeId], references: [organizationId, id], onDelete: Restrict)
   employmentType HrEmploymentType? @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -4787,7 +4814,7 @@ model HrDocumentCategory {
   createdBy      String  @map("created_by")
   updatedBy      String? @map("updated_by")
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   documents    HrEmployeeDocument[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -4801,19 +4828,19 @@ model HrDocumentCategory {
 
 /// Configurable HR request and letter type. Templates contain school-approved text only.
 model HrRequestType {
-  id                String  @id @default(uuid())
-  organizationId    String  @map("organization_id")
-  code              String
-  nameEn            String  @map("name_en")
-  nameAr            String  @map("name_ar")
-  requiresApproval  Boolean @default(true) @map("requires_approval")
+  id                 String  @id @default(uuid())
+  organizationId     String  @map("organization_id")
+  code               String
+  nameEn             String  @map("name_en")
+  nameAr             String  @map("name_ar")
+  requiresApproval   Boolean @default(true) @map("requires_approval")
   requiresSalaryData Boolean @default(false) @map("requires_salary_data")
-  templateEn        String? @map("template_en")
-  templateAr        String? @map("template_ar")
-  sortOrder         Int     @default(0) @map("sort_order")
-  isActive          Boolean @default(true) @map("is_active")
-  createdBy         String  @map("created_by")
-  updatedBy         String? @map("updated_by")
+  templateEn         String? @map("template_en")
+  templateAr         String? @map("template_ar")
+  sortOrder          Int     @default(0) @map("sort_order")
+  isActive           Boolean @default(true) @map("is_active")
+  createdBy          String  @map("created_by")
+  updatedBy          String? @map("updated_by")
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   requests     HrEmployeeRequest[]
@@ -4829,78 +4856,83 @@ model HrRequestType {
 
 /// Central employee record. Authentication is optional and linked through userId.
 model HrEmployee {
-  id                        String    @id @default(uuid())
-  organizationId            String    @map("organization_id")
-  branchId                  String    @map("branch_id")
-  employeeNumber            String    @map("employee_number")
-  userId                    String?   @map("user_id")
-  nameEn                    String    @map("name_en")
-  nameAr                    String    @map("name_ar")
-  dateOfBirth               DateTime? @map("date_of_birth")
-  gender                    String?
-  personalEmail             String?   @map("personal_email")
-  workEmail                 String?   @map("work_email")
-  phone                     String?
-  addressEn                 String?   @map("address_en")
-  addressAr                 String?   @map("address_ar")
-  emergencyContactName      String?   @map("emergency_contact_name")
-  emergencyContactPhone     String?   @map("emergency_contact_phone")
-  emergencyContactRelation  String?   @map("emergency_contact_relation")
-  departmentId              String?   @map("department_id")
-  jobTitleId                String?   @map("job_title_id")
-  jobGradeId                String?   @map("job_grade_id")
-  employmentTypeId          String?   @map("employment_type_id")
-  employmentStatusId        String    @map("employment_status_id")
-  hireDate                  DateTime  @map("hire_date")
-  probationEndDate          DateTime? @map("probation_end_date")
-  contractStartDate         DateTime? @map("contract_start_date")
-  contractEndDate           DateTime? @map("contract_end_date")
-  reportingManagerId        String?   @map("reporting_manager_id")
-  workLocation              String?   @map("work_location")
-  workScheduleId            String?   @map("work_schedule_id")
-  qualificationsSummary     String?   @map("qualifications_summary")
-  certificationsSummary     String?   @map("certifications_summary")
-  teachingSpecializations   String?   @map("teaching_specializations")
-  yearsExperience           Int?      @map("years_experience")
-  previousEmployment        String?   @map("previous_employment")
-  skills                    String?
-  isActive                  Boolean   @default(true) @map("is_active")
-  createdBy                 String    @map("created_by")
-  updatedBy                 String?   @map("updated_by")
+  id                       String    @id @default(uuid())
+  organizationId           String    @map("organization_id")
+  branchId                 String    @map("branch_id")
+  employeeNumber           String    @map("employee_number")
+  userId                   String?   @map("user_id")
+  nameEn                   String    @map("name_en")
+  nameAr                   String    @map("name_ar")
+  dateOfBirth              DateTime? @map("date_of_birth")
+  gender                   String?
+  personalEmail            String?   @map("personal_email")
+  workEmail                String?   @map("work_email")
+  phone                    String?
+  addressEn                String?   @map("address_en")
+  addressAr                String?   @map("address_ar")
+  emergencyContactName     String?   @map("emergency_contact_name")
+  emergencyContactPhone    String?   @map("emergency_contact_phone")
+  emergencyContactRelation String?   @map("emergency_contact_relation")
+  departmentId             String?   @map("department_id")
+  jobTitleId               String?   @map("job_title_id")
+  jobGradeId               String?   @map("job_grade_id")
+  employmentTypeId         String?   @map("employment_type_id")
+  employmentStatusId       String    @map("employment_status_id")
+  hireDate                 DateTime  @map("hire_date")
+  probationEndDate         DateTime? @map("probation_end_date")
+  contractStartDate        DateTime? @map("contract_start_date")
+  contractEndDate          DateTime? @map("contract_end_date")
+  reportingManagerId       String?   @map("reporting_manager_id")
+  workLocation             String?   @map("work_location")
+  workScheduleId           String?   @map("work_schedule_id")
+  qualificationsSummary    String?   @map("qualifications_summary")
+  certificationsSummary    String?   @map("certifications_summary")
+  teachingSpecializations  String?   @map("teaching_specializations")
+  yearsExperience          Int?      @map("years_experience")
+  previousEmployment       String?   @map("previous_employment")
+  skills                   String?
+  isActive                 Boolean   @default(true) @map("is_active")
+  createdBy                String    @map("created_by")
+  updatedBy                String?   @map("updated_by")
 
-  organization      Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch            Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  user              User?                    @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
-  department        HrDepartment?            @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  jobTitle          HrJobTitle?              @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
-  jobGrade          HrJobGrade?              @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
-  employmentType    HrEmploymentType?        @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
-  employmentStatus  HrEmploymentStatus       @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
-  workSchedule      HrWorkSchedule?          @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
-  reportingManager  HrEmployee?              @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
-  directReports     HrEmployee[]             @relation("HrEmployeeManager")
-  statusHistory     HrEmployeeStatusHistory[]
-  assignments       HrEmploymentAssignment[]
-  contracts         HrContract[]
-  documents         HrEmployeeDocument[]
-  qualifications    HrEmployeeQualification[]
-  certifications    HrEmployeeCertification[]
-  employeeSkills    HrEmployeeSkill[]
-  notes             HrEmployeeNote[]
-  attendance        HrStaffAttendance[]
-  corrections       HrAttendanceCorrection[]
-  leaveBalances     HrLeaveBalance[]
-  leaveRequests     HrLeaveRequest[]
-  permissionRequests HrPermissionRequest[]
-  evaluations       HrEvaluation[]
-  trainingAttendees HrTrainingAttendee[]
-  trainingPlans     HrTrainingPlan[]
-  requests          HrEmployeeRequest[]
-  letters           HrHrLetter[]
-  teacherSubjects   HrTeacherSubject[]
-  teacherStages     HrTeacherStage[]
-  teacherAssignments HrTeacherClassAssignment[]
-  documentAccessLogs HrDocumentAccessLog[]
+  organization         Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user                 User?                      @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  department           HrDepartment?              @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  jobTitle             HrJobTitle?                @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
+  jobGrade             HrJobGrade?                @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
+  employmentType       HrEmploymentType?          @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
+  employmentStatus     HrEmploymentStatus         @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
+  workSchedule         HrWorkSchedule?            @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
+  reportingManager     HrEmployee?                @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
+  directReports        HrEmployee[]               @relation("HrEmployeeManager")
+  statusHistory        HrEmployeeStatusHistory[]
+  assignments          HrEmploymentAssignment[]
+  contracts            HrContract[]
+  documents            HrEmployeeDocument[]
+  qualifications       HrEmployeeQualification[]
+  certifications       HrEmployeeCertification[]
+  employeeSkills       HrEmployeeSkill[]
+  notes                HrEmployeeNote[]
+  attendance           HrStaffAttendance[]
+  corrections          HrAttendanceCorrection[]
+  leaveBalances        HrLeaveBalance[]
+  leaveRequests        HrLeaveRequest[]
+  permissionRequests   HrPermissionRequest[]
+  evaluations          HrEvaluation[]
+  trainingAttendees    HrTrainingAttendee[]
+  trainingPlans        HrTrainingPlan[]
+  requests             HrEmployeeRequest[]
+  letters              HrHrLetter[]
+  teacherSubjects      HrTeacherSubject[]
+  teacherStages        HrTeacherStage[]
+  teacherAssignments   HrTeacherClassAssignment[]
+  documentAccessLogs   HrDocumentAccessLog[]
+  employeeSalaries     EmployeeSalary[]
+  employeeSalaryEvents EmployeeSalaryEvent[]
+  payrollEntries       PayrollEntry[]
+  payrollAdjustments   PayrollAdjustment[]
+  payslips             Payslip[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -4942,29 +4974,29 @@ model HrEmployeeStatusHistory {
 
 /// Historical assignment record for branch, department, job title, grade, and manager changes.
 model HrEmploymentAssignment {
-  id                String    @id @default(uuid())
-  organizationId    String    @map("organization_id")
-  branchId          String    @map("branch_id")
-  employeeId        String    @map("employee_id")
-  departmentId      String?   @map("department_id")
-  jobTitleId        String?   @map("job_title_id")
-  jobGradeId        String?   @map("job_grade_id")
-  reportingManagerId String?  @map("reporting_manager_id")
-  workLocation      String?   @map("work_location")
-  assignmentType    String    @map("assignment_type")
-  isPrimary         Boolean   @default(true) @map("is_primary")
-  effectiveFrom     DateTime  @map("effective_from")
-  effectiveTo       DateTime? @map("effective_to")
-  reason            String
-  approvedBy        String?   @map("approved_by")
-  createdBy         String    @map("created_by")
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  employeeId         String    @map("employee_id")
+  departmentId       String?   @map("department_id")
+  jobTitleId         String?   @map("job_title_id")
+  jobGradeId         String?   @map("job_grade_id")
+  reportingManagerId String?   @map("reporting_manager_id")
+  workLocation       String?   @map("work_location")
+  assignmentType     String    @map("assignment_type")
+  isPrimary          Boolean   @default(true) @map("is_primary")
+  effectiveFrom      DateTime  @map("effective_from")
+  effectiveTo        DateTime? @map("effective_to")
+  reason             String
+  approvedBy         String?   @map("approved_by")
+  createdBy          String    @map("created_by")
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee      @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  department   HrDepartment?   @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  jobTitle     HrJobTitle?     @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
-  jobGrade     HrJobGrade?     @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee    @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  department   HrDepartment? @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  jobTitle     HrJobTitle?   @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
+  jobGrade     HrJobGrade?   @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -4975,18 +5007,18 @@ model HrEmploymentAssignment {
 }
 
 model HrEmployeeQualification {
-  id             String    @id @default(uuid())
-  organizationId String    @map("organization_id")
-  employeeId     String    @map("employee_id")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  employeeId     String  @map("employee_id")
   degree         String
   institution    String
-  fieldOfStudy   String?   @map("field_of_study")
-  startYear      Int?      @map("start_year")
-  endYear        Int?      @map("end_year")
+  fieldOfStudy   String? @map("field_of_study")
+  startYear      Int?    @map("start_year")
+  endYear        Int?    @map("end_year")
   grade          String?
-  attachmentId   String?   @map("attachment_id")
+  attachmentId   String? @map("attachment_id")
   notes          String?
-  createdBy      String    @map("created_by")
+  createdBy      String  @map("created_by")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   employee     HrEmployee   @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
@@ -5064,36 +5096,36 @@ model HrEmployeeNote {
 }
 
 model HrContract {
-  id                String    @id @default(uuid())
-  organizationId    String    @map("organization_id")
-  branchId          String    @map("branch_id")
-  employeeId        String    @map("employee_id")
-  contractNumber    String    @map("contract_number")
-  contractTypeId    String    @map("contract_type_id")
-  jobTitleId        String?   @map("job_title_id")
-  departmentId      String?   @map("department_id")
-  startDate         DateTime  @map("start_date")
-  endDate           DateTime? @map("end_date")
-  workingHoursPerWeek Int?    @map("working_hours_per_week")
-  status            String    @default("DRAFT")
-  previousContractId String?  @map("previous_contract_id")
-  notes             String?
-  approvedBy        String?   @map("approved_by")
-  approvedAt        DateTime? @map("approved_at")
-  terminatedAt      DateTime? @map("terminated_at")
-  terminationReason String?   @map("termination_reason")
-  createdBy         String    @map("created_by")
-  updatedBy         String?   @map("updated_by")
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  employeeId          String    @map("employee_id")
+  contractNumber      String    @map("contract_number")
+  contractTypeId      String    @map("contract_type_id")
+  jobTitleId          String?   @map("job_title_id")
+  departmentId        String?   @map("department_id")
+  startDate           DateTime  @map("start_date")
+  endDate             DateTime? @map("end_date")
+  workingHoursPerWeek Int?      @map("working_hours_per_week")
+  status              String    @default("DRAFT")
+  previousContractId  String?   @map("previous_contract_id")
+  notes               String?
+  approvedBy          String?   @map("approved_by")
+  approvedAt          DateTime? @map("approved_at")
+  terminatedAt        DateTime? @map("terminated_at")
+  terminationReason   String?   @map("termination_reason")
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
 
-  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch          Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee        HrEmployee          @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  contractType    HrContractType      @relation(fields: [organizationId, contractTypeId], references: [organizationId, id], onDelete: Restrict)
-  jobTitle        HrJobTitle?         @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
-  department      HrDepartment?       @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  previousContract HrContract?        @relation("HrContractRenewal", fields: [organizationId, previousContractId], references: [organizationId, id], onDelete: Restrict)
-  renewals        HrContract[]        @relation("HrContractRenewal")
-  documents       HrContractDocument[]
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch           Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee         HrEmployee           @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  contractType     HrContractType       @relation(fields: [organizationId, contractTypeId], references: [organizationId, id], onDelete: Restrict)
+  jobTitle         HrJobTitle?          @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
+  department       HrDepartment?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  previousContract HrContract?          @relation("HrContractRenewal", fields: [organizationId, previousContractId], references: [organizationId, id], onDelete: Restrict)
+  renewals         HrContract[]         @relation("HrContractRenewal")
+  documents        HrContractDocument[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -5141,11 +5173,11 @@ model HrEmployeeDocument {
   isConfidential Boolean   @default(false) @map("is_confidential")
   uploadedBy     String    @map("uploaded_by")
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee          @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  attachment   Attachment          @relation("HrEmployeeDocumentAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
-  category     HrDocumentCategory  @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee            @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment            @relation("HrEmployeeDocumentAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  category     HrDocumentCategory    @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
   accessLogs   HrDocumentAccessLog[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -5159,12 +5191,12 @@ model HrEmployeeDocument {
 
 /// Append-only document access log. No file path or content is stored here.
 model HrDocumentAccessLog {
-  id             String @id @default(uuid())
-  organizationId String @map("organization_id")
-  branchId       String @map("branch_id")
-  employeeId     String @map("employee_id")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  employeeId     String  @map("employee_id")
   documentId     String? @map("document_id")
-  actorId        String @map("actor_id")
+  actorId        String  @map("actor_id")
   action         String
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -5198,10 +5230,10 @@ model HrStaffAttendance {
   recordedBy            String    @map("recorded_by")
   updatedBy             String?   @map("updated_by")
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee           @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  workSchedule HrWorkSchedule?      @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee               @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  workSchedule HrWorkSchedule?          @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
   corrections  HrAttendanceCorrection[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -5230,10 +5262,10 @@ model HrAttendanceCorrection {
   reviewedAt          DateTime? @map("reviewed_at")
   reviewNotes         String?   @map("review_notes")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  attendance   HrStaffAttendance  @relation(fields: [organizationId, attendanceId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee         @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  attendance   HrStaffAttendance @relation(fields: [organizationId, attendanceId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee        @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -5275,34 +5307,34 @@ model HrLeaveBalance {
 }
 
 model HrLeaveRequest {
-  id              String    @id @default(uuid())
-  organizationId  String    @map("organization_id")
-  branchId        String    @map("branch_id")
-  employeeId      String    @map("employee_id")
-  leaveTypeId     String    @map("leave_type_id")
-  startDate       DateTime  @map("start_date")
-  endDate         DateTime  @map("end_date")
-  isPartialDay    Boolean   @default(false) @map("is_partial_day")
-  startTime       String?   @map("start_time")
-  endTime         String?   @map("end_time")
-  days            Int       @default(1)
-  reason          String
-  status          String    @default("DRAFT")
-  submittedBy     String?   @map("submitted_by")
-  reviewedBy      String?   @map("reviewed_by")
-  reviewedAt      DateTime? @map("reviewed_at")
-  rejectionReason String?   @map("rejection_reason")
-  cancelledAt     DateTime? @map("cancelled_at")
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  employeeId       String    @map("employee_id")
+  leaveTypeId      String    @map("leave_type_id")
+  startDate        DateTime  @map("start_date")
+  endDate          DateTime  @map("end_date")
+  isPartialDay     Boolean   @default(false) @map("is_partial_day")
+  startTime        String?   @map("start_time")
+  endTime          String?   @map("end_time")
+  days             Int       @default(1)
+  reason           String
+  status           String    @default("DRAFT")
+  submittedBy      String?   @map("submitted_by")
+  reviewedBy       String?   @map("reviewed_by")
+  reviewedAt       DateTime? @map("reviewed_at")
+  rejectionReason  String?   @map("rejection_reason")
+  cancelledAt      DateTime? @map("cancelled_at")
   returnToWorkDate DateTime? @map("return_to_work_date")
-  attachmentId    String?   @map("attachment_id")
-  createdBy       String    @map("created_by")
-  updatedBy       String?   @map("updated_by")
+  attachmentId     String?   @map("attachment_id")
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
 
-  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee               @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  leaveType    HrLeaveType              @relation(fields: [organizationId, leaveTypeId], references: [organizationId, id], onDelete: Restrict)
-  attachment   Attachment?              @relation("HrLeaveAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee              @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  leaveType    HrLeaveType             @relation(fields: [organizationId, leaveTypeId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment?             @relation("HrLeaveAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
   history      HrLeaveRequestHistory[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -5336,22 +5368,22 @@ model HrLeaveRequestHistory {
 }
 
 model HrPermissionRequest {
-  id              String   @id @default(uuid())
-  organizationId  String   @map("organization_id")
-  branchId        String   @map("branch_id")
-  employeeId      String   @map("employee_id")
-  requestType     String   @map("request_type")
-  requestDate     DateTime @map("request_date")
-  startTime       String   @map("start_time")
-  endTime         String   @map("end_time")
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  employeeId      String    @map("employee_id")
+  requestType     String    @map("request_type")
+  requestDate     DateTime  @map("request_date")
+  startTime       String    @map("start_time")
+  endTime         String    @map("end_time")
   minutes         Int
   reason          String
-  status          String   @default("SUBMITTED")
-  reviewedBy      String?  @map("reviewed_by")
+  status          String    @default("SUBMITTED")
+  reviewedBy      String?   @map("reviewed_by")
   reviewedAt      DateTime? @map("reviewed_at")
-  rejectionReason String?  @map("rejection_reason")
-  createdBy       String   @map("created_by")
-  updatedBy       String?  @map("updated_by")
+  rejectionReason String?   @map("rejection_reason")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -5393,17 +5425,17 @@ model HrEvaluationPeriod {
 }
 
 model HrEvaluationTemplate {
-  id               String  @id @default(uuid())
-  organizationId   String  @map("organization_id")
-  branchId         String  @map("branch_id")
-  code             String
-  nameEn           String  @map("name_en")
-  nameAr           String  @map("name_ar")
-  description      String?
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  branchId          String  @map("branch_id")
+  code              String
+  nameEn            String  @map("name_en")
+  nameAr            String  @map("name_ar")
+  description       String?
   appliesToTeaching Boolean @default(false) @map("applies_to_teaching")
-  isActive         Boolean @default(true) @map("is_active")
-  createdBy        String  @map("created_by")
-  updatedBy        String? @map("updated_by")
+  isActive          Boolean @default(true) @map("is_active")
+  createdBy         String  @map("created_by")
+  updatedBy         String? @map("updated_by")
 
   organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -5432,7 +5464,7 @@ model HrEvaluationCriterion {
   sortOrder      Int     @default(0) @map("sort_order")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   template     HrEvaluationTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
   scores       HrEvaluationScore[]
 
@@ -5446,22 +5478,22 @@ model HrEvaluationCriterion {
 }
 
 model HrEvaluation {
-  id               String    @id @default(uuid())
-  organizationId   String    @map("organization_id")
-  branchId         String    @map("branch_id")
-  employeeId       String    @map("employee_id")
-  periodId         String    @map("period_id")
-  templateId       String    @map("template_id")
-  reviewerUserId   String?   @map("reviewer_user_id")
-  status           String    @default("DRAFT")
-  employeeComment  String?   @map("employee_comment")
-  reviewerComment  String?   @map("reviewer_comment")
-  overallScore     Int?      @map("overall_score")
-  finalComment     String?   @map("final_comment")
-  approvedBy       String?   @map("approved_by")
-  approvedAt       DateTime? @map("approved_at")
-  createdBy        String    @map("created_by")
-  updatedBy        String?   @map("updated_by")
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  employeeId      String    @map("employee_id")
+  periodId        String    @map("period_id")
+  templateId      String    @map("template_id")
+  reviewerUserId  String?   @map("reviewer_user_id")
+  status          String    @default("DRAFT")
+  employeeComment String?   @map("employee_comment")
+  reviewerComment String?   @map("reviewer_comment")
+  overallScore    Int?      @map("overall_score")
+  finalComment    String?   @map("final_comment")
+  approvedBy      String?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
 
   organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -5489,8 +5521,8 @@ model HrEvaluationScore {
   reviewerScore  Int?    @map("reviewer_score")
   comment        String?
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  evaluation   HrEvaluation         @relation(fields: [organizationId, evaluationId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  evaluation   HrEvaluation          @relation(fields: [organizationId, evaluationId], references: [organizationId, id], onDelete: Restrict)
   criterion    HrEvaluationCriterion @relation(fields: [organizationId, criterionId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -5547,11 +5579,11 @@ model HrTrainingAttendee {
   createdBy            String  @map("created_by")
   updatedBy            String? @map("updated_by")
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  course       HrTrainingCourse  @relation(fields: [organizationId, courseId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee        @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  attachment   Attachment?       @relation("HrTrainingAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  course       HrTrainingCourse @relation(fields: [organizationId, courseId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee       @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment?      @relation("HrTrainingAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -5604,10 +5636,10 @@ model HrEmployeeRequest {
   createdBy       String    @map("created_by")
   updatedBy       String?   @map("updated_by")
 
-  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee               @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  requestType  HrRequestType            @relation(fields: [organizationId, requestTypeId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee                 @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  requestType  HrRequestType              @relation(fields: [organizationId, requestTypeId], references: [organizationId, id], onDelete: Restrict)
   history      HrEmployeeRequestHistory[]
   letters      HrHrLetter[]
 
@@ -5631,9 +5663,9 @@ model HrEmployeeRequestHistory {
   reason         String?
   changedBy      String  @map("changed_by")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  request      HrEmployeeRequest  @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request      HrEmployeeRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -5644,30 +5676,30 @@ model HrEmployeeRequestHistory {
 
 /// Issued HR letter snapshot. Content is immutable; reprints and cancellation are evented.
 model HrHrLetter {
-  id              String    @id @default(uuid())
-  organizationId  String    @map("organization_id")
-  branchId        String    @map("branch_id")
-  requestId       String?   @map("request_id")
-  employeeId      String    @map("employee_id")
-  letterTypeCode  String    @map("letter_type_code")
-  referenceNumber String    @map("reference_number")
-  language        String    @default("ar")
-  contentSnapshot String    @map("content_snapshot")
-  issuedBy        String    @map("issued_by")
-  issuedAt        DateTime  @default(now()) @map("issued_at")
-  status          String    @default("ISSUED")
-  reprintCount    Int       @default(0) @map("reprint_count")
-  cancelledReason String?   @map("cancelled_reason")
-  supersededById  String?   @map("superseded_by_id")
-  createdBy       String    @map("created_by")
+  id              String   @id @default(uuid())
+  organizationId  String   @map("organization_id")
+  branchId        String   @map("branch_id")
+  requestId       String?  @map("request_id")
+  employeeId      String   @map("employee_id")
+  letterTypeCode  String   @map("letter_type_code")
+  referenceNumber String   @map("reference_number")
+  language        String   @default("ar")
+  contentSnapshot String   @map("content_snapshot")
+  issuedBy        String   @map("issued_by")
+  issuedAt        DateTime @default(now()) @map("issued_at")
+  status          String   @default("ISSUED")
+  reprintCount    Int      @default(0) @map("reprint_count")
+  cancelledReason String?  @map("cancelled_reason")
+  supersededById  String?  @map("superseded_by_id")
+  createdBy       String   @map("created_by")
 
-  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch        Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee      HrEmployee        @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  request       HrEmployeeRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
-  supersededBy  HrHrLetter?       @relation("HrLetterSupersede", fields: [organizationId, supersededById], references: [organizationId, id], onDelete: Restrict)
-  supersedes    HrHrLetter[]      @relation("HrLetterSupersede")
-  events        HrHrLetterEvent[]
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee         @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  request      HrEmployeeRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  supersededBy HrHrLetter?        @relation("HrLetterSupersede", fields: [organizationId, supersededById], references: [organizationId, id], onDelete: Restrict)
+  supersedes   HrHrLetter[]       @relation("HrLetterSupersede")
+  events       HrHrLetterEvent[]
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -5679,12 +5711,12 @@ model HrHrLetter {
 }
 
 model HrHrLetterEvent {
-  id             String @id @default(uuid())
-  organizationId String @map("organization_id")
-  branchId       String @map("branch_id")
-  letterId       String @map("letter_id")
-  eventType      String @map("event_type")
-  actorId        String @map("actor_id")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  letterId       String  @map("letter_id")
+  eventType      String  @map("event_type")
+  actorId        String  @map("actor_id")
   notes          String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -5726,9 +5758,9 @@ model HrTeacherStage {
   notes          String?
   createdBy      String  @map("created_by")
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  employee     HrEmployee        @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  stage        EducationalStage  @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     HrEmployee       @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  stage        EducationalStage @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -5754,14 +5786,14 @@ model HrTeacherClassAssignment {
   notes          String?
   assignedBy     String    @map("assigned_by")
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  employee     HrEmployee      @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
-  academicYear AcademicYear    @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  grade        Grade?          @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  section      Section?        @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
-  classroom    Classroom?      @relation(fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
-  subject      Subject?        @relation(fields: [organizationId, subjectId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee   @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  grade        Grade?       @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section      Section?     @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  classroom    Classroom?   @relation(fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
+  subject      Subject?     @relation(fields: [organizationId, subjectId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -5770,4 +5802,565 @@ model HrTeacherClassAssignment {
   @@index([organizationId, employeeId, academicYearId])
   @@index([organizationId, branchId, sectionId, academicYearId])
   @@map("hr_teacher_class_assignments")
+}
+
+// ---------------------------------------------------------------------------
+// Task 018 payroll. Amounts are integer minor units. Salary history and
+// finalized payroll snapshots are append-only; payment rows are payroll
+// disbursement tracking and do not replace the finance ledger.
+// ---------------------------------------------------------------------------
+
+model PayrollSetting {
+  id                              String  @id @default(uuid())
+  organizationId                  String  @map("organization_id")
+  branchId                        String  @map("branch_id")
+  isEnabled                       Boolean @default(true) @map("is_enabled")
+  defaultCurrencyCode             String  @map("default_currency_code")
+  payrollFrequency                String  @default("MONTHLY") @map("payroll_frequency")
+  payrollPrefix                   String  @default("PAY") @map("payroll_prefix")
+  payslipPrefix                   String  @default("PSL") @map("payslip_prefix")
+  paymentPrefix                   String  @default("PMT") @map("payment_prefix")
+  workingDaysPerMonth             Int     @default(22) @map("working_days_per_month")
+  workingHoursPerDay              Int     @default(8) @map("working_hours_per_day")
+  roundingMode                    String  @default("half_up") @map("rounding_mode")
+  cutoffDay                       Int     @default(25) @map("cutoff_day")
+  requireSeparateApprover         Boolean @default(true) @map("require_separate_approver")
+  allowReopen                     Boolean @default(false) @map("allow_reopen")
+  deductUnpaidLeave               Boolean @default(true) @map("deduct_unpaid_leave")
+  unpaidLeaveDeductionBasisPoints Int     @default(10000) @map("unpaid_leave_deduction_basis_points")
+  deductAbsence                   Boolean @default(true) @map("deduct_absence")
+  absenceDeductionBasisPoints     Int     @default(10000) @map("absence_deduction_basis_points")
+  deductLateMinutes               Boolean @default(false) @map("deduct_late_minutes")
+  lateDeductionPerMinuteMinor     Int     @default(0) @map("late_deduction_per_minute_minor")
+  deductEarlyDeparture            Boolean @default(false) @map("deduct_early_departure")
+  earlyDeductionPerMinuteMinor    Int     @default(0) @map("early_deduction_per_minute_minor")
+  overtimeEnabled                 Boolean @default(true) @map("overtime_enabled")
+  overtimeRateBasisPoints         Int     @default(12500) @map("overtime_rate_basis_points")
+  notes                           String?
+  createdBy                       String  @map("created_by")
+  updatedBy                       String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@map("payroll_settings")
+}
+
+/// Organization-wide salary component catalog. Examples are seeded data.
+model PayrollComponent {
+  id                      String  @id @default(uuid())
+  organizationId          String  @map("organization_id")
+  code                    String
+  nameEn                  String  @map("name_en")
+  nameAr                  String  @map("name_ar")
+  componentType           String  @map("component_type")
+  calculationMethod       String  @map("calculation_method")
+  isTaxable               Boolean @default(false) @map("is_taxable")
+  statutoryClassification String? @map("statutory_classification")
+  requiresApproval        Boolean @default(false) @map("requires_approval")
+  isActive                Boolean @default(true) @map("is_active")
+  sortOrder               Int     @default(0) @map("sort_order")
+  createdBy               String  @map("created_by")
+  updatedBy               String? @map("updated_by")
+
+  organization        Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  structureComponents SalaryStructureComponent[]
+  salaryComponents    EmployeeSalaryComponent[]
+  entryComponents     PayrollEntryComponent[]
+  adjustments         PayrollAdjustment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, sortOrder])
+  @@map("payroll_components")
+}
+
+/// Reusable salary template. Assignments copy component values so later
+/// template edits never rewrite an employee's salary history.
+model SalaryStructure {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  code           String
+  nameEn         String    @map("name_en")
+  nameAr         String    @map("name_ar")
+  currencyCode   String    @map("currency_code")
+  effectiveFrom  DateTime  @map("effective_from")
+  effectiveTo    DateTime? @map("effective_to")
+  status         String    @default("DRAFT")
+  notes          String?
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  components   SalaryStructureComponent[]
+  salaries     EmployeeSalary[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, status, effectiveFrom])
+  @@map("salary_structures")
+}
+
+model SalaryStructureComponent {
+  id                String @id @default(uuid())
+  organizationId    String @map("organization_id")
+  structureId       String @map("structure_id")
+  componentId       String @map("component_id")
+  calculationMethod String @map("calculation_method")
+  amountMinor       Int?   @map("amount_minor")
+  rateBasisPoints   Int?   @map("rate_basis_points")
+  sortOrder         Int    @default(0) @map("sort_order")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  structure    SalaryStructure  @relation(fields: [organizationId, structureId], references: [organizationId, id], onDelete: Cascade)
+  component    PayrollComponent @relation(fields: [organizationId, componentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([structureId, componentId])
+  @@unique([organizationId, id])
+  @@map("salary_structure_components")
+}
+
+/// Effective employee salary snapshot. Prior rows are closed, never overwritten.
+model EmployeeSalary {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  employeeId       String    @map("employee_id")
+  structureId      String?   @map("structure_id")
+  currencyCode     String    @map("currency_code")
+  basicSalaryMinor Int       @map("basic_salary_minor")
+  effectiveFrom    DateTime  @map("effective_from")
+  effectiveTo      DateTime? @map("effective_to")
+  status           String    @default("ACTIVE")
+  reason           String
+  approvedBy       String?   @map("approved_by")
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee                @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  structure    SalaryStructure?          @relation(fields: [organizationId, structureId], references: [organizationId, id], onDelete: Restrict)
+  components   EmployeeSalaryComponent[]
+  events       EmployeeSalaryEvent[]
+  entries      PayrollEntry[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, employeeId, effectiveFrom])
+  @@index([organizationId, branchId, status])
+  @@map("employee_salaries")
+}
+
+model EmployeeSalaryComponent {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  salaryId          String  @map("salary_id")
+  componentId       String? @map("component_id")
+  code              String
+  nameEn            String  @map("name_en")
+  nameAr            String  @map("name_ar")
+  componentType     String  @map("component_type")
+  calculationMethod String  @map("calculation_method")
+  amountMinor       Int?    @map("amount_minor")
+  rateBasisPoints   Int?    @map("rate_basis_points")
+  sortOrder         Int     @default(0) @map("sort_order")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  salary       EmployeeSalary    @relation(fields: [organizationId, salaryId], references: [organizationId, id], onDelete: Cascade)
+  component    PayrollComponent? @relation(fields: [organizationId, componentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([salaryId, code])
+  @@unique([organizationId, id])
+  @@map("employee_salary_components")
+}
+
+/// Append-only salary lifecycle event.
+model EmployeeSalaryEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  salaryId       String   @map("salary_id")
+  action         String
+  fromStatus     String?  @map("from_status")
+  toStatus       String?  @map("to_status")
+  reason         String?
+  actorId        String   @map("actor_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  salary       EmployeeSalary @relation(fields: [organizationId, salaryId], references: [organizationId, id], onDelete: Cascade)
+  hrEmployee   HrEmployee?    @relation(fields: [hrEmployeeId], references: [id])
+  hrEmployeeId String?
+
+  @@unique([organizationId, id])
+  @@index([organizationId, salaryId, createdAt])
+  @@map("employee_salary_events")
+}
+
+/// One monthly payroll run. Duplicate period keys per branch are rejected.
+model PayrollPeriod {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  code                String
+  periodKey           String    @map("period_key")
+  frequency           String    @default("MONTHLY")
+  startDate           DateTime  @map("start_date")
+  endDate             DateTime  @map("end_date")
+  paymentDate         DateTime  @map("payment_date")
+  cutoffDate          DateTime  @map("cutoff_date")
+  currencyCode        String    @map("currency_code")
+  status              String    @default("DRAFT")
+  calculationVersion  Int       @default(1) @map("calculation_version")
+  version             Int       @default(1)
+  employeeCount       Int       @default(0) @map("employee_count")
+  grossMinor          Int       @default(0) @map("gross_minor")
+  deductionsMinor     Int       @default(0) @map("deductions_minor")
+  netMinor            Int       @default(0) @map("net_minor")
+  baseGrossMinor      Int       @default(0) @map("base_gross_minor")
+  baseDeductionsMinor Int       @default(0) @map("base_deductions_minor")
+  baseNetMinor        Int       @default(0) @map("base_net_minor")
+  createdBy           String    @map("created_by")
+  submittedBy         String?   @map("submitted_by")
+  submittedAt         DateTime? @map("submitted_at")
+  approvedBy          String?   @map("approved_by")
+  approvedAt          DateTime? @map("approved_at")
+  finalizedBy         String?   @map("finalized_by")
+  finalizedAt         DateTime? @map("finalized_at")
+  paidAt              DateTime? @map("paid_at")
+  reopenReason        String?   @map("reopen_reason")
+  cancelReason        String?   @map("cancel_reason")
+  notes               String?
+
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  entries        PayrollEntry[]
+  events         PayrollPeriodEvent[]
+  adjustments    PayrollAdjustment[]
+  payslips       Payslip[]
+  paymentBatches PayrollPaymentBatch[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, periodKey])
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, startDate])
+  @@map("payroll_periods")
+}
+
+model PayrollPeriodEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  periodId       String   @map("period_id")
+  fromStatus     String?  @map("from_status")
+  toStatus       String   @map("to_status")
+  reason         String?
+  actorId        String   @map("actor_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  period       PayrollPeriod @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, periodId, createdAt])
+  @@map("payroll_period_events")
+}
+
+/// Employee payroll snapshot. The calculationSnapshot field is JSON text
+/// containing the rules, inputs, and component values used at calculation time.
+model PayrollEntry {
+  id                       String   @id @default(uuid())
+  organizationId           String   @map("organization_id")
+  branchId                 String   @map("branch_id")
+  periodId                 String   @map("period_id")
+  employeeId               String   @map("employee_id")
+  salaryId                 String   @map("salary_id")
+  currencyCode             String   @map("currency_code")
+  exchangeRateSnapshotId   String?  @map("exchange_rate_snapshot_id")
+  exchangeRate             String   @map("exchange_rate")
+  baseCurrencyCode         String   @map("base_currency_code")
+  basicMinor               Int      @map("basic_minor")
+  allowancesMinor          Int      @default(0) @map("allowances_minor")
+  overtimeMinor            Int      @default(0) @map("overtime_minor")
+  bonusMinor               Int      @default(0) @map("bonus_minor")
+  additionsMinor           Int      @default(0) @map("additions_minor")
+  grossMinor               Int      @map("gross_minor")
+  unpaidLeaveMinor         Int      @default(0) @map("unpaid_leave_minor")
+  absenceMinor             Int      @default(0) @map("absence_minor")
+  lateMinor                Int      @default(0) @map("late_minor")
+  otherDeductionsMinor     Int      @default(0) @map("other_deductions_minor")
+  deductionsMinor          Int      @map("deductions_minor")
+  netMinor                 Int      @map("net_minor")
+  baseBasicMinor           Int      @map("base_basic_minor")
+  baseAllowancesMinor      Int      @default(0) @map("base_allowances_minor")
+  baseOvertimeMinor        Int      @default(0) @map("base_overtime_minor")
+  baseBonusMinor           Int      @default(0) @map("base_bonus_minor")
+  baseAdditionsMinor       Int      @default(0) @map("base_additions_minor")
+  baseGrossMinor           Int      @map("base_gross_minor")
+  baseUnpaidLeaveMinor     Int      @default(0) @map("base_unpaid_leave_minor")
+  baseAbsenceMinor         Int      @default(0) @map("base_absence_minor")
+  baseLateMinor            Int      @default(0) @map("base_late_minor")
+  baseOtherDeductionsMinor Int      @default(0) @map("base_other_deductions_minor")
+  baseDeductionsMinor      Int      @map("base_deductions_minor")
+  baseNetMinor             Int      @map("base_net_minor")
+  status                   String   @default("CALCULATED")
+  calculationVersion       Int      @map("calculation_version")
+  calculationSnapshot      String   @map("calculation_snapshot")
+  calculatedAt             DateTime @map("calculated_at")
+  createdBy                String   @map("created_by")
+  updatedBy                String?  @map("updated_by")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  period       PayrollPeriod           @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: Cascade)
+  employee     HrEmployee              @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  salary       EmployeeSalary          @relation(fields: [organizationId, salaryId], references: [organizationId, id], onDelete: Restrict)
+  components   PayrollEntryComponent[]
+  inputs       PayrollInputReference[]
+  payslip      Payslip?
+  payments     PayrollPayment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, periodId, employeeId, calculationVersion])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@index([organizationId, employeeId, periodId])
+  @@map("payroll_entries")
+}
+
+model PayrollEntryComponent {
+  id              String  @id @default(uuid())
+  organizationId  String  @map("organization_id")
+  entryId         String  @map("entry_id")
+  componentId     String? @map("component_id")
+  lineKey         String  @map("line_key")
+  code            String
+  nameEn          String  @map("name_en")
+  nameAr          String  @map("name_ar")
+  componentType   String  @map("component_type")
+  amountMinor     Int     @map("amount_minor")
+  baseAmountMinor Int     @map("base_amount_minor")
+  sourceType      String  @map("source_type")
+  sourceReference String? @map("source_reference")
+  sortOrder       Int     @default(0) @map("sort_order")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  entry        PayrollEntry      @relation(fields: [organizationId, entryId], references: [organizationId, id], onDelete: Cascade)
+  component    PayrollComponent? @relation(fields: [organizationId, componentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([entryId, lineKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, entryId, componentType])
+  @@map("payroll_entry_components")
+}
+
+/// Source attendance and leave rows used by one payroll entry.
+model PayrollInputReference {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  entryId        String   @map("entry_id")
+  sourceType     String   @map("source_type")
+  sourceId       String   @map("source_id")
+  referenceDate  DateTime @map("reference_date")
+  quantity       Int
+  unit           String
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  entry        PayrollEntry @relation(fields: [organizationId, entryId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([entryId, sourceType, sourceId])
+  @@unique([organizationId, id])
+  @@index([organizationId, entryId])
+  @@map("payroll_input_references")
+}
+
+model PayrollAdjustment {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  periodId       String    @map("period_id")
+  employeeId     String    @map("employee_id")
+  componentId    String?   @map("component_id")
+  adjustmentType String    @map("adjustment_type")
+  amountMinor    Int       @map("amount_minor")
+  currencyCode   String    @map("currency_code")
+  reason         String
+  status         String    @default("DRAFT")
+  requestedBy    String    @map("requested_by")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  appliedEntryId String?   @map("applied_entry_id")
+  attachmentId   String?   @map("attachment_id")
+  idempotencyKey String    @map("idempotency_key")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  period       PayrollPeriod     @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: Cascade)
+  employee     HrEmployee        @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  component    PayrollComponent? @relation(fields: [organizationId, componentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, periodId, employeeId, status])
+  @@map("payroll_adjustments")
+}
+
+/// Payroll disbursement batch. This is not a finance ledger entry; finance
+/// confirmation remains a separately approved integration.
+model PayrollPaymentBatch {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  periodId               String    @map("period_id")
+  batchNumber            String    @map("batch_number")
+  paymentDate            DateTime  @map("payment_date")
+  paymentMethodId        String    @map("payment_method_id")
+  currencyCode           String    @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String    @map("exchange_rate")
+  baseCurrencyCode       String    @map("base_currency_code")
+  totalMinor             Int       @map("total_minor")
+  baseTotalMinor         Int       @map("base_total_minor")
+  status                 String    @default("INITIATED")
+  idempotencyKey         String    @map("idempotency_key")
+  initiatedBy            String    @map("initiated_by")
+  notes                  String?
+  cancelledBy            String?   @map("cancelled_by")
+  cancelledAt            DateTime? @map("cancelled_at")
+  cancelReason           String?   @map("cancel_reason")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  period       PayrollPeriod    @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: Restrict)
+  payments     PayrollPayment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, batchNumber])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, periodId, status])
+  @@map("payroll_payment_batches")
+}
+
+model PayrollPayment {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  batchId         String    @map("batch_id")
+  entryId         String    @map("entry_id")
+  employeeId      String    @map("employee_id")
+  amountMinor     Int       @map("amount_minor")
+  baseAmountMinor Int       @map("base_amount_minor")
+  status          String    @default("INITIATED")
+  reference       String?
+  paidAt          DateTime? @map("paid_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  batch        PayrollPaymentBatch @relation(fields: [organizationId, batchId], references: [organizationId, id], onDelete: Cascade)
+  entry        PayrollEntry        @relation(fields: [organizationId, entryId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([batchId, entryId])
+  @@unique([organizationId, id])
+  @@index([organizationId, employeeId, status])
+  @@map("payroll_payments")
+}
+
+model Payslip {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  periodId        String    @map("period_id")
+  entryId         String    @map("entry_id")
+  employeeId      String    @map("employee_id")
+  reference       String
+  currencyCode    String    @map("currency_code")
+  basicMinor      Int       @map("basic_minor")
+  allowancesMinor Int       @default(0) @map("allowances_minor")
+  additionsMinor  Int       @default(0) @map("additions_minor")
+  overtimeMinor   Int       @default(0) @map("overtime_minor")
+  bonusMinor      Int       @default(0) @map("bonus_minor")
+  grossMinor      Int       @map("gross_minor")
+  deductionsMinor Int       @map("deductions_minor")
+  netMinor        Int       @map("net_minor")
+  status          String    @default("GENERATED")
+  generatedBy     String    @map("generated_by")
+  generatedAt     DateTime  @map("generated_at")
+  reprintCount    Int       @default(0) @map("reprint_count")
+  cancelledBy     String?   @map("cancelled_by")
+  cancelledAt     DateTime? @map("cancelled_at")
+  cancelReason    String?   @map("cancel_reason")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  period       PayrollPeriod  @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: Restrict)
+  entry        PayrollEntry   @relation(fields: [organizationId, entryId], references: [organizationId, id], onDelete: Restrict)
+  employee     HrEmployee     @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+  events       PayslipEvent[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, entryId])
+  @@unique([organizationId, reference])
+  @@unique([organizationId, id])
+  @@index([organizationId, employeeId, periodId])
+  @@map("payslips")
+}
+
+model PayslipEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  payslipId      String   @map("payslip_id")
+  action         String
+  actorId        String   @map("actor_id")
+  reason         String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  payslip      Payslip      @relation(fields: [organizationId, payslipId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, payslipId, createdAt])
+  @@map("payslip_events")
 }

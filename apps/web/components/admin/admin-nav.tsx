@@ -13,6 +13,7 @@ export function AdminNav({
   libraryLabels,
   transportationLabels,
   hrLabels,
+  payrollLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -59,6 +60,8 @@ export function AdminNav({
   canViewTransportation,
   canViewHr,
   canUseHrPortal,
+  canViewPayroll,
+  canUsePayrollPortal,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
@@ -71,6 +74,7 @@ export function AdminNav({
   libraryLabels: Dictionary['admin']['library'];
   transportationLabels: Dictionary['admin']['transportation'];
   hrLabels: Dictionary['admin']['hr'];
+  payrollLabels: Dictionary['admin']['payroll'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -117,6 +121,8 @@ export function AdminNav({
   canViewTransportation: boolean;
   canViewHr: boolean;
   canUseHrPortal: boolean;
+  canViewPayroll: boolean;
+  canUsePayrollPortal: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -206,6 +212,12 @@ export function AdminNav({
       : []),
     ...(canViewHr ? [{ href: `/${locale}/admin/hr`, label: hrLabels.nav.overview }] : []),
     ...(canUseHrPortal ? [{ href: `/${locale}/hr`, label: hrLabels.nav.portal }] : []),
+    ...(canViewPayroll
+      ? [{ href: `/${locale}/admin/payroll`, label: payrollLabels.nav.overview }]
+      : []),
+    ...(canUsePayrollPortal
+      ? [{ href: `/${locale}/payroll`, label: payrollLabels.nav.portal }]
+      : []),
     ...(canManageFinanceSettings
       ? [{ href: `/${locale}/admin/finance/settings`, label: financeLabels.nav.settings }]
       : []),
