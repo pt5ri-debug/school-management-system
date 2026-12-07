@@ -336,6 +336,25 @@ No student, attendance, examination, finance, or accounting table is added by Ta
 - Money is not stored in this module. Future finance tables must use exact decimal/integer
   representation and immutable exchange-rate snapshots.
 
+## 12.4 Task 011 student affairs model
+
+Student affairs extends the existing student and enrollment records. It does not create a second
+student master record. Every workflow table carries `organization_id`; branch-scoped tables also
+carry `branch_id` and use composite foreign keys to the organization-scoped branch, student, and
+enrollment records.
+
+- Requests, transfers, withdrawals, re-admissions, official documents, and administrative notes are
+  permanent records. SQLite triggers reject deletes, and status/event history tables are append-only.
+- Official document rows store an immutable JSON snapshot of the verified source data. The PDF is
+  regenerated from that snapshot, so later student edits do not silently change an issued document.
+- Clearance is a manual checklist. The schema records `source` values such as `FINANCE` or `LIBRARY`
+  but does not read balances from modules that do not exist.
+- A cancelled or rejected withdrawal or re-admission is retained. A new attempt may be created for
+  the same enrollment or completed withdrawal, while the service layer rejects a second open attempt.
+  Database uniqueness is therefore not imposed on `(enrollment_id)` or `(withdrawal_id)` alone.
+- Confidential administrative notes are filtered in the service layer. Reports never include note
+  content, and restricted notes require `student-affairs.confidential.view`.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).

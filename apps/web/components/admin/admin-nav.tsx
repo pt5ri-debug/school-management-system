@@ -6,6 +6,7 @@ export function AdminNav({
   labels,
   academicLabels,
   admissionLabels,
+  affairsLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -17,11 +18,17 @@ export function AdminNav({
   canViewGuardians,
   canViewEnrollments,
   canManageAdmissionSettings,
+  canViewAffairsRecords,
+  canViewAffairsRequests,
+  canViewAffairsNotes,
+  canViewAffairsReports,
+  canIssueAffairsDocuments,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
   academicLabels: Dictionary['admin']['academic'];
   admissionLabels: Dictionary['admin']['admissions'];
+  affairsLabels: Dictionary['admin']['studentAffairs'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -33,6 +40,11 @@ export function AdminNav({
   canViewGuardians: boolean;
   canViewEnrollments: boolean;
   canManageAdmissionSettings: boolean;
+  canViewAffairsRecords: boolean;
+  canViewAffairsRequests: boolean;
+  canViewAffairsNotes: boolean;
+  canViewAffairsReports: boolean;
+  canIssueAffairsDocuments: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -67,6 +79,40 @@ export function AdminNav({
       : []),
     ...(canManageAdmissionSettings
       ? [{ href: `/${locale}/admin/admission-settings`, label: admissionLabels.nav.settings }]
+      : []),
+    ...(canViewAffairsRecords
+      ? [
+          { href: `/${locale}/admin/student-affairs`, label: affairsLabels.nav.records },
+          {
+            href: `/${locale}/admin/student-affairs/transfers`,
+            label: affairsLabels.nav.transfers,
+          },
+          {
+            href: `/${locale}/admin/student-affairs/withdrawals`,
+            label: affairsLabels.nav.withdrawals,
+          },
+          {
+            href: `/${locale}/admin/student-affairs/readmissions`,
+            label: affairsLabels.nav.readmissions,
+          },
+        ]
+      : []),
+    ...(canViewAffairsRequests
+      ? [{ href: `/${locale}/admin/student-affairs/requests`, label: affairsLabels.nav.requests }]
+      : []),
+    ...(canIssueAffairsDocuments
+      ? [
+          {
+            href: `/${locale}/admin/student-affairs/certificates`,
+            label: affairsLabels.nav.certificates,
+          },
+        ]
+      : []),
+    ...(canViewAffairsNotes
+      ? [{ href: `/${locale}/admin/student-affairs/notes`, label: affairsLabels.nav.notes }]
+      : []),
+    ...(canViewAffairsReports
+      ? [{ href: `/${locale}/admin/student-affairs/reports`, label: affairsLabels.nav.reports }]
       : []),
     ...(canManageRoles
       ? [

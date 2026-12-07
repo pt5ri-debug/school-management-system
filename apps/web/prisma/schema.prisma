@@ -40,39 +40,55 @@ model Organization {
   roundingMode      String  @default("half_up") @map("rounding_mode")
   isActive          Boolean @default(true) @map("is_active")
 
-  baseCurrency        Currency               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
-  enabledCurrencies   OrganizationCurrency[]
-  branches            Branch[]
-  academicYears       AcademicYear[]
-  academicTerms       AcademicTerm[]
-  educationalStages   EducationalStage[]
-  grades              Grade[]
-  classrooms          Classroom[]
-  sections            Section[]
-  schoolCalendars     SchoolCalendar[]
-  academicCalendarEvents AcademicCalendarEvent[]
-  exchangeRates       ExchangeRate[]
-  attachments         Attachment[]
-  auditLogs           AuditLog[]
-  users               User[]
-  roles               Role[]
-  userRoles           UserRole[]
-  userBranchAccess    UserBranchAccess[]
-  sessions            Session[]
-  passwordResetTokens PasswordResetToken[]
-  profiles            PersonProfile[]
-  numberSequences     NumberSequence[]
-  admissionSetting    AdmissionSetting?
-  documentCategories  AdmissionDocumentCategory[]
-  students            Student[]
-  guardians           Guardian[]
-  admissionApplications AdmissionApplication[]
-  admissionDecisions  AdmissionDecision[]
-  admissionEvents     AdmissionApplicationEvent[]
-  admissionDocuments  AdmissionApplicationDocument[]
-  studentStatusHistory StudentStatusHistory[]
-  studentEnrollments  StudentEnrollment[]
-  enrollmentTransfers EnrollmentTransfer[]
+  baseCurrency                         Currency                              @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  enabledCurrencies                    OrganizationCurrency[]
+  branches                             Branch[]
+  academicYears                        AcademicYear[]
+  academicTerms                        AcademicTerm[]
+  educationalStages                    EducationalStage[]
+  grades                               Grade[]
+  classrooms                           Classroom[]
+  sections                             Section[]
+  schoolCalendars                      SchoolCalendar[]
+  academicCalendarEvents               AcademicCalendarEvent[]
+  exchangeRates                        ExchangeRate[]
+  attachments                          Attachment[]
+  auditLogs                            AuditLog[]
+  users                                User[]
+  roles                                Role[]
+  userRoles                            UserRole[]
+  userBranchAccess                     UserBranchAccess[]
+  sessions                             Session[]
+  passwordResetTokens                  PasswordResetToken[]
+  profiles                             PersonProfile[]
+  numberSequences                      NumberSequence[]
+  admissionSetting                     AdmissionSetting?
+  documentCategories                   AdmissionDocumentCategory[]
+  students                             Student[]
+  guardians                            Guardian[]
+  admissionApplications                AdmissionApplication[]
+  admissionDecisions                   AdmissionDecision[]
+  admissionEvents                      AdmissionApplicationEvent[]
+  admissionDocuments                   AdmissionApplicationDocument[]
+  studentStatusHistory                 StudentStatusHistory[]
+  studentEnrollments                   StudentEnrollment[]
+  enrollmentTransfers                  EnrollmentTransfer[]
+  studentAffairsRequestTypes           StudentAffairsRequestType[]
+  studentAffairsRequests               StudentAffairsRequest[]
+  studentAffairsRequestHistory         StudentAffairsRequestStatusHistory[]
+  studentAffairsRequestDocuments       StudentAffairsRequestDocument[]
+  studentTransfers                     StudentTransfer[]
+  studentTransferDocuments             StudentTransferDocument[]
+  clearanceRequirements                ClearanceRequirement[]
+  studentWithdrawals                   StudentWithdrawal[]
+  studentClearances                    StudentClearance[]
+  studentClearanceItems                StudentClearanceItem[]
+  studentReAdmissions                  StudentReAdmission[]
+  officialDocumentTemplates            OfficialDocumentTemplate[]
+  officialDocuments                    OfficialDocument[]
+  officialDocumentEvents               OfficialDocumentEvent[]
+  studentAdministrativeNotes           StudentAdministrativeNote[]
+  studentAdministrativeNoteAttachments StudentAdministrativeNoteAttachment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -112,24 +128,33 @@ model Branch {
   addressAr      String? @map("address_ar")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stages           BranchStage[]
-  classrooms       Classroom[]
-  sections         Section[]
-  schoolCalendar   SchoolCalendar?
-  calendarEvents   AcademicCalendarEvent[]
-  attachments      Attachment[]
-  auditLogs        AuditLog[]
-  userBranchAccess UserBranchAccess[]
-  defaultUsers     User[]             @relation("DefaultBranch")
-  profiles         PersonProfile[]
-  students         Student[]
-  guardians        Guardian[]
-  admissionApplications AdmissionApplication[]
-  admissionDocuments AdmissionApplicationDocument[]
-  studentEnrollments StudentEnrollment[]
-  transfersFrom    EnrollmentTransfer[] @relation("TransferFromBranch")
-  transfersTo      EnrollmentTransfer[] @relation("TransferToBranch")
+  organization                   Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages                         BranchStage[]
+  classrooms                     Classroom[]
+  sections                       Section[]
+  schoolCalendar                 SchoolCalendar?
+  calendarEvents                 AcademicCalendarEvent[]
+  attachments                    Attachment[]
+  auditLogs                      AuditLog[]
+  userBranchAccess               UserBranchAccess[]
+  defaultUsers                   User[]                          @relation("DefaultBranch")
+  profiles                       PersonProfile[]
+  students                       Student[]
+  guardians                      Guardian[]
+  admissionApplications          AdmissionApplication[]
+  admissionDocuments             AdmissionApplicationDocument[]
+  studentEnrollments             StudentEnrollment[]
+  transfersFrom                  EnrollmentTransfer[]            @relation("TransferFromBranch")
+  transfersTo                    EnrollmentTransfer[]            @relation("TransferToBranch")
+  studentAffairsRequests         StudentAffairsRequest[]
+  studentAffairsRequestDocuments StudentAffairsRequestDocument[]
+  studentTransfers               StudentTransfer[]
+  studentTransfersTo             StudentTransfer[]               @relation("StudentTransferToBranch")
+  studentTransferDocuments       StudentTransferDocument[]
+  studentWithdrawals             StudentWithdrawal[]
+  studentReAdmissions            StudentReAdmission[]
+  officialDocuments              OfficialDocument[]
+  studentAdministrativeNotes     StudentAdministrativeNote[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -164,12 +189,12 @@ model AcademicYear {
   endsOn         DateTime @map("ends_on")
   isActive       Boolean  @default(false) @map("is_active")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  terms        AcademicTerm[]
-  sections     Section[]
-  calendarEvents AcademicCalendarEvent[]
+  organization          Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  terms                 AcademicTerm[]
+  sections              Section[]
+  calendarEvents        AcademicCalendarEvent[]
   admissionApplications AdmissionApplication[]
-  studentEnrollments StudentEnrollment[]
+  studentEnrollments    StudentEnrollment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -190,11 +215,11 @@ model EducationalStage {
   displayOrder   Int     @default(0) @map("display_order")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branches     BranchStage[]
-  grades       Grade[]
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branches              BranchStage[]
+  grades                Grade[]
   admissionApplications AdmissionApplication[]
-  studentEnrollments StudentEnrollment[]
+  studentEnrollments    StudentEnrollment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -246,13 +271,14 @@ model Grade {
   displayOrder   Int     @default(0) @map("display_order")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stage        EducationalStage   @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
-  sections     Section[]
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stage                 EducationalStage       @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  sections              Section[]
   admissionApplications AdmissionApplication[]
-  studentEnrollments StudentEnrollment[]
-  transfersFrom EnrollmentTransfer[] @relation("TransferFromGrade")
-  transfersTo   EnrollmentTransfer[] @relation("TransferToGrade")
+  studentEnrollments    StudentEnrollment[]
+  transfersFrom         EnrollmentTransfer[]   @relation("TransferFromGrade")
+  transfersTo           EnrollmentTransfer[]   @relation("TransferToGrade")
+  studentTransfersTo    StudentTransfer[]      @relation("StudentTransferToGrade")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -307,14 +333,16 @@ model Section {
   enrolledCount  Int     @default(0) @map("enrolled_count")
   status         String  @default("ACTIVE")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  academicYear AcademicYear  @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  grade        Grade         @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  classroom    Classroom?    @relation("SectionClassroom", fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
-  enrollments  StudentEnrollment[]
-  transfersFrom EnrollmentTransfer[] @relation("TransferFromSection")
-  transfersTo   EnrollmentTransfer[] @relation("TransferToSection")
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch              Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear        AcademicYear         @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  grade               Grade                @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  classroom           Classroom?           @relation("SectionClassroom", fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
+  enrollments         StudentEnrollment[]
+  transfersFrom       EnrollmentTransfer[] @relation("TransferFromSection")
+  transfersTo         EnrollmentTransfer[] @relation("TransferToSection")
+  studentTransfersTo  StudentTransfer[]    @relation("StudentTransferToSection")
+  studentReAdmissions StudentReAdmission[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -337,8 +365,8 @@ model SchoolCalendar {
   nameAr         String  @map("name_ar")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
   days         SchoolCalendarDay[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -418,47 +446,47 @@ model ExchangeRate {
 /// Local account. Users belong to exactly one organization in Phase 0.
 /// The email is normalized to lowercase by the application and globally unique so login is unambiguous.
 model User {
-  id                String    @id @default(uuid())
-  organizationId    String    @map("organization_id")
-  email             String    @unique
-  username          String?   @unique
-  employeeNumber    String?   @map("employee_number")
-  nameEn            String    @map("name_en")
-  nameAr            String?   @map("name_ar")
-  category          String    @default("ADMIN_STAFF")
-  passwordHash      String    @map("password_hash")
-  passwordChangedAt DateTime  @default(now()) @map("password_changed_at")
-  mustChangePassword Boolean  @default(false) @map("must_change_password")
-  isActive          Boolean   @default(true) @map("is_active")
-  isLocked          Boolean   @default(false) @map("is_locked")
-  lockedReason      String?   @map("locked_reason")
-  lockedAt          DateTime? @map("locked_at")
-  allBranches       Boolean   @default(false) @map("all_branches")
-  defaultBranchId   String?   @map("default_branch_id")
-  personProfileId   String?   @unique @map("person_profile_id")
-  failedLoginCount  Int       @default(0) @map("failed_login_count")
-  lockedUntil       DateTime? @map("locked_until")
-  lastLoginAt       DateTime? @map("last_login_at")
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  email              String    @unique
+  username           String?   @unique
+  employeeNumber     String?   @map("employee_number")
+  nameEn             String    @map("name_en")
+  nameAr             String?   @map("name_ar")
+  category           String    @default("ADMIN_STAFF")
+  passwordHash       String    @map("password_hash")
+  passwordChangedAt  DateTime  @default(now()) @map("password_changed_at")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  isActive           Boolean   @default(true) @map("is_active")
+  isLocked           Boolean   @default(false) @map("is_locked")
+  lockedReason       String?   @map("locked_reason")
+  lockedAt           DateTime? @map("locked_at")
+  allBranches        Boolean   @default(false) @map("all_branches")
+  defaultBranchId    String?   @map("default_branch_id")
+  personProfileId    String?   @unique @map("person_profile_id")
+  failedLoginCount   Int       @default(0) @map("failed_login_count")
+  lockedUntil        DateTime? @map("locked_until")
+  lastLoginAt        DateTime? @map("last_login_at")
 
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  defaultBranch       Branch?              @relation("DefaultBranch", fields: [organizationId, defaultBranchId], references: [organizationId, id], onDelete: Restrict)
-  personProfile       PersonProfile?       @relation("UserProfile", fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
-  roles               UserRole[]
-  branchAccess        UserBranchAccess[]
-  sessions            Session[]
-  passwordResetTokens PasswordResetToken[]
-  admissionApplicationsCreated AdmissionApplication[] @relation("AdmissionApplicationCreatedBy")
-  admissionApplicationsUpdated AdmissionApplication[] @relation("AdmissionApplicationUpdatedBy")
-  admissionApplicationsDecided AdmissionApplication[] @relation("AdmissionApplicationDecidedBy")
-  studentsCreated     Student[] @relation("StudentCreatedBy")
-  guardiansCreated    Guardian[] @relation("GuardianCreatedBy")
-  admissionDocumentsUploaded AdmissionApplicationDocument[] @relation("AdmissionDocumentUploadedBy")
-  admissionDocumentsReviewed AdmissionApplicationDocument[] @relation("AdmissionDocumentReviewedBy")
-  admissionDecisions  AdmissionDecision[] @relation("AdmissionDecisionBy")
-  admissionEvents     AdmissionApplicationEvent[] @relation("AdmissionEventActor")
-  studentStatusChanges StudentStatusHistory[] @relation("StudentStatusChangedBy")
-  studentEnrollmentsCreated StudentEnrollment[] @relation("StudentEnrollmentCreatedBy")
-  enrollmentTransfers  EnrollmentTransfer[] @relation("EnrollmentTransferBy")
+  organization                 Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  defaultBranch                Branch?                        @relation("DefaultBranch", fields: [organizationId, defaultBranchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile                PersonProfile?                 @relation("UserProfile", fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
+  roles                        UserRole[]
+  branchAccess                 UserBranchAccess[]
+  sessions                     Session[]
+  passwordResetTokens          PasswordResetToken[]
+  admissionApplicationsCreated AdmissionApplication[]         @relation("AdmissionApplicationCreatedBy")
+  admissionApplicationsUpdated AdmissionApplication[]         @relation("AdmissionApplicationUpdatedBy")
+  admissionApplicationsDecided AdmissionApplication[]         @relation("AdmissionApplicationDecidedBy")
+  studentsCreated              Student[]                      @relation("StudentCreatedBy")
+  guardiansCreated             Guardian[]                     @relation("GuardianCreatedBy")
+  admissionDocumentsUploaded   AdmissionApplicationDocument[] @relation("AdmissionDocumentUploadedBy")
+  admissionDocumentsReviewed   AdmissionApplicationDocument[] @relation("AdmissionDocumentReviewedBy")
+  admissionDecisions           AdmissionDecision[]            @relation("AdmissionDecisionBy")
+  admissionEvents              AdmissionApplicationEvent[]    @relation("AdmissionEventActor")
+  studentStatusChanges         StudentStatusHistory[]         @relation("StudentStatusChangedBy")
+  studentEnrollmentsCreated    StudentEnrollment[]            @relation("StudentEnrollmentCreatedBy")
+  enrollmentTransfers          EnrollmentTransfer[]           @relation("EnrollmentTransferBy")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -637,9 +665,9 @@ model PersonProfile {
   nameAr         String? @map("name_ar")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  user           User?        @relation("UserProfile")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch?               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user           User?                 @relation("UserProfile")
   guardianLinks  GuardianStudentLink[] @relation("GuardianProfile")
   studentLinks   GuardianStudentLink[] @relation("StudentProfile")
   studentRecord  Student?
@@ -658,13 +686,13 @@ model PersonProfile {
 /// Guardian-to-student association. One guardian can link to multiple students, and siblings
 /// reuse the same guardian profile. Contact flags belong to the relationship, not the person.
 model GuardianStudentLink {
-  organizationId    String @map("organization_id")
-  guardianProfileId String @map("guardian_profile_id")
-  studentProfileId  String @map("student_profile_id")
-  relationship      String?
-  isPrimary         Boolean @default(false) @map("is_primary")
-  isEmergency       Boolean @default(false) @map("is_emergency")
-  isAuthorizedPickup Boolean @default(false) @map("is_authorized_pickup")
+  organizationId           String  @map("organization_id")
+  guardianProfileId        String  @map("guardian_profile_id")
+  studentProfileId         String  @map("student_profile_id")
+  relationship             String?
+  isPrimary                Boolean @default(false) @map("is_primary")
+  isEmergency              Boolean @default(false) @map("is_emergency")
+  isAuthorizedPickup       Boolean @default(false) @map("is_authorized_pickup")
   canReceiveCommunications Boolean @default(true) @map("can_receive_communications")
 
   guardian PersonProfile @relation("GuardianProfile", fields: [organizationId, guardianProfileId], references: [organizationId, id], onDelete: Cascade)
@@ -690,10 +718,13 @@ model Attachment {
   sha256         String
   storagePath    String  @unique @map("storage_path")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  studentPhotos Student[]   @relation("StudentPhoto")
-  admissionDocuments AdmissionApplicationDocument[]
+  organization                         Organization                          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                               Branch?                               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  studentPhotos                        Student[]                             @relation("StudentPhoto")
+  admissionDocuments                   AdmissionApplicationDocument[]
+  studentAffairsRequestDocuments       StudentAffairsRequestDocument[]
+  studentTransferDocuments             StudentTransferDocument[]
+  studentAdministrativeNoteAttachments StudentAdministrativeNoteAttachment[]
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -703,7 +734,6 @@ model Attachment {
   @@index([organizationId, branchId, createdAt])
   @@map("attachments")
 }
-
 
 /// Atomic number source for application, student, and guardian numbers. Incrementing and reading
 /// happen inside the same write transaction.
@@ -721,13 +751,13 @@ model NumberSequence {
 
 /// Organization admission policy. Prefixes and approval rules are configurable, not hard-coded.
 model AdmissionSetting {
-  id                        String  @id @default(uuid())
-  organizationId            String  @unique @map("organization_id")
-  applicationPrefix         String  @default("APP") @map("application_prefix")
-  studentPrefix             String  @default("STU") @map("student_prefix")
-  guardianPrefix            String  @default("GRD") @map("guardian_prefix")
+  id                          String  @id @default(uuid())
+  organizationId              String  @unique @map("organization_id")
+  applicationPrefix           String  @default("APP") @map("application_prefix")
+  studentPrefix               String  @default("STU") @map("student_prefix")
+  guardianPrefix              String  @default("GRD") @map("guardian_prefix")
   requireDocumentsForApproval Boolean @default(true) @map("require_documents_for_approval")
-  duplicateNameDobWarning   Boolean @default(true) @map("duplicate_name_dob_warning")
+  duplicateNameDobWarning     Boolean @default(true) @map("duplicate_name_dob_warning")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -748,7 +778,7 @@ model AdmissionDocumentCategory {
   isActive       Boolean @default(true) @map("is_active")
   displayOrder   Int     @default(0) @map("display_order")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   documents    AdmissionApplicationDocument[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -780,17 +810,24 @@ model Student {
   photoAttachmentId String?  @map("photo_attachment_id")
   createdBy         String   @map("created_by")
 
-  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch          Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  personProfile   PersonProfile @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
-  photoAttachment Attachment?   @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser   User          @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  applications    AdmissionApplication[]
-  statusHistory   StudentStatusHistory[]
-  enrollments     StudentEnrollment[]
+  organization        Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch              Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile       PersonProfile               @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
+  photoAttachment     Attachment?                 @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser       User                        @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  applications        AdmissionApplication[]
+  statusHistory       StudentStatusHistory[]
+  enrollments         StudentEnrollment[]
+  affairsRequests     StudentAffairsRequest[]
+  affairsTransfers    StudentTransfer[]
+  affairsWithdrawals  StudentWithdrawal[]
+  affairsReAdmissions StudentReAdmission[]
+  officialDocuments   OfficialDocument[]
+  administrativeNotes StudentAdministrativeNote[]
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  studentClearances StudentClearance[]
 
   @@unique([organizationId, studentNumber])
   @@unique([organizationId, personProfileId])
@@ -832,53 +869,53 @@ model Guardian {
 
 /// Application snapshot before a student record exists. It is deliberately not a Student.
 model AdmissionApplication {
-  id                String   @id @default(uuid())
-  organizationId    String   @map("organization_id")
-  branchId          String   @map("branch_id")
-  academicYearId    String   @map("academic_year_id")
-  stageId           String   @map("stage_id")
-  gradeId           String   @map("grade_id")
-  applicationNumber String   @map("application_number")
-  applicationDate   DateTime @map("application_date")
-  status            String   @default("DRAFT")
-  studentNameEn     String   @map("student_name_en")
-  studentNameAr     String   @map("student_name_ar")
-  dateOfBirth       DateTime @map("date_of_birth")
-  placeOfBirth      String?  @map("place_of_birth")
-  gender            String
-  nationality       String?
-  address           String?
-  phone             String?
-  email             String?
-  previousSchool    String?  @map("previous_school")
-  guardianNameEn    String   @map("guardian_name_en")
-  guardianNameAr    String?  @map("guardian_name_ar")
-  guardianPhone     String   @map("guardian_phone")
-  guardianEmail     String?  @map("guardian_email")
-  guardianRelationship String? @map("guardian_relationship")
-  notes             String?
-  submittedAt       DateTime? @map("submitted_at")
-  decidedAt         DateTime? @map("decided_at")
-  decidedBy         String?  @map("decided_by")
-  decisionReason    String?  @map("decision_reason")
-  studentId         String?  @map("student_id")
-  enrollmentPending Boolean @default(false) @map("enrollment_pending")
-  createdBy         String   @map("created_by")
-  updatedBy         String?  @map("updated_by")
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  academicYearId       String    @map("academic_year_id")
+  stageId              String    @map("stage_id")
+  gradeId              String    @map("grade_id")
+  applicationNumber    String    @map("application_number")
+  applicationDate      DateTime  @map("application_date")
+  status               String    @default("DRAFT")
+  studentNameEn        String    @map("student_name_en")
+  studentNameAr        String    @map("student_name_ar")
+  dateOfBirth          DateTime  @map("date_of_birth")
+  placeOfBirth         String?   @map("place_of_birth")
+  gender               String
+  nationality          String?
+  address              String?
+  phone                String?
+  email                String?
+  previousSchool       String?   @map("previous_school")
+  guardianNameEn       String    @map("guardian_name_en")
+  guardianNameAr       String?   @map("guardian_name_ar")
+  guardianPhone        String    @map("guardian_phone")
+  guardianEmail        String?   @map("guardian_email")
+  guardianRelationship String?   @map("guardian_relationship")
+  notes                String?
+  submittedAt          DateTime? @map("submitted_at")
+  decidedAt            DateTime? @map("decided_at")
+  decidedBy            String?   @map("decided_by")
+  decisionReason       String?   @map("decision_reason")
+  studentId            String?   @map("student_id")
+  enrollmentPending    Boolean   @default(false) @map("enrollment_pending")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  academicYear AcademicYear  @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  stage        EducationalStage @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
-  grade        Grade         @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  student      Student?      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser User         @relation("AdmissionApplicationCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  updatedByUser User?        @relation("AdmissionApplicationUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
-  decidedByUser User?        @relation("AdmissionApplicationDecidedBy", fields: [organizationId, decidedBy], references: [organizationId, id], onDelete: Restrict)
-  documents    AdmissionApplicationDocument[]
-  events       AdmissionApplicationEvent[]
-  decisions    AdmissionDecision[]
-  enrollments  StudentEnrollment[]
+  organization  Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch                         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear  AcademicYear                   @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  stage         EducationalStage               @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  grade         Grade                          @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  student       Student?                       @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser User                           @relation("AdmissionApplicationCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?                          @relation("AdmissionApplicationUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  decidedByUser User?                          @relation("AdmissionApplicationDecidedBy", fields: [organizationId, decidedBy], references: [organizationId, id], onDelete: Restrict)
+  documents     AdmissionApplicationDocument[]
+  events        AdmissionApplicationEvent[]
+  decisions     AdmissionDecision[]
+  enrollments   StudentEnrollment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -895,27 +932,27 @@ model AdmissionApplication {
 /// Immutable uploaded document version. File bytes live in Attachment storage; this row records
 /// the application-specific category, version, reviewer, and review state.
 model AdmissionApplicationDocument {
-  id              String  @id @default(uuid())
-  organizationId  String  @map("organization_id")
-  branchId        String  @map("branch_id")
-  applicationId   String  @map("application_id")
-  attachmentId    String  @map("attachment_id")
-  categoryId      String  @map("category_id")
-  version         Int     @default(1)
-  isCurrent       Boolean @default(true) @map("is_current")
-  reviewStatus    String  @default("PENDING") @map("review_status")
-  rejectionReason String? @map("rejection_reason")
-  uploadedBy      String  @map("uploaded_by")
-  reviewedBy      String? @map("reviewed_by")
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  applicationId   String    @map("application_id")
+  attachmentId    String    @map("attachment_id")
+  categoryId      String    @map("category_id")
+  version         Int       @default(1)
+  isCurrent       Boolean   @default(true) @map("is_current")
+  reviewStatus    String    @default("PENDING") @map("review_status")
+  rejectionReason String?   @map("rejection_reason")
+  uploadedBy      String    @map("uploaded_by")
+  reviewedBy      String?   @map("reviewed_by")
   reviewedAt      DateTime? @map("reviewed_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  application  AdmissionApplication @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Cascade)
-  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
-  category     AdmissionDocumentCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
-  uploadedByUser User      @relation("AdmissionDocumentUploadedBy", fields: [organizationId, uploadedBy], references: [organizationId, id], onDelete: Restrict)
-  reviewedByUser User?     @relation("AdmissionDocumentReviewedBy", fields: [organizationId, reviewedBy], references: [organizationId, id], onDelete: Restrict)
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  application    AdmissionApplication      @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Cascade)
+  attachment     Attachment                @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  category       AdmissionDocumentCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  uploadedByUser User                      @relation("AdmissionDocumentUploadedBy", fields: [organizationId, uploadedBy], references: [organizationId, id], onDelete: Restrict)
+  reviewedByUser User?                     @relation("AdmissionDocumentReviewedBy", fields: [organizationId, reviewedBy], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -939,9 +976,9 @@ model AdmissionDecision {
   decidedBy      String   @map("decided_by")
   decidedAt      DateTime @map("decided_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  application  AdmissionApplication @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Cascade)
-  decidedByUser User @relation("AdmissionDecisionBy", fields: [organizationId, decidedBy], references: [organizationId, id], onDelete: Restrict)
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  application   AdmissionApplication @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Cascade)
+  decidedByUser User                 @relation("AdmissionDecisionBy", fields: [organizationId, decidedBy], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -951,18 +988,18 @@ model AdmissionDecision {
 
 /// Append-only application event log for submissions, transitions, comments, and notes.
 model AdmissionApplicationEvent {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  applicationId  String   @map("application_id")
-  eventType      String   @map("event_type")
-  fromStatus     String?  @map("from_status")
-  toStatus       String?  @map("to_status")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  applicationId  String  @map("application_id")
+  eventType      String  @map("event_type")
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
   comment        String?
-  actorId        String   @map("actor_id")
+  actorId        String  @map("actor_id")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   application  AdmissionApplication @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Cascade)
-  actor        User @relation("AdmissionEventActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+  actor        User                 @relation("AdmissionEventActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -972,17 +1009,18 @@ model AdmissionApplicationEvent {
 
 /// Student administrative status changes. Student records are never physically deleted.
 model StudentStatusHistory {
-  id             String  @id @default(uuid())
-  organizationId String  @map("organization_id")
-  studentId      String  @map("student_id")
-  fromStatus     String? @map("from_status")
-  toStatus       String  @map("to_status")
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  studentId      String    @map("student_id")
+  fromStatus     String?   @map("from_status")
+  toStatus       String    @map("to_status")
   reason         String?
-  changedBy      String  @map("changed_by")
+  effectiveDate  DateTime? @map("effective_date")
+  changedBy      String    @map("changed_by")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  student      Student      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
-  changedByUser User        @relation("StudentStatusChangedBy", fields: [organizationId, changedBy], references: [organizationId, id], onDelete: Restrict)
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  student       Student      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
+  changedByUser User         @relation("StudentStatusChangedBy", fields: [organizationId, changedBy], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -992,32 +1030,35 @@ model StudentStatusHistory {
 
 /// Annual academic enrollment. Only one enrollment per student may be ACTIVE at a time.
 model StudentEnrollment {
-  id              String   @id @default(uuid())
-  organizationId  String   @map("organization_id")
-  branchId        String   @map("branch_id")
-  studentId       String   @map("student_id")
-  applicationId   String?  @map("application_id")
-  academicYearId  String   @map("academic_year_id")
-  stageId         String   @map("stage_id")
-  gradeId         String   @map("grade_id")
-  sectionId       String   @map("section_id")
-  enrollmentDate  DateTime @map("enrollment_date")
-  enrollmentType  String   @map("enrollment_type")
-  status          String   @default("ACTIVE")
-  notes           String?
-  createdBy       String   @map("created_by")
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  studentId      String   @map("student_id")
+  applicationId  String?  @map("application_id")
+  academicYearId String   @map("academic_year_id")
+  stageId        String   @map("stage_id")
+  gradeId        String   @map("grade_id")
+  sectionId      String   @map("section_id")
+  enrollmentDate DateTime @map("enrollment_date")
+  enrollmentType String   @map("enrollment_type")
+  status         String   @default("ACTIVE")
+  notes          String?
+  createdBy      String   @map("created_by")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  student      Student      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  application  AdmissionApplication? @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Restrict)
-  academicYear AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  stage        EducationalStage @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
-  grade        Grade        @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  section      Section      @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser User        @relation("StudentEnrollmentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  transfersFrom EnrollmentTransfer[] @relation("TransferFromEnrollment")
-  transfersTo   EnrollmentTransfer[] @relation("TransferToEnrollment")
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student           Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  application       AdmissionApplication? @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Restrict)
+  academicYear      AcademicYear          @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  stage             EducationalStage      @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  grade             Grade                 @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section           Section               @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser     User                  @relation("StudentEnrollmentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  transfersFrom     EnrollmentTransfer[]  @relation("TransferFromEnrollment")
+  transfersTo       EnrollmentTransfer[]  @relation("TransferToEnrollment")
+  affairsWithdrawals StudentWithdrawal[]
+  affairsTransfer   StudentTransfer[]
+  reAdmission       StudentReAdmission?   @relation("ReAdmissionNewEnrollment")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1046,16 +1087,17 @@ model EnrollmentTransfer {
   reason           String?
   transferredBy    String   @map("transferred_by")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  fromEnrollment StudentEnrollment @relation("TransferFromEnrollment", fields: [organizationId, fromEnrollmentId], references: [organizationId, id], onDelete: Restrict)
-  toEnrollment   StudentEnrollment @relation("TransferToEnrollment", fields: [organizationId, toEnrollmentId], references: [organizationId, id], onDelete: Restrict)
-  fromBranch Branch @relation("TransferFromBranch", fields: [organizationId, fromBranchId], references: [organizationId, id], onDelete: Restrict)
-  toBranch   Branch @relation("TransferToBranch", fields: [organizationId, toBranchId], references: [organizationId, id], onDelete: Restrict)
-  fromGrade  Grade  @relation("TransferFromGrade", fields: [organizationId, fromGradeId], references: [organizationId, id], onDelete: Restrict)
-  toGrade    Grade  @relation("TransferToGrade", fields: [organizationId, toGradeId], references: [organizationId, id], onDelete: Restrict)
-  fromSection Section @relation("TransferFromSection", fields: [organizationId, fromSectionId], references: [organizationId, id], onDelete: Restrict)
-  toSection   Section @relation("TransferToSection", fields: [organizationId, toSectionId], references: [organizationId, id], onDelete: Restrict)
-  transferredByUser User @relation("EnrollmentTransferBy", fields: [organizationId, transferredBy], references: [organizationId, id], onDelete: Restrict)
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  fromEnrollment    StudentEnrollment @relation("TransferFromEnrollment", fields: [organizationId, fromEnrollmentId], references: [organizationId, id], onDelete: Restrict)
+  toEnrollment      StudentEnrollment @relation("TransferToEnrollment", fields: [organizationId, toEnrollmentId], references: [organizationId, id], onDelete: Restrict)
+  fromBranch        Branch            @relation("TransferFromBranch", fields: [organizationId, fromBranchId], references: [organizationId, id], onDelete: Restrict)
+  toBranch          Branch            @relation("TransferToBranch", fields: [organizationId, toBranchId], references: [organizationId, id], onDelete: Restrict)
+  fromGrade         Grade             @relation("TransferFromGrade", fields: [organizationId, fromGradeId], references: [organizationId, id], onDelete: Restrict)
+  toGrade           Grade             @relation("TransferToGrade", fields: [organizationId, toGradeId], references: [organizationId, id], onDelete: Restrict)
+  fromSection       Section           @relation("TransferFromSection", fields: [organizationId, fromSectionId], references: [organizationId, id], onDelete: Restrict)
+  toSection         Section           @relation("TransferToSection", fields: [organizationId, toSectionId], references: [organizationId, id], onDelete: Restrict)
+  transferredByUser User              @relation("EnrollmentTransferBy", fields: [organizationId, transferredBy], references: [organizationId, id], onDelete: Restrict)
+  studentTransfer   StudentTransfer?
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -1066,6 +1108,478 @@ model EnrollmentTransfer {
   @@map("enrollment_transfers")
 }
 
+/// Configurable student-affairs request catalogue. Seeded defaults can be extended per school.
+model StudentAffairsRequestType {
+  id               String  @id @default(uuid())
+  organizationId   String  @map("organization_id")
+  code             String
+  nameEn           String  @map("name_en")
+  nameAr           String  @map("name_ar")
+  category         String  @default("GENERAL")
+  requiresApproval Boolean @default(true) @map("requires_approval")
+  isActive         Boolean @default(true) @map("is_active")
+  displayOrder     Int     @default(0) @map("display_order")
+  createdBy        String? @map("created_by")
+  updatedBy        String? @map("updated_by")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requests     StudentAffairsRequest[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, displayOrder])
+  @@map("student_affairs_request_types")
+}
+
+/// Student-affairs request with an explicit server-enforced lifecycle.
+model StudentAffairsRequest {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  studentId       String    @map("student_id")
+  requestTypeId   String    @map("request_type_id")
+  requestNumber   String    @map("request_number")
+  status          String    @default("DRAFT")
+  priority        String    @default("NORMAL")
+  description     String
+  submittedById   String?   @map("submitted_by")
+  assignedToId    String?   @map("assigned_to")
+  reviewComments  String?   @map("review_comments")
+  decision        String?
+  rejectionReason String?   @map("rejection_reason")
+  submittedAt     DateTime? @map("submitted_at")
+  dueDate         DateTime? @map("due_date")
+  completedAt     DateTime? @map("completed_at")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization  Organization                         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch                               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student       Student                              @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  requestType   StudentAffairsRequestType            @relation(fields: [organizationId, requestTypeId], references: [organizationId, id], onDelete: Restrict)
+  statusHistory StudentAffairsRequestStatusHistory[]
+  documents     StudentAffairsRequestDocument[]
+  transfer      StudentTransfer?
+  withdrawal    StudentWithdrawal?
+  reAdmission   StudentReAdmission?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, requestNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, createdAt])
+  @@index([organizationId, studentId, createdAt])
+  @@index([organizationId, requestTypeId, status])
+  @@index([organizationId, assignedToId, status])
+  @@map("student_affairs_requests")
+}
+
+/// Append-only request lifecycle history.
+model StudentAffairsRequestStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  requestId      String  @map("request_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  comment        String?
+  actorId        String  @map("actor_id")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  request      StudentAffairsRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, requestId, createdAt])
+  @@map("student_affairs_request_status_history")
+}
+
+/// Supporting attachment link for a request. File metadata remains in attachments.
+model StudentAffairsRequestDocument {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  requestId      String @map("request_id")
+  attachmentId   String @map("attachment_id")
+  uploadedBy     String @map("uploaded_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request      StudentAffairsRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment            @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, requestId, attachmentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, requestId, createdAt])
+  @@map("student_affairs_request_documents")
+}
+
+/// Transfer workflow record. Internal completion links to EnrollmentTransfer; external
+/// completion never creates an internal enrollment.
+model StudentTransfer {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  studentId            String    @map("student_id")
+  requestId            String?   @unique @map("request_id")
+  transferType         String    @map("transfer_type")
+  status               String    @default("DRAFT")
+  fromEnrollmentId     String    @map("from_enrollment_id")
+  toBranchId           String?   @map("to_branch_id")
+  toGradeId            String?   @map("to_grade_id")
+  toSectionId          String?   @map("to_section_id")
+  destinationSchool    String?   @map("destination_school")
+  effectiveDate        DateTime  @map("effective_date")
+  reason               String
+  rejectionReason      String?   @map("rejection_reason")
+  requestedBy          String    @map("requested_by")
+  reviewedBy           String?   @map("reviewed_by")
+  approvedBy           String?   @map("approved_by")
+  completedAt          DateTime? @map("completed_at")
+  enrollmentTransferId String?   @unique @map("enrollment_transfer_id")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization       Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student            Student                   @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  fromEnrollment     StudentEnrollment         @relation(fields: [organizationId, fromEnrollmentId], references: [organizationId, id], onDelete: Restrict)
+  toBranch           Branch?                   @relation("StudentTransferToBranch", fields: [organizationId, toBranchId], references: [organizationId, id], onDelete: Restrict)
+  toGrade            Grade?                    @relation("StudentTransferToGrade", fields: [organizationId, toGradeId], references: [organizationId, id], onDelete: Restrict)
+  toSection          Section?                  @relation("StudentTransferToSection", fields: [organizationId, toSectionId], references: [organizationId, id], onDelete: Restrict)
+  enrollmentTransfer EnrollmentTransfer?       @relation(fields: [organizationId, enrollmentTransferId], references: [organizationId, id], onDelete: Restrict)
+  request            StudentAffairsRequest?    @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  documents          StudentTransferDocument[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, requestId])
+  @@unique([organizationId, enrollmentTransferId])
+  @@index([organizationId, branchId, status, createdAt])
+  @@index([organizationId, studentId, createdAt])
+  @@map("student_transfers")
+}
+
+model StudentTransferDocument {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  transferId     String @map("transfer_id")
+  attachmentId   String @map("attachment_id")
+  uploadedBy     String @map("uploaded_by")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  transfer     StudentTransfer @relation(fields: [organizationId, transferId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment      @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, transferId, attachmentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, transferId, createdAt])
+  @@map("student_transfer_documents")
+}
+
+/// Configurable withdrawal clearance requirement. No finance or library balance is inferred.
+model ClearanceRequirement {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  description    String?
+  isRequired     Boolean @default(true) @map("is_required")
+  source         String  @default("MANUAL")
+  isActive       Boolean @default(true) @map("is_active")
+  displayOrder   Int     @default(0) @map("display_order")
+  createdBy      String? @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items        StudentClearanceItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, displayOrder])
+  @@map("clearance_requirements")
+}
+
+/// Withdrawal workflow. Clearance is a manual checklist unless an approved module is integrated.
+model StudentWithdrawal {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  studentId              String    @map("student_id")
+  enrollmentId           String    @map("enrollment_id")
+  requestId              String?   @unique @map("request_id")
+  status                 String    @default("DRAFT")
+  reason                 String
+  requestedEffectiveDate DateTime  @map("requested_effective_date")
+  finalWithdrawalDate    DateTime? @map("final_withdrawal_date")
+  rejectionReason        String?   @map("rejection_reason")
+  requestedBy            String    @map("requested_by")
+  reviewedBy             String?   @map("reviewed_by")
+  approvedBy             String?   @map("approved_by")
+  completedAt            DateTime? @map("completed_at")
+  createdBy              String    @map("created_by")
+  updatedBy              String?   @map("updated_by")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student                @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  enrollment   StudentEnrollment      @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
+  request      StudentAffairsRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  clearance    StudentClearance?
+  reAdmissions StudentReAdmission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, requestId])
+  @@index([organizationId, branchId, status, createdAt])
+  @@index([organizationId, studentId, createdAt])
+  @@index([organizationId, enrollmentId, status])
+  @@map("student_withdrawals")
+}
+
+model StudentClearance {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  withdrawalId   String    @unique @map("withdrawal_id")
+  studentId      String    @map("student_id")
+  status         String    @default("PENDING")
+  completedAt    DateTime? @map("completed_at")
+  completedBy    String?   @map("completed_by")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  withdrawal   StudentWithdrawal      @relation(fields: [organizationId, withdrawalId], references: [organizationId, id], onDelete: Cascade)
+  student      Student                @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  items        StudentClearanceItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, withdrawalId])
+  @@index([organizationId, studentId, status])
+  @@map("student_clearances")
+}
+
+model StudentClearanceItem {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  clearanceId    String    @map("clearance_id")
+  requirementId  String    @map("requirement_id")
+  nameEn         String    @map("name_en")
+  nameAr         String    @map("name_ar")
+  isRequired     Boolean   @default(true) @map("is_required")
+  source         String    @default("MANUAL")
+  status         String    @default("PENDING")
+  notes          String?
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  clearance    StudentClearance     @relation(fields: [organizationId, clearanceId], references: [organizationId, id], onDelete: Cascade)
+  requirement  ClearanceRequirement @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, clearanceId, requirementId])
+  @@unique([organizationId, id])
+  @@index([organizationId, clearanceId, status])
+  @@map("student_clearance_items")
+}
+
+/// Re-admission workflow. Completion uses the existing enrollment service and never creates
+/// a second permanent Student.
+model StudentReAdmission {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  studentId       String    @map("student_id")
+  withdrawalId    String    @map("withdrawal_id")
+  requestId       String?   @unique @map("request_id")
+  sectionId       String?   @map("section_id")
+  newEnrollmentId String?   @unique @map("new_enrollment_id")
+  status          String    @default("DRAFT")
+  reason          String
+  effectiveDate   DateTime  @map("effective_date")
+  rejectionReason String?   @map("rejection_reason")
+  requestedBy     String    @map("requested_by")
+  approvedBy      String?   @map("approved_by")
+  completedAt     DateTime? @map("completed_at")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student       Student                @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  withdrawal    StudentWithdrawal      @relation(fields: [organizationId, withdrawalId], references: [organizationId, id], onDelete: Restrict)
+  request       StudentAffairsRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  section       Section?               @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  newEnrollment StudentEnrollment?     @relation("ReAdmissionNewEnrollment", fields: [organizationId, newEnrollmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, requestId])
+  @@unique([organizationId, newEnrollmentId])
+  @@index([organizationId, branchId, status, createdAt])
+  @@index([organizationId, studentId, createdAt])
+  @@index([organizationId, withdrawalId, status])
+  @@map("student_re_admissions")
+}
+
+/// Bilingual official-document template. Bodies use {{placeholder}} tokens filled from verified
+/// student/enrollment data at issuance time.
+model OfficialDocumentTemplate {
+  id               String  @id @default(uuid())
+  organizationId   String  @map("organization_id")
+  code             String
+  nameEn           String  @map("name_en")
+  nameAr           String  @map("name_ar")
+  documentType     String  @map("document_type")
+  titleEn          String  @map("title_en")
+  titleAr          String  @map("title_ar")
+  bodyEn           String  @map("body_en")
+  bodyAr           String  @map("body_ar")
+  requiresApproval Boolean @default(true) @map("requires_approval")
+  isActive         Boolean @default(true) @map("is_active")
+  displayOrder     Int     @default(0) @map("display_order")
+  createdBy        String? @map("created_by")
+  updatedBy        String? @map("updated_by")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documents    OfficialDocument[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, displayOrder])
+  @@map("official_document_templates")
+}
+
+/// Issued official document. The snapshot is immutable source data used to reprint the PDF.
+model OfficialDocument {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  studentId        String    @map("student_id")
+  templateId       String    @map("template_id")
+  documentNumber   String    @map("document_number")
+  documentType     String    @map("document_type")
+  status           String    @default("ISSUED")
+  issueDate        DateTime  @map("issue_date")
+  issuedBy         String    @map("issued_by")
+  recipient        String?
+  destination      String?
+  snapshot         String
+  verificationCode String    @map("verification_code")
+  revokedAt        DateTime? @map("revoked_at")
+  revokedBy        String?   @map("revoked_by")
+  revocationReason String?   @map("revocation_reason")
+  reprintCount     Int       @default(0) @map("reprint_count")
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
+
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student                  @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  template     OfficialDocumentTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  events       OfficialDocumentEvent[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, documentNumber])
+  @@unique([organizationId, verificationCode])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, issueDate])
+  @@index([organizationId, studentId, issueDate])
+  @@map("official_documents")
+}
+
+/// Append-only issuance, reprint, and revocation history.
+model OfficialDocumentEvent {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  documentId     String  @map("document_id")
+  action         String
+  actorId        String  @map("actor_id")
+  note           String?
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  document     OfficialDocument @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, documentId, createdAt])
+  @@map("official_document_events")
+}
+
+/// Confidentiality-controlled administrative note. Content is never exposed to general reports.
+model StudentAdministrativeNote {
+  id              String  @id @default(uuid())
+  organizationId  String  @map("organization_id")
+  branchId        String  @map("branch_id")
+  studentId       String  @map("student_id")
+  category        String  @default("GENERAL")
+  title           String
+  content         String
+  confidentiality String  @default("NORMAL")
+  authorId        String  @map("author_id")
+  updatedBy       String? @map("updated_by")
+  isArchived      Boolean @default(false) @map("is_archived")
+
+  organization Organization                          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student                               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  attachments  StudentAdministrativeNoteAttachment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, studentId, createdAt])
+  @@index([organizationId, confidentiality, createdAt])
+  @@map("student_administrative_notes")
+}
+
+model StudentAdministrativeNoteAttachment {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  noteId         String @map("note_id")
+  attachmentId   String @map("attachment_id")
+  uploadedBy     String @map("uploaded_by")
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  note         StudentAdministrativeNote @relation(fields: [organizationId, noteId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment                @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, noteId, attachmentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, noteId, createdAt])
+  @@map("student_administrative_note_attachments")
+}
 
 /// Append-only audit trail for important local operations.
 model AuditLog {

@@ -4,7 +4,8 @@ A bilingual (Arabic and English), multi-branch school management platform for Ki
 Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
-> Task 009 academic structure + Task 010 student admission and enrollment.**
+> Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
+> affairs and records management.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
@@ -26,6 +27,35 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 011 delivers
+
+- Consolidated student affairs records that combine permanent student data, enrollment history,
+  guardians, admission applications, requests, transfers, withdrawals, re-admissions, official
+  documents, administrative notes, and audit activity.
+- Configurable administrative request types with controlled transitions from draft through review,
+  approval, completion, rejection, cancellation, and return for correction. Rejection requires a
+  reason and every transition is recorded in append-only history.
+- Section, grade, branch, and external-school transfers. Internal transfers complete
+  transactionally, preserve the previous enrollment as `TRANSFERRED`, and move section capacity.
+- Withdrawals with configurable clearance requirements. Finance and library items are manual because
+  those modules are not integrated; the UI and API do not claim automatic financial clearance.
+- Re-admission of a withdrawn student into a new enrollment without duplicating the student record.
+- Bilingual official certificates and letters generated from verified source snapshots. Documents
+  have a verification code, reprint counter, revocation reason, and append-only event history.
+- Confidentiality-controlled administrative notes. Restricted notes require the separate
+  `student-affairs.confidential.view` permission and are excluded from reports.
+- Branch-scoped reports and CSV export. CSV cells are escaped against formula injection.
+- Permission-checked service layer and REST routes under
+  `/api/v1/admin/student-affairs`, with CSRF and same-origin checks on writes.
+- Bilingual admin UI under `/{locale}/admin/student-affairs`: dashboard, records, record detail,
+  requests, request detail, transfers, withdrawals, re-admissions, certificates, notes, and reports.
+- Integration tests for the request, transfer, withdrawal, clearance, re-admission, document, note,
+  report, cross-branch isolation, and permission-gating paths.
+
+Task 011 does not implement finance, accounting, library clearance, attendance, examinations,
+grading rules, payroll, portals, cloud deployment, or offline synchronization. It stores no student
+health data. The module runs on the school network; it is not an offline-first client.
 
 ## What Task 010 delivers
 
@@ -315,6 +345,7 @@ appropriate permission. Unsafe cookie-authenticated routes require `x-csrf-token
 | `BACKUP_DIR`                   | No       | `../../SchoolData/backups`                 | Backup destination.                                                |
 | `BACKUP_RETENTION_DAYS`        | No       | `14`                                       | Old backup folders pruned after a successful backup.               |
 | `LOG_DIR`                      | No       | `../../SchoolData/logs`                    | Windows start-script log destination.                              |
+| `PDF_FONT_PATH`                | No       | auto-detect                                | TrueType font with Arabic glyphs for official document PDFs.       |
 
 Never commit `.env`, database files, uploads, backups, real passwords, or the bootstrap token. They
 are covered by `.gitignore`.
@@ -413,6 +444,7 @@ deployed. Do not document or claim a Docker run path that does not exist in the 
 - [Security audit logging](docs/security/security-audit-logging.md)
 - [Initial administrator setup](docs/security/initial-admin-setup.md)
 - [Security test results](docs/testing/security-test-results.md)
+- [Student affairs and records](docs/student-affairs/README.md)
 - [Windows installation](docs/deployment/windows-installation.md)
 - [LAN configuration](docs/deployment/lan-configuration.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)

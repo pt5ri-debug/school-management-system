@@ -25,6 +25,7 @@
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@react-pdf/renderer": "4.9.2",
     "@sms/i18n": "*",
     "@sms/shared": "*",
     "@sms/validation": "*",

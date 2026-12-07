@@ -170,6 +170,7 @@ export const studentStatusSchema = z
   .object({
     status: z.enum(STUDENT_STATUSES),
     reason: z.string().trim().max(2000).optional(),
+    effectiveDate: z.coerce.date().optional(),
   })
   .strict();
 
