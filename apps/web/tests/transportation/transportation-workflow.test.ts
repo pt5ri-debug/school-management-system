@@ -110,10 +110,10 @@ describe('transportation workflow', () => {
     const { createVehicle } = await import('@/lib/transportation/fleet');
     const { createTransportationStaff } = await import('@/lib/transportation/staff');
     const { createRoute, replaceRouteStops } = await import('@/lib/transportation/routes');
-    const { createSubscription, actOnSubscription } = await import('@/lib/transportation/subscriptions');
-    const { createTrip, actOnTrip, recordMovement, getTripReconciliation } = await import(
-      '@/lib/transportation/trips'
-    );
+    const { createSubscription, actOnSubscription } =
+      await import('@/lib/transportation/subscriptions');
+    const { createTrip, actOnTrip, recordMovement, getTripReconciliation } =
+      await import('@/lib/transportation/trips');
 
     await saveTransportationSettings(context, {
       branchId,
