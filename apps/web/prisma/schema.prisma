@@ -243,6 +243,41 @@ model Organization {
   payrollInputReferences    PayrollInputReference[]
   payrollPayments           PayrollPayment[]
 
+  procurementSettings      ProcurementSetting[]
+  suppliers                Supplier[]
+  supplierQuotations       SupplierQuotation[]
+  inventoryCategories      InventoryCategory[]
+  inventoryUnits           InventoryUnit[]
+  inventoryItems           InventoryItem[]
+  warehouses               Warehouse[]
+  inventoryStocks          InventoryStock[]
+  inventoryMovements       InventoryMovement[]
+  purchaseRequisitions     PurchaseRequisition[]
+  purchaseRequisitionLines PurchaseRequisitionLine[]
+  purchaseOrders           PurchaseOrder[]
+  purchaseOrderLines       PurchaseOrderLine[]
+  goodsReceipts            GoodsReceipt[]
+  goodsReceiptLines        GoodsReceiptLine[]
+  stockIssues              StockIssue[]
+  stockIssueLines          StockIssueLine[]
+  stockTransfers           StockTransfer[]
+  stockTransferLines       StockTransferLine[]
+  stockAdjustments         StockAdjustment[]
+  stockAdjustmentLines     StockAdjustmentLine[]
+  stockCountSessions       StockCountSession[]
+  stockCountLines          StockCountLine[]
+  fixedAssetCategories     FixedAssetCategory[]
+  fixedAssets              FixedAsset[]
+  fixedAssetAssignments    FixedAssetAssignment[]
+  fixedAssetMaintenance    FixedAssetMaintenance[]
+  fixedAssetAuditSessions  FixedAssetAuditSession[]
+  fixedAssetAuditLines     FixedAssetAuditLine[]
+  fixedAssetDisposals      FixedAssetDisposal[]
+  procurementEvents        ProcurementEvent[]
+  procurementDocuments     ProcurementDocument[]
+  warehouseLocations       WarehouseLocation[]
+  supplierQuotationLines   SupplierQuotationLine[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -398,6 +433,37 @@ model Branch {
   payrollPaymentBatches     PayrollPaymentBatch[]
   payslips                  Payslip[]
   payslipEvents             PayslipEvent[]
+
+  procurementSettings      ProcurementSetting[]
+  suppliers                Supplier[]
+  supplierQuotations       SupplierQuotation[]
+  warehouses               Warehouse[]
+  warehouseLocations       WarehouseLocation[]
+  inventoryStocks          InventoryStock[]
+  inventoryMovements       InventoryMovement[]
+  purchaseRequisitions     PurchaseRequisition[]
+  purchaseRequisitionLines PurchaseRequisitionLine[]
+  purchaseOrders           PurchaseOrder[]
+  purchaseOrderLines       PurchaseOrderLine[]
+  goodsReceipts            GoodsReceipt[]
+  goodsReceiptLines        GoodsReceiptLine[]
+  stockIssues              StockIssue[]
+  stockIssueLines          StockIssueLine[]
+  stockTransfers           StockTransfer[]
+  stockTransferLines       StockTransferLine[]
+  stockAdjustments         StockAdjustment[]
+  stockAdjustmentLines     StockAdjustmentLine[]
+  stockCountSessions       StockCountSession[]
+  stockCountLines          StockCountLine[]
+  fixedAssets              FixedAsset[]
+  fixedAssetAssignments    FixedAssetAssignment[]
+  fixedAssetMaintenance    FixedAssetMaintenance[]
+  fixedAssetAuditSessions  FixedAssetAuditSession[]
+  fixedAssetAuditLines     FixedAssetAuditLine[]
+  fixedAssetDisposals      FixedAssetDisposal[]
+  procurementEvents        ProcurementEvent[]
+  procurementDocuments     ProcurementDocument[]
+  supplierQuotationLines   SupplierQuotationLine[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, id])
@@ -1019,12 +1085,13 @@ model Attachment {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  hrEmployeeDocuments HrEmployeeDocument[]      @relation("HrEmployeeDocumentAttachment")
-  hrContractDocuments HrContractDocument[]      @relation("HrContractAttachment")
-  hrQualifications    HrEmployeeQualification[] @relation("HrQualificationAttachment")
-  hrCertifications    HrEmployeeCertification[] @relation("HrCertificationAttachment")
-  hrLeaveRequests     HrLeaveRequest[]          @relation("HrLeaveAttachment")
-  hrTrainingAttendees HrTrainingAttendee[]      @relation("HrTrainingAttachment")
+  hrEmployeeDocuments  HrEmployeeDocument[]      @relation("HrEmployeeDocumentAttachment")
+  hrContractDocuments  HrContractDocument[]      @relation("HrContractAttachment")
+  hrQualifications     HrEmployeeQualification[] @relation("HrQualificationAttachment")
+  hrCertifications     HrEmployeeCertification[] @relation("HrCertificationAttachment")
+  hrLeaveRequests      HrLeaveRequest[]          @relation("HrLeaveAttachment")
+  hrTrainingAttendees  HrTrainingAttendee[]      @relation("HrTrainingAttachment")
+  procurementDocuments ProcurementDocument[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
@@ -3969,6 +4036,7 @@ model TransportationVehicle {
   defaultRoutes    TransportationRoute[]                  @relation("RouteDefaultVehicle")
   staffAssignments TransportationStaffVehicleAssignment[]
   trips            TransportationTrip[]
+  fixedAssets      FixedAsset[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -4548,13 +4616,18 @@ model HrDepartment {
   createdBy         String  @map("created_by")
   updatedBy         String? @map("updated_by")
 
-  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  parent       HrDepartment?            @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  children     HrDepartment[]           @relation("HrDepartmentHierarchy")
-  employees    HrEmployee[]
-  contracts    HrContract[]
-  assignments  HrEmploymentAssignment[]
+  organization         Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  parent               HrDepartment?            @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  children             HrDepartment[]           @relation("HrDepartmentHierarchy")
+  employees            HrEmployee[]
+  contracts            HrContract[]
+  assignments          HrEmploymentAssignment[]
+  purchaseRequisitions PurchaseRequisition[]
+  stockIssues          StockIssue[]
+  fixedAssets          FixedAsset[]
+  assetAssignmentsFrom FixedAssetAssignment[]   @relation("AssetAssignmentPreviousDepartment")
+  assetAssignmentsTo   FixedAssetAssignment[]   @relation("AssetAssignmentNewDepartment")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -4895,44 +4968,51 @@ model HrEmployee {
   createdBy                String    @map("created_by")
   updatedBy                String?   @map("updated_by")
 
-  organization         Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch               Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  user                 User?                      @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
-  department           HrDepartment?              @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  jobTitle             HrJobTitle?                @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
-  jobGrade             HrJobGrade?                @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
-  employmentType       HrEmploymentType?          @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
-  employmentStatus     HrEmploymentStatus         @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
-  workSchedule         HrWorkSchedule?            @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
-  reportingManager     HrEmployee?                @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
-  directReports        HrEmployee[]               @relation("HrEmployeeManager")
-  statusHistory        HrEmployeeStatusHistory[]
-  assignments          HrEmploymentAssignment[]
-  contracts            HrContract[]
-  documents            HrEmployeeDocument[]
-  qualifications       HrEmployeeQualification[]
-  certifications       HrEmployeeCertification[]
-  employeeSkills       HrEmployeeSkill[]
-  notes                HrEmployeeNote[]
-  attendance           HrStaffAttendance[]
-  corrections          HrAttendanceCorrection[]
-  leaveBalances        HrLeaveBalance[]
-  leaveRequests        HrLeaveRequest[]
-  permissionRequests   HrPermissionRequest[]
-  evaluations          HrEvaluation[]
-  trainingAttendees    HrTrainingAttendee[]
-  trainingPlans        HrTrainingPlan[]
-  requests             HrEmployeeRequest[]
-  letters              HrHrLetter[]
-  teacherSubjects      HrTeacherSubject[]
-  teacherStages        HrTeacherStage[]
-  teacherAssignments   HrTeacherClassAssignment[]
-  documentAccessLogs   HrDocumentAccessLog[]
-  employeeSalaries     EmployeeSalary[]
-  employeeSalaryEvents EmployeeSalaryEvent[]
-  payrollEntries       PayrollEntry[]
-  payrollAdjustments   PayrollAdjustment[]
-  payslips             Payslip[]
+  organization          Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user                  User?                      @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  department            HrDepartment?              @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  jobTitle              HrJobTitle?                @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
+  jobGrade              HrJobGrade?                @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
+  employmentType        HrEmploymentType?          @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
+  employmentStatus      HrEmploymentStatus         @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
+  workSchedule          HrWorkSchedule?            @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
+  reportingManager      HrEmployee?                @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
+  directReports         HrEmployee[]               @relation("HrEmployeeManager")
+  statusHistory         HrEmployeeStatusHistory[]
+  assignments           HrEmploymentAssignment[]
+  contracts             HrContract[]
+  documents             HrEmployeeDocument[]
+  qualifications        HrEmployeeQualification[]
+  certifications        HrEmployeeCertification[]
+  employeeSkills        HrEmployeeSkill[]
+  notes                 HrEmployeeNote[]
+  attendance            HrStaffAttendance[]
+  corrections           HrAttendanceCorrection[]
+  leaveBalances         HrLeaveBalance[]
+  leaveRequests         HrLeaveRequest[]
+  permissionRequests    HrPermissionRequest[]
+  evaluations           HrEvaluation[]
+  trainingAttendees     HrTrainingAttendee[]
+  trainingPlans         HrTrainingPlan[]
+  requests              HrEmployeeRequest[]
+  letters               HrHrLetter[]
+  teacherSubjects       HrTeacherSubject[]
+  teacherStages         HrTeacherStage[]
+  teacherAssignments    HrTeacherClassAssignment[]
+  documentAccessLogs    HrDocumentAccessLog[]
+  employeeSalaries      EmployeeSalary[]
+  employeeSalaryEvents  EmployeeSalaryEvent[]
+  payrollEntries        PayrollEntry[]
+  payrollAdjustments    PayrollAdjustment[]
+  payslips              Payslip[]
+  warehousesResponsible Warehouse[]                @relation("WarehouseResponsible")
+  purchaseRequisitions  PurchaseRequisition[]      @relation("RequisitionRequester")
+  stockIssuesRequested  StockIssue[]               @relation("StockIssueRequester")
+  stockIssuesReceived   StockIssue[]               @relation("StockIssueReceiver")
+  fixedAssetsCustodian  FixedAsset[]               @relation("AssetCustodian")
+  assetAssignmentsFrom  FixedAssetAssignment[]     @relation("AssetAssignmentPreviousCustodian")
+  assetAssignmentsTo    FixedAssetAssignment[]     @relation("AssetAssignmentNewCustodian")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -6363,4 +6443,1075 @@ model PayslipEvent {
   @@unique([organizationId, id])
   @@index([organizationId, payslipId, createdAt])
   @@map("payslip_events")
+}
+
+// ---------------------------------------------------------------------------
+// Task 019: Procurement, inventory, warehouses, and fixed assets
+// ---------------------------------------------------------------------------
+
+model ProcurementSetting {
+  id                         String  @id @default(uuid())
+  organizationId             String  @map("organization_id")
+  branchId                   String  @map("branch_id")
+  currencyCode               String  @map("currency_code")
+  valuationMethod            String  @default("WEIGHTED_AVERAGE") @map("valuation_method")
+  requisitionPrefix          String  @default("REQ") @map("requisition_prefix")
+  quotationPrefix            String  @default("QUO") @map("quotation_prefix")
+  purchaseOrderPrefix        String  @default("PO") @map("purchase_order_prefix")
+  receiptPrefix              String  @default("GRN") @map("receipt_prefix")
+  issuePrefix                String  @default("ISS") @map("issue_prefix")
+  transferPrefix             String  @default("TRF") @map("transfer_prefix")
+  adjustmentPrefix           String  @default("ADJ") @map("adjustment_prefix")
+  stockCountPrefix           String  @default("CNT") @map("stock_count_prefix")
+  assetPrefix                String  @default("AST") @map("asset_prefix")
+  requireSeparateApprover    Boolean @default(true) @map("require_separate_approver")
+  allowPartialReceipts       Boolean @default(true) @map("allow_partial_receipts")
+  allowExcessReceipts        Boolean @default(false) @map("allow_excess_receipts")
+  allowNegativeStock         Boolean @default(false) @map("allow_negative_stock")
+  maxRequisitionValueMinor   Int?    @map("max_requisition_value_minor")
+  maxPurchaseOrderValueMinor Int?    @map("max_purchase_order_value_minor")
+  notes                      String?
+  createdBy                  String  @map("created_by")
+  updatedBy                  String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@map("procurement_settings")
+}
+
+model Supplier {
+  id                 String  @id @default(uuid())
+  organizationId     String  @map("organization_id")
+  branchId           String  @map("branch_id")
+  code               String
+  nameEn             String  @map("name_en")
+  nameAr             String  @map("name_ar")
+  contactPerson      String? @map("contact_person")
+  phone              String?
+  email              String?
+  address            String?
+  taxNumber          String? @map("tax_number")
+  registrationNumber String? @map("registration_number")
+  category           String?
+  paymentTerms       String? @map("payment_terms")
+  notes              String?
+  isActive           Boolean @default(true) @map("is_active")
+  createdBy          String  @map("created_by")
+  updatedBy          String? @map("updated_by")
+
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  quotations     SupplierQuotation[]
+  purchaseOrders PurchaseOrder[]
+  fixedAssets    FixedAsset[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("suppliers")
+}
+
+model InventoryCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  parentId       String? @map("parent_id")
+  itemType       String? @map("item_type")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent       InventoryCategory?  @relation("InventoryCategoryHierarchy", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict)
+  children     InventoryCategory[] @relation("InventoryCategoryHierarchy")
+  items        InventoryItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, parentId, isActive])
+  @@map("inventory_categories")
+}
+
+model InventoryUnit {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  items        InventoryItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("inventory_units")
+}
+
+model InventoryItem {
+  id                   String  @id @default(uuid())
+  organizationId       String  @map("organization_id")
+  code                 String
+  nameEn               String  @map("name_en")
+  nameAr               String  @map("name_ar")
+  categoryId           String  @map("category_id")
+  unitId               String  @map("unit_id")
+  description          String?
+  manufacturer         String?
+  model                String?
+  barcode              String?
+  trackingType         String  @default("CONSUMABLE") @map("tracking_type")
+  reorderLevel         Int     @default(0) @map("reorder_level")
+  maximumLevel         Int?    @map("maximum_level")
+  reorderQuantity      Int     @default(0) @map("reorder_quantity")
+  defaultUnitCostMinor Int     @default(0) @map("default_unit_cost_minor")
+  currencyCode         String? @map("currency_code")
+  isActive             Boolean @default(true) @map("is_active")
+  createdBy            String  @map("created_by")
+  updatedBy            String? @map("updated_by")
+
+  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category         InventoryCategory         @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  unit             InventoryUnit             @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Restrict)
+  stocks           InventoryStock[]
+  movements        InventoryMovement[]
+  requisitionLines PurchaseRequisitionLine[]
+  quotationLines   SupplierQuotationLine[]
+  orderLines       PurchaseOrderLine[]
+  receiptLines     GoodsReceiptLine[]
+  issueLines       StockIssueLine[]
+  transferLines    StockTransferLine[]
+  adjustmentLines  StockAdjustmentLine[]
+  countLines       StockCountLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, barcode])
+  @@unique([organizationId, id])
+  @@index([organizationId, categoryId, isActive])
+  @@index([organizationId, nameEn])
+  @@map("inventory_items")
+}
+
+model Warehouse {
+  id                    String  @id @default(uuid())
+  organizationId        String  @map("organization_id")
+  branchId              String  @map("branch_id")
+  code                  String
+  nameEn                String  @map("name_en")
+  nameAr                String  @map("name_ar")
+  location              String?
+  responsibleEmployeeId String? @map("responsible_employee_id")
+  status                String  @default("ACTIVE")
+  notes                 String?
+  createdBy             String  @map("created_by")
+  updatedBy             String? @map("updated_by")
+
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch              Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  responsibleEmployee HrEmployee?         @relation("WarehouseResponsible", fields: [organizationId, responsibleEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  locations           WarehouseLocation[]
+  stocks              InventoryStock[]
+  movementsFrom       InventoryMovement[] @relation("MovementSource")
+  movementsTo         InventoryMovement[] @relation("MovementDestination")
+  receipts            GoodsReceipt[]
+  issues              StockIssue[]
+  transfersFrom       StockTransfer[]     @relation("TransferSource")
+  transfersTo         StockTransfer[]     @relation("TransferDestination")
+  adjustments         StockAdjustment[]
+  countSessions       StockCountSession[]
+  fixedAssets         FixedAsset[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("warehouses")
+}
+
+model WarehouseLocation {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  warehouseId    String  @map("warehouse_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse    Warehouse           @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  movements    InventoryMovement[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, warehouseId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, warehouseId, isActive])
+  @@map("warehouse_locations")
+}
+
+model InventoryStock {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  warehouseId      String    @map("warehouse_id")
+  itemId           String    @map("item_id")
+  quantityOnHand   Int       @default(0) @map("quantity_on_hand")
+  quantityReserved Int       @default(0) @map("quantity_reserved")
+  totalValueMinor  Int       @default(0) @map("total_value_minor")
+  averageCostMinor Int       @default(0) @map("average_cost_minor")
+  lastMovementAt   DateTime? @map("last_movement_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse    Warehouse     @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  item         InventoryItem @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, warehouseId, itemId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, itemId])
+  @@index([organizationId, warehouseId])
+  @@map("inventory_stocks")
+}
+
+model InventoryMovement {
+  id                     String   @id @default(uuid())
+  organizationId         String   @map("organization_id")
+  branchId               String   @map("branch_id")
+  reference              String
+  movementType           String   @map("movement_type")
+  itemId                 String   @map("item_id")
+  direction              String
+  quantity               Int
+  sourceWarehouseId      String?  @map("source_warehouse_id")
+  destinationWarehouseId String?  @map("destination_warehouse_id")
+  locationId             String?  @map("location_id")
+  unitCostMinor          Int?     @map("unit_cost_minor")
+  totalCostMinor         Int?     @map("total_cost_minor")
+  currencyCode           String?  @map("currency_code")
+  exchangeRate           String?  @map("exchange_rate")
+  movementDate           DateTime @map("movement_date")
+  reason                 String?
+  status                 String   @default("POSTED")
+  relatedType            String?  @map("related_type")
+  relatedId              String?  @map("related_id")
+  reversalOfId           String?  @map("reversal_of_id")
+  createdBy              String   @map("created_by")
+
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  item                 InventoryItem      @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+  sourceWarehouse      Warehouse?         @relation("MovementSource", fields: [organizationId, sourceWarehouseId], references: [organizationId, id], onDelete: Restrict)
+  destinationWarehouse Warehouse?         @relation("MovementDestination", fields: [organizationId, destinationWarehouseId], references: [organizationId, id], onDelete: Restrict)
+  location             WarehouseLocation? @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, movementDate])
+  @@index([organizationId, itemId, movementDate])
+  @@index([organizationId, sourceWarehouseId, movementDate])
+  @@index([organizationId, destinationWarehouseId, movementDate])
+  @@map("inventory_movements")
+}
+
+model PurchaseRequisition {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  requestNumber        String    @map("request_number")
+  departmentId         String?   @map("department_id")
+  requestingEmployeeId String    @map("requesting_employee_id")
+  requestDate          DateTime  @map("request_date")
+  requiredDate         DateTime? @map("required_date")
+  justification        String?
+  priority             String    @default("NORMAL")
+  status               String    @default("DRAFT")
+  currencyCode         String    @map("currency_code")
+  estimatedTotalMinor  Int       @default(0) @map("estimated_total_minor")
+  approvedBy           String?   @map("approved_by")
+  approvedAt           DateTime? @map("approved_at")
+  rejectionReason      String?   @map("rejection_reason")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization       Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  department         HrDepartment?             @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  requestingEmployee HrEmployee                @relation("RequisitionRequester", fields: [organizationId, requestingEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  lines              PurchaseRequisitionLine[]
+  quotations         SupplierQuotation[]
+  purchaseOrder      PurchaseOrder?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, requestNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, requestDate])
+  @@map("purchase_requisitions")
+}
+
+model PurchaseRequisitionLine {
+  id                      String  @id @default(uuid())
+  organizationId          String  @map("organization_id")
+  branchId                String  @map("branch_id")
+  requisitionId           String  @map("requisition_id")
+  itemId                  String? @map("item_id")
+  description             String?
+  quantity                Int
+  estimatedUnitPriceMinor Int?    @map("estimated_unit_price_minor")
+  lineTotalMinor          Int     @default(0) @map("line_total_minor")
+  notes                   String?
+  sortOrder               Int     @default(0) @map("sort_order")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  requisition  PurchaseRequisition @relation(fields: [organizationId, requisitionId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem?      @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, requisitionId, sortOrder])
+  @@map("purchase_requisition_lines")
+}
+
+model SupplierQuotation {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  requisitionId       String?   @map("requisition_id")
+  supplierId          String    @map("supplier_id")
+  quotationReference  String    @map("quotation_reference")
+  quotationDate       DateTime  @map("quotation_date")
+  validUntil          DateTime? @map("valid_until")
+  currencyCode        String    @map("currency_code")
+  deliveryDays        Int?      @map("delivery_days")
+  paymentTerms        String?
+  additionalCostMinor Int       @default(0) @map("additional_cost_minor")
+  totalMinor          Int       @default(0) @map("total_minor")
+  status              String    @default("RECEIVED")
+  selectionReason     String?   @map("selection_reason")
+  selectedBy          String?   @map("selected_by")
+  selectedAt          DateTime? @map("selected_at")
+  notes               String?
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  requisition  PurchaseRequisition?    @relation(fields: [organizationId, requisitionId], references: [organizationId, id], onDelete: Restrict)
+  supplier     Supplier                @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  lines        SupplierQuotationLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, quotationReference])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, supplierId, quotationDate])
+  @@index([organizationId, requisitionId])
+  @@map("supplier_quotations")
+}
+
+model SupplierQuotationLine {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  quotationId    String  @map("quotation_id")
+  itemId         String? @map("item_id")
+  description    String?
+  quantity       Int
+  unitPriceMinor Int     @map("unit_price_minor")
+  lineTotalMinor Int     @map("line_total_minor")
+  notes          String?
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  quotation    SupplierQuotation @relation(fields: [organizationId, quotationId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem?    @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, quotationId])
+  @@map("supplier_quotation_lines")
+}
+
+model PurchaseOrder {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  poNumber            String    @map("po_number")
+  requisitionId       String?   @map("requisition_id")
+  quotationId         String?   @map("quotation_id")
+  supplierId          String    @map("supplier_id")
+  orderDate           DateTime  @map("order_date")
+  expectedDate        DateTime? @map("expected_date")
+  currencyCode        String    @map("currency_code")
+  subtotalMinor       Int       @default(0) @map("subtotal_minor")
+  discountMinor       Int       @default(0) @map("discount_minor")
+  additionalCostMinor Int       @default(0) @map("additional_cost_minor")
+  totalMinor          Int       @default(0) @map("total_minor")
+  paymentTerms        String?   @map("payment_terms")
+  deliveryAddress     String?   @map("delivery_address")
+  status              String    @default("DRAFT")
+  approvedBy          String?   @map("approved_by")
+  approvedAt          DateTime? @map("approved_at")
+  sentAt              DateTime? @map("sent_at")
+  closedAt            DateTime? @map("closed_at")
+  cancellationReason  String?   @map("cancellation_reason")
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  requisition  PurchaseRequisition? @relation(fields: [organizationId, requisitionId], references: [organizationId, id], onDelete: Restrict)
+  supplier     Supplier             @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  lines        PurchaseOrderLine[]
+  receipts     GoodsReceipt[]
+  fixedAssets  FixedAsset[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, poNumber])
+  @@unique([organizationId, requisitionId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, orderDate])
+  @@index([organizationId, supplierId, orderDate])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id               String  @id @default(uuid())
+  organizationId   String  @map("organization_id")
+  branchId         String  @map("branch_id")
+  purchaseOrderId  String  @map("purchase_order_id")
+  itemId           String  @map("item_id")
+  description      String?
+  orderedQuantity  Int     @map("ordered_quantity")
+  unitPriceMinor   Int     @map("unit_price_minor")
+  discountMinor    Int     @default(0) @map("discount_minor")
+  lineTotalMinor   Int     @map("line_total_minor")
+  receivedQuantity Int     @default(0) @map("received_quantity")
+  rejectedQuantity Int     @default(0) @map("rejected_quantity")
+  notes            String?
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder      @relation(fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Cascade)
+  item          InventoryItem      @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+  receiptLines  GoodsReceiptLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, purchaseOrderId])
+  @@index([organizationId, itemId])
+  @@map("purchase_order_lines")
+}
+
+model GoodsReceipt {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  receiptNumber   String    @map("receipt_number")
+  purchaseOrderId String    @map("purchase_order_id")
+  warehouseId     String    @map("warehouse_id")
+  receivedDate    DateTime  @map("received_date")
+  receivedBy      String    @map("received_by")
+  inspectedBy     String?   @map("inspected_by")
+  status          String    @default("DRAFT")
+  notes           String?
+  postedAt        DateTime? @map("posted_at")
+  postedBy        String?   @map("posted_by")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  purchaseOrder PurchaseOrder      @relation(fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Restrict)
+  warehouse     Warehouse          @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  lines         GoodsReceiptLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, receiptNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, purchaseOrderId, receivedDate])
+  @@index([organizationId, branchId, status])
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptLine {
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  branchId            String  @map("branch_id")
+  receiptId           String  @map("receipt_id")
+  purchaseOrderLineId String  @map("purchase_order_line_id")
+  itemId              String  @map("item_id")
+  orderedQuantity     Int     @map("ordered_quantity")
+  receivedQuantity    Int     @map("received_quantity")
+  acceptedQuantity    Int     @map("accepted_quantity")
+  rejectedQuantity    Int     @default(0) @map("rejected_quantity")
+  damagedQuantity     Int     @default(0) @map("damaged_quantity")
+  unitCostMinor       Int     @map("unit_cost_minor")
+  lineTotalMinor      Int     @default(0) @map("line_total_minor")
+  batchNumber         String? @map("batch_number")
+  serialNumber        String? @map("serial_number")
+  inspectionNotes     String? @map("inspection_notes")
+
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  receipt           GoodsReceipt      @relation(fields: [organizationId, receiptId], references: [organizationId, id], onDelete: Cascade)
+  purchaseOrderLine PurchaseOrderLine @relation(fields: [organizationId, purchaseOrderLineId], references: [organizationId, id], onDelete: Restrict)
+  item              InventoryItem     @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, receiptId])
+  @@map("goods_receipt_lines")
+}
+
+model StockIssue {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  issueNumber          String    @map("issue_number")
+  warehouseId          String    @map("warehouse_id")
+  departmentId         String?   @map("department_id")
+  requestingEmployeeId String    @map("requesting_employee_id")
+  purpose              String?
+  requiredDate         DateTime? @map("required_date")
+  status               String    @default("DRAFT")
+  approvedBy           String?   @map("approved_by")
+  approvedAt           DateTime? @map("approved_at")
+  issuedBy             String?   @map("issued_by")
+  issuedAt             DateTime? @map("issued_at")
+  receivingEmployeeId  String?   @map("receiving_employee_id")
+  acknowledgedAt       DateTime? @map("acknowledged_at")
+  rejectionReason      String?   @map("rejection_reason")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse          Warehouse        @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  department         HrDepartment?    @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  requestingEmployee HrEmployee       @relation("StockIssueRequester", fields: [organizationId, requestingEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  receivingEmployee  HrEmployee?      @relation("StockIssueReceiver", fields: [organizationId, receivingEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  lines              StockIssueLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, issueNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, requiredDate])
+  @@map("stock_issues")
+}
+
+model StockIssueLine {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  branchId          String  @map("branch_id")
+  issueId           String  @map("issue_id")
+  itemId            String  @map("item_id")
+  requestedQuantity Int     @map("requested_quantity")
+  approvedQuantity  Int     @default(0) @map("approved_quantity")
+  issuedQuantity    Int     @default(0) @map("issued_quantity")
+  notes             String?
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  issue        StockIssue    @relation(fields: [organizationId, issueId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, issueId, itemId])
+  @@index([organizationId, issueId])
+  @@map("stock_issue_lines")
+}
+
+model StockTransfer {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  transferNumber  String    @map("transfer_number")
+  fromWarehouseId String    @map("from_warehouse_id")
+  toWarehouseId   String    @map("to_warehouse_id")
+  status          String    @default("DRAFT")
+  requestedBy     String    @map("requested_by")
+  approvedBy      String?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  dispatchedBy    String?   @map("dispatched_by")
+  dispatchedAt    DateTime? @map("dispatched_at")
+  receivedBy      String?   @map("received_by")
+  receivedAt      DateTime? @map("received_at")
+  reason          String?
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization  Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  fromWarehouse Warehouse           @relation("TransferSource", fields: [organizationId, fromWarehouseId], references: [organizationId, id], onDelete: Restrict)
+  toWarehouse   Warehouse           @relation("TransferDestination", fields: [organizationId, toWarehouseId], references: [organizationId, id], onDelete: Restrict)
+  lines         StockTransferLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, transferNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("stock_transfers")
+}
+
+model StockTransferLine {
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  branchId            String  @map("branch_id")
+  transferId          String  @map("transfer_id")
+  itemId              String  @map("item_id")
+  quantity            Int
+  dispatchedQuantity  Int     @default(0) @map("dispatched_quantity")
+  receivedQuantity    Int     @default(0) @map("received_quantity")
+  discrepancyQuantity Int     @default(0) @map("discrepancy_quantity")
+  unitCostMinor       Int?    @map("unit_cost_minor")
+  notes               String?
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  transfer     StockTransfer @relation(fields: [organizationId, transferId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, transferId, itemId])
+  @@index([organizationId, transferId])
+  @@map("stock_transfer_lines")
+}
+
+model StockAdjustment {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  adjustmentNumber String    @map("adjustment_number")
+  warehouseId      String    @map("warehouse_id")
+  adjustmentType   String    @map("adjustment_type")
+  reason           String
+  status           String    @default("DRAFT")
+  approvedBy       String?   @map("approved_by")
+  approvedAt       DateTime? @map("approved_at")
+  postedBy         String?   @map("posted_by")
+  postedAt         DateTime? @map("posted_at")
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse    Warehouse             @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  lines        StockAdjustmentLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, adjustmentNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("stock_adjustments")
+}
+
+model StockAdjustmentLine {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  adjustmentId   String  @map("adjustment_id")
+  itemId         String  @map("item_id")
+  quantity       Int
+  unitCostMinor  Int?    @map("unit_cost_minor")
+  reason         String?
+  notes          String?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  adjustment   StockAdjustment @relation(fields: [organizationId, adjustmentId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem   @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, adjustmentId])
+  @@map("stock_adjustment_lines")
+}
+
+model StockCountSession {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  countNumber    String    @map("count_number")
+  warehouseId    String    @map("warehouse_id")
+  countDate      DateTime  @map("count_date")
+  status         String    @default("DRAFT")
+  countedBy      String?   @map("counted_by")
+  reviewedBy     String?   @map("reviewed_by")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  postedAt       DateTime? @map("posted_at")
+  notes          String?
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse    Warehouse        @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  lines        StockCountLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, countNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, countDate])
+  @@map("stock_count_sessions")
+}
+
+model StockCountLine {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  branchId          String  @map("branch_id")
+  sessionId         String  @map("session_id")
+  itemId            String  @map("item_id")
+  expectedQuantity  Int     @map("expected_quantity")
+  countedQuantity   Int?    @map("counted_quantity")
+  varianceQuantity  Int?    @map("variance_quantity")
+  discrepancyReason String? @map("discrepancy_reason")
+  reviewed          Boolean @default(false)
+  notes             String?
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  session      StockCountSession @relation(fields: [organizationId, sessionId], references: [organizationId, id], onDelete: Cascade)
+  item         InventoryItem     @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, sessionId, itemId])
+  @@unique([organizationId, id])
+  @@index([organizationId, sessionId])
+  @@map("stock_count_lines")
+}
+
+model FixedAssetCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assets       FixedAsset[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("fixed_asset_categories")
+}
+
+model FixedAsset {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  assetNumber          String    @map("asset_number")
+  nameEn               String    @map("name_en")
+  nameAr               String    @map("name_ar")
+  categoryId           String    @map("category_id")
+  manufacturer         String?
+  model                String?
+  serialNumber         String?   @map("serial_number")
+  acquisitionDate      DateTime  @map("acquisition_date")
+  acquisitionCostMinor Int       @map("acquisition_cost_minor")
+  currencyCode         String    @map("currency_code")
+  supplierId           String?   @map("supplier_id")
+  purchaseOrderId      String?   @map("purchase_order_id")
+  warehouseId          String?   @map("warehouse_id")
+  location             String?
+  departmentId         String?   @map("department_id")
+  custodianEmployeeId  String?   @map("custodian_employee_id")
+  condition            String    @default("GOOD")
+  operationalStatus    String    @default("IN_USE") @map("operational_status")
+  warrantyStart        DateTime? @map("warranty_start")
+  warrantyEnd          DateTime? @map("warranty_end")
+  notes                String?
+  vehicleId            String?   @map("vehicle_id")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category          FixedAssetCategory      @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  supplier          Supplier?               @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  purchaseOrder     PurchaseOrder?          @relation(fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Restrict)
+  warehouse         Warehouse?              @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  department        HrDepartment?           @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  custodianEmployee HrEmployee?             @relation("AssetCustodian", fields: [organizationId, custodianEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  vehicle           TransportationVehicle?  @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+  assignments       FixedAssetAssignment[]
+  maintenance       FixedAssetMaintenance[]
+  auditLines        FixedAssetAuditLine[]
+  disposals         FixedAssetDisposal[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, assetNumber])
+  @@unique([organizationId, serialNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, operationalStatus])
+  @@index([organizationId, categoryId])
+  @@index([organizationId, custodianEmployeeId])
+  @@map("fixed_assets")
+}
+
+model FixedAssetAssignment {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  assetId              String    @map("asset_id")
+  assignmentType       String    @map("assignment_type")
+  previousCustodianId  String?   @map("previous_custodian_id")
+  newCustodianId       String?   @map("new_custodian_id")
+  previousLocation     String?   @map("previous_location")
+  newLocation          String?   @map("new_location")
+  previousDepartmentId String?   @map("previous_department_id")
+  newDepartmentId      String?   @map("new_department_id")
+  effectiveDate        DateTime  @map("effective_date")
+  reason               String?
+  approvedBy           String?   @map("approved_by")
+  approvedAt           DateTime? @map("approved_at")
+  acknowledgedBy       String?   @map("acknowledged_by")
+  acknowledgedAt       DateTime? @map("acknowledged_at")
+  createdBy            String    @map("created_by")
+
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  asset              FixedAsset    @relation(fields: [organizationId, assetId], references: [organizationId, id], onDelete: Restrict)
+  previousCustodian  HrEmployee?   @relation("AssetAssignmentPreviousCustodian", fields: [organizationId, previousCustodianId], references: [organizationId, id], onDelete: Restrict)
+  newCustodian       HrEmployee?   @relation("AssetAssignmentNewCustodian", fields: [organizationId, newCustodianId], references: [organizationId, id], onDelete: Restrict)
+  previousDepartment HrDepartment? @relation("AssetAssignmentPreviousDepartment", fields: [organizationId, previousDepartmentId], references: [organizationId, id], onDelete: Restrict)
+  newDepartment      HrDepartment? @relation("AssetAssignmentNewDepartment", fields: [organizationId, newDepartmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, assetId, effectiveDate])
+  @@map("fixed_asset_assignments")
+}
+
+model FixedAssetMaintenance {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  assetId         String    @map("asset_id")
+  maintenanceType String    @map("maintenance_type")
+  status          String    @default("REQUESTED")
+  requestDate     DateTime  @map("request_date")
+  workPerformed   String?   @map("work_performed")
+  serviceProvider String?   @map("service_provider")
+  costMinor       Int?      @map("cost_minor")
+  currencyCode    String?   @map("currency_code")
+  startDate       DateTime? @map("start_date")
+  completionDate  DateTime? @map("completion_date")
+  nextServiceDate DateTime? @map("next_service_date")
+  warrantyClaim   Boolean   @default(false) @map("warranty_claim")
+  notes           String?
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  asset        FixedAsset   @relation(fields: [organizationId, assetId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, assetId, requestDate])
+  @@index([organizationId, branchId, status])
+  @@map("fixed_asset_maintenance")
+}
+
+model FixedAssetAuditSession {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  auditNumber    String    @map("audit_number")
+  auditDate      DateTime  @map("audit_date")
+  status         String    @default("DRAFT")
+  notes          String?
+  createdBy      String    @map("created_by")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  postedAt       DateTime? @map("posted_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  lines        FixedAssetAuditLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, auditNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, auditDate])
+  @@map("fixed_asset_audit_sessions")
+}
+
+model FixedAssetAuditLine {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  branchId         String   @map("branch_id")
+  sessionId        String   @map("session_id")
+  assetId          String   @map("asset_id")
+  expectedStatus   String?  @map("expected_status")
+  expectedLocation String?  @map("expected_location")
+  actualStatus     String?  @map("actual_status")
+  actualLocation   String?  @map("actual_location")
+  present          Boolean?
+  variance         String?
+  notes            String?
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  session      FixedAssetAuditSession @relation(fields: [organizationId, sessionId], references: [organizationId, id], onDelete: Cascade)
+  asset        FixedAsset             @relation(fields: [organizationId, assetId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, sessionId, assetId])
+  @@unique([organizationId, id])
+  @@index([organizationId, sessionId])
+  @@map("fixed_asset_audit_lines")
+}
+
+model FixedAssetDisposal {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  assetId        String    @map("asset_id")
+  disposalNumber String    @map("disposal_number")
+  reason         String
+  disposalDate   DateTime  @map("disposal_date")
+  disposalMethod String    @map("disposal_method")
+  proceedsMinor  Int?      @map("proceeds_minor")
+  currencyCode   String?   @map("currency_code")
+  status         String    @default("PENDING_APPROVAL")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  notes          String?
+  createdBy      String    @map("created_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  asset        FixedAsset   @relation(fields: [organizationId, assetId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, disposalNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, assetId, disposalDate])
+  @@index([organizationId, branchId, status])
+  @@map("fixed_asset_disposals")
+}
+
+model ProcurementEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  fromStatus     String?  @map("from_status")
+  toStatus       String?  @map("to_status")
+  reason         String?
+  actorId        String   @map("actor_id")
+  details        String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, entityType, entityId, createdAt])
+  @@index([organizationId, branchId, createdAt])
+  @@map("procurement_events")
+}
+
+model ProcurementDocument {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  attachmentId   String   @map("attachment_id")
+  documentType   String   @map("document_type")
+  notes          String?
+  uploadedBy     String   @map("uploaded_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, entityType, entityId, attachmentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, entityType, entityId])
+  @@map("procurement_documents")
 }

@@ -2,6 +2,7 @@ import { transportationEn } from './transportation';
 import { libraryEn } from './library';
 import { hrEn } from './hr';
 import { payrollEn } from './payroll';
+import { procurementEn } from './procurement';
 
 export const en = {
   meta: {
@@ -1113,6 +1114,7 @@ export const en = {
     transportation: transportationEn,
     hr: hrEn,
     payroll: payrollEn,
+    procurement: procurementEn,
     attendance: {
       nav: {
         overview: 'Attendance',
