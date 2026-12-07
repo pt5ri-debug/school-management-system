@@ -242,7 +242,29 @@ one active academic year per organization. Section capacity is positive and cann
 
 No student health, medical, custody, biometric, or financial columns are stored.
 
-## 11.4 Task 013 Phase 1b organization and currency settings
+## 11.4 Task 012 attendance tables
+
+Daily attendance uses nine tables. `mode` is `DAILY`; `PERIOD` is reserved for a future approved
+timetable model and is rejected by the service.
+
+| Table                                | Key columns                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `attendance_configurations`          | `id`, `organization_id`, `branch_id`, `mode`, `school_start_time`, `school_end_time`, `late_threshold_minutes`, `early_departure_threshold_minutes`, `require_complete_register`, `allow_reopen`, repeated/consecutive absence thresholds, guardian notification flags, `updated_by`; unique per branch.                                                 |
+| `attendance_registers`               | `id`, `organization_id`, `branch_id`, `academic_year_id`, `grade_id`, `section_id`, `attendance_date`, `mode`, `status`, `is_exception`, `exception_reason`, `expected_count`, `recorded_count`, `version`, submit/finalize/reopen actor and timestamp fields, `reopen_reason`, `created_by`, `updated_by`; unique per section, date, and mode.          |
+| `attendance_records`                 | `id`, `organization_id`, `branch_id`, `academic_year_id`, `grade_id`, `section_id`, `register_id`, `student_id`, `enrollment_id`, `attendance_date`, `mode`, `status`, arrival/early-departure times, late/early-leave minutes, `remarks`, `recorded_by`, `recorded_at`, `updated_by`, `version`; unique per register/student and per student/date/mode. |
+| `attendance_record_history`          | `id`, `organization_id`, `record_id`, `change_type`, from/to status, from/to arrival time, from/to early-departure time, `reason`, `actor_id`, `created_at`; append-only.                                                                                                                                                                                |
+| `attendance_register_status_history` | `id`, `organization_id`, `register_id`, optional `from_status`, `to_status`, `reason`, `actor_id`, `created_at`; append-only.                                                                                                                                                                                                                            |
+| `attendance_excuses`                 | `id`, `organization_id`, `branch_id`, `student_id`, optional `enrollment_id`, optional `attendance_record_id`, `date_from`, `date_to`, `category`, `source`, `reason`, `status`, submit/review/decision fields, `rejection_reason`, `version`, `created_by`, `updated_by`.                                                                               |
+| `attendance_excuse_documents`        | `id`, `organization_id`, `excuse_id`, `attachment_id`, `uploaded_by`, `created_at`; unique per excuse and attachment.                                                                                                                                                                                                                                    |
+| `attendance_excuse_status_history`   | `id`, `organization_id`, `excuse_id`, optional `from_status`, `to_status`, `comment`, `actor_id`, `created_at`; append-only.                                                                                                                                                                                                                             |
+| `attendance_notifications`           | `id`, `organization_id`, optional `branch_id`, `user_id`, optional `student_id`, `type`, English/Arabic title and body, optional `entity_type`/`entity_id`, `dedupe_key`, `status`, `read_at`, `created_at`; unique per user and dedupe key.                                                                                                             |
+
+Register status is `OPEN`, `IN_PROGRESS`, `SUBMITTED`, `FINALIZED`, or `REOPENED`. Record status is
+`NOT_RECORDED`, `PRESENT`, `ABSENT`, `LATE`, `EXCUSED`, or `EARLY_LEAVE`. Excuse status is
+`SUBMITTED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, or `RETURNED_FOR_CORRECTION`. No health,
+medical, biometric, or custody data is stored.
+
+## 11.5 Task 013 Phase 1b organization and currency settings
 
 Phase 1b adds no new configuration table. It adds the `organization.manage` and
 `organization.currency.manage` permissions and uses the existing `organizations` and
@@ -261,7 +283,7 @@ Phase 1b adds no new configuration table. It adds the `organization.manage` and
 Existing organizations are backfilled with their base currency enabled. Currency settings are
 configuration only; no monetary transaction is stored in Phase 1b.
 
-## 11.5 Task 013 examination tables
+## 11.6 Task 013 examination tables
 
 | Table                   | Key columns                                                                                                                                                                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
