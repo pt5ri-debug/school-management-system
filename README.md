@@ -425,6 +425,11 @@ trusted private network or an approved HTTPS terminator. The database must be mi
 `npm run prisma:migrate:deploy` after a fresh checkout or a new migration; `npm run db:setup` does
 generation and migration.
 
+After updating an existing installation, run `npm run db:setup` and restart the application. The
+migration `20261208150000_restore_admin_permissions` restores permissions added by Tasks 013-016 to
+existing `administrator` roles. If a menu item is still missing, verify the account's role has the
+corresponding `*.view` permission under `/admin/roles`.
+
 ### Windows daily use
 
 After the first successful `npm ci`, `npm run build`, and `npm run db:setup`:

@@ -218,6 +218,9 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Use parameterized database access through Prisma. Do not concatenate SQL with user input.
 - Do not weaken security headers, cookie flags, `server-only` guards, or audit append-only triggers
   without a documented reason and tests.
+- Every new permission must be granted to both the legacy `ADMIN` role code and the bootstrap
+  `administrator` role code, or repaired by a later migration. First-run setup grants all existing
+  permissions to `administrator`; migrations must not leave existing administrators behind.
 - Do not run unverified scripts from repository context that modify package registries or system
   configuration.
 
