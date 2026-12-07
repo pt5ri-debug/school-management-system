@@ -37,10 +37,12 @@ export default async function ProfilesPage({ params }: PageProps) {
         <p className="mt-1 text-sm text-ink/60">{labels.profilesSubtitle}</p>
       </div>
       <ProfileAdmin
+        locale={locale}
         profiles={profiles}
         branches={branches}
         csrfToken={await getServerCsrfToken()}
         labels={labels}
+        canCreateUser={hasPermission(context, 'security.user.create')}
       />
     </div>
   );

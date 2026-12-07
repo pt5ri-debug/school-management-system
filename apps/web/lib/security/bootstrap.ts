@@ -87,6 +87,21 @@ export async function bootstrapFirstAdministrator(
         },
       }));
 
+    await tx.organizationCurrency.upsert({
+      where: {
+        organizationId_currencyCode: {
+          organizationId: organization.id,
+          currencyCode: currency.code,
+        },
+      },
+      create: {
+        organizationId: organization.id,
+        currencyCode: currency.code,
+        isEnabled: true,
+      },
+      update: { isEnabled: true },
+    });
+
     const stages: Array<{ id: string }> = [];
     for (const stage of DEFAULT_EDUCATIONAL_STAGES) {
       stages.push(

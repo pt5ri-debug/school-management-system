@@ -16,6 +16,7 @@ export function UserCreateForm({
   branches,
   profiles,
   labels,
+  initialProfileId,
 }: {
   locale: Locale;
   csrfToken: string | null;
@@ -23,6 +24,7 @@ export function UserCreateForm({
   branches: BranchOption[];
   profiles: ProfileOption[];
   labels: Dictionary['admin']['userAdmin'];
+  initialProfileId?: string;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -171,6 +173,7 @@ export function UserCreateForm({
         {labels.profile}
         <select
           name="personProfileId"
+          defaultValue={initialProfileId ?? ''}
           className="mt-1 w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm"
         >
           <option value="">{labels.none}</option>

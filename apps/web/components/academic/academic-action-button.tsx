@@ -9,12 +9,16 @@ export function AcademicActionButton({
   label,
   confirmMessage,
   variant = 'neutral',
+  method = 'POST',
+  body,
 }: {
   endpoint: string;
   csrfToken: string | null;
   label: string;
   confirmMessage?: string;
   variant?: 'neutral' | 'danger';
+  method?: 'POST' | 'PATCH';
+  body?: Record<string, unknown>;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -26,8 +30,12 @@ export function AcademicActionButton({
     setError(null);
     try {
       const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'x-csrf-token': csrfToken ?? '' },
+        method,
+        headers: {
+          'x-csrf-token': csrfToken ?? '',
+          ...(body ? { 'content-type': 'application/json' } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
       });
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { message?: string } | null;

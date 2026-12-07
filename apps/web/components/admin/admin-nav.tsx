@@ -8,6 +8,7 @@ export function AdminNav({
   admissionLabels,
   affairsLabels,
   attendanceLabels,
+  examLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -28,6 +29,8 @@ export function AdminNav({
   canViewAttendanceExcuses,
   canViewAttendanceReports,
   canManageAttendanceSettings,
+  canViewExams,
+  canManageExamSettings,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
@@ -35,6 +38,7 @@ export function AdminNav({
   admissionLabels: Dictionary['admin']['admissions'];
   affairsLabels: Dictionary['admin']['studentAffairs'];
   attendanceLabels: Dictionary['admin']['attendance'];
+  examLabels: Dictionary['admin']['exams'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -55,6 +59,8 @@ export function AdminNav({
   canViewAttendanceExcuses: boolean;
   canViewAttendanceReports: boolean;
   canManageAttendanceSettings: boolean;
+  canViewExams: boolean;
+  canManageExamSettings: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -104,6 +110,10 @@ export function AdminNav({
       : []),
     ...(canManageAttendanceSettings
       ? [{ href: `/${locale}/admin/attendance/settings`, label: attendanceLabels.nav.settings }]
+      : []),
+    ...(canViewExams ? [{ href: `/${locale}/admin/exams`, label: examLabels.nav.overview }] : []),
+    ...(canManageExamSettings
+      ? [{ href: `/${locale}/admin/exams/settings`, label: examLabels.nav.settings }]
       : []),
     ...(canViewAffairsRecords
       ? [

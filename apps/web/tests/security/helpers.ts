@@ -77,6 +77,13 @@ export async function createOrganization(
       baseCurrencyCode: 'USD',
     },
   });
+  await prisma.organizationCurrency.create({
+    data: {
+      organizationId: organization.id,
+      currencyCode: 'USD',
+      isEnabled: true,
+    },
+  });
   const branch = await prisma.branch.create({
     data: {
       organizationId: organization.id,

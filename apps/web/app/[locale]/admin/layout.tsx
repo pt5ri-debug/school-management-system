@@ -61,6 +61,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         admissionLabels={dictionary.admin.admissions}
         affairsLabels={dictionary.admin.studentAffairs}
         attendanceLabels={dictionary.admin.attendance}
+        examLabels={dictionary.admin.exams}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -94,6 +95,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         ])}
         canViewAttendanceReports={hasPermission(context, 'attendance.report.view')}
         canManageAttendanceSettings={hasPermission(context, 'attendance.settings.manage')}
+        canViewExams={hasPermission(context, 'exam.view')}
+        canManageExamSettings={hasPermission(context, 'exam.settings.manage')}
       />
       {children}
     </section>

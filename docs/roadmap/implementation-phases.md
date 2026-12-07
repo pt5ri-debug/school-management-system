@@ -131,27 +131,28 @@ Explicitly not delivered: student enrollment, attendance, examinations, grading 
 generation, finance, accounting, payroll, portals, cloud, replication, or synchronization. Working
 days are configuration only.
 
-## Phase 1b — Remaining business configuration and onboarding
+## Phase 1b — Remaining business configuration and onboarding (Task 013, complete)
 
 **Goal:** complete the configuration surfaces that remain outside Task 009.
 
-Candidate scope:
+Delivered:
 
-- Branch time-zone configuration and organization identity editing.
-- Currency setup screens for enabled currencies, precision, and rounding policy.
-- User onboarding for administrators, staff, teachers, parents, and students as business modules
-  require them.
-- Replace any remaining Phase 0 "system" audit actor with the authenticated principal.
-- Permission tests for each new configuration action, including horizontal privilege escalation
-  across branches.
+- Organization identity editing for English/Arabic names, default locale, and time zone.
+- Branch time-zone configuration with nullable inheritance from the organization.
+- Currency setup screens for the base currency, enabled currencies, precision (0–4), and rounding
+  policy. The base currency cannot be disabled and every enabled code must be a supported ISO 4217
+  currency.
+- Organization-wide settings require all-branch access; branch-scoped users cannot change them.
+- Authenticated audit events for organization and currency changes.
+- Bilingual settings screens with RTL/LTR layout.
+- Integration tests for settings reads/writes, base-currency protection, and cross-branch denial.
 
-Exit criteria:
+Explicitly not delivered:
 
-- No unauthenticated access to tenant data.
-- Every query is scoped by authenticated organization/branch permissions.
-- Audit events identify the actor.
-- Setup screens work in Arabic and English with correct direction.
-- Security review completed.
+- User onboarding for teachers, parents, and students. Account categories and profile links exist,
+  but audience-specific onboarding follows the business modules that give each audience data.
+- Currency precision by transaction type, exchange-rate selection, and financial transaction
+  snapshots. These remain finance-phase decisions.
 
 ## Phase 2 — Student admission and enrollment (Task 010, complete)
 
@@ -209,22 +210,35 @@ Exit criteria met for daily attendance: policy is branch configuration, correcti
 history, and working-day/calendar behavior is tested. Period attendance remains a future decision
 after an approved timetable model.
 
-## Phase 4 — Examinations and grading
+## Phase 4 — Examinations and grading (Task 013, complete)
 
 **Goal:** assessment structure and results, with school-approved grading rules.
 
-Candidate scope:
+Delivered:
 
-- Assessment types, terms, mark entry, grade scales, pass/fail rules.
-- Report cards and transcript generation.
-- Moderation/correction workflow with audit.
-- Arabic/English report templates and RTL layout.
+- Organization-wide subjects and grading scales with non-overlapping percentage bands in basis
+  points (0–10000).
+- One exam per section, academic year, and code; optional term and grading scale.
+- Draft → published → closed lifecycle with authorized reopening and a mandatory correction reason.
+- Per-subject maximum and optional configured pass mark; marks are stored as exact integer
+  hundredths, never floating point.
+- Per-student marks with absence, optimistic version checks, append-only mark history, and
+  append-only status history.
+- Grade labels computed from the configured scale. No pass/fail, promotion, or report-card rule is
+  invented.
+- Result summaries and CSV export with exact scores, percentages in basis points, and missing/absent
+  indicators.
+- Branch-scoped access, organization-wide settings restricted to all-branch actors, audit events,
+  REST route handlers, bilingual admin pages, and integration tests.
 
-Exit criteria:
+Explicitly not delivered:
 
-- Grading, promotion, and rounding rules are approved by the school/jurisdiction.
-- Mark changes are audited.
-- Reports are reproducible from stored data.
+- Official pass/fail, promotion, retention, rank, or transcript rules. A configured pass mark is
+  displayed only as a comparison and does not decide promotion.
+- Report-card templates, printing, parent/student result portals, and external delivery.
+- Moderation by a second marker, appeals, or jurisdiction-specific grading policy.
+- Weighted assessments, rubrics, competency frameworks, or period/timetable integration.
+- Offline synchronization or automatic cloud mirroring.
 
 ## Phase 5 — Finance and accounting foundation
 

@@ -49,6 +49,13 @@ The migration seeds these global permission rows:
 | `guardian.view`, `guardian.manage` | guardian              | view, manage                  |
 | `enrollment.*`                     | enrollment            | view, create, update          |
 | `admission.settings.manage`        | admission.settings    | manage                        |
+| `organization.manage`              | organization          | manage                        |
+| `organization.currency.manage`     | organization.currency | manage                        |
+| `exam.settings.manage`             | exam.settings         | manage                        |
+| `exam.view`, `exam.manage`         | exam                  | view, manage                  |
+| `exam.mark.create/update`          | exam.mark             | create, update                |
+| `exam.publish`, `exam.correction`  | exam                  | manage, update                |
+| `exam.report.view`                 | exam.report           | view                          |
 
 `academic.*.view` permissions are read-only. Organization-wide academic writes also require
 `all_branches`; branch-scoped writes require `UserBranchAccess` to the target branch. The `manage`
@@ -135,7 +142,19 @@ subset of the actor's permissions.
 | `PATCH /api/v1/admin/academic/calendar/:id`                | `academic.calendar.update`                                    |
 | `POST /api/v1/admin/academic/calendar/:id/archive`         | `academic.calendar.archive`                                   |
 | `GET/PUT /api/v1/admin/academic/settings`                  | `academic.calendar.view` / `academic.settings.manage`         |
-| `GET /api/v1/admin/academic/organization`                  | `organization.view`                                           |
+| `GET/PATCH /api/v1/admin/academic/organization`            | `organization.view` / `organization.manage`                   |
+| `GET/PUT /api/v1/admin/configuration/currencies`           | `organization.view` / `organization.currency.manage`          |
+| `GET/POST /api/v1/admin/exams`                             | `exam.view` / `exam.manage`                                   |
+| `GET/PATCH /api/v1/admin/exams/:id`                        | `exam.view` / `exam.manage`                                   |
+| `POST /api/v1/admin/exams/:id/subjects`                    | `exam.manage`                                                 |
+| `PUT /api/v1/admin/exams/:id/marks`                        | `exam.mark.create` / `exam.mark.update`                       |
+| `POST /api/v1/admin/exams/:id/publish`                     | `exam.publish`                                                |
+| `POST /api/v1/admin/exams/:id/close`                       | `exam.publish`                                                |
+| `POST /api/v1/admin/exams/:id/reopen`                      | `exam.correction`                                             |
+| `GET /api/v1/admin/exams/:id/results`                      | `exam.report.view`                                            |
+| `GET/POST /api/v1/admin/exams/settings/subjects`           | `exam.settings.manage`                                        |
+| `GET/POST /api/v1/admin/exams/settings/grading-scales`     | `exam.settings.manage`                                        |
+| `POST /api/v1/admin/exams/settings/grading-bands`          | `exam.settings.manage`                                        |
 | `GET/POST /api/v1/admin/admissions`                        | `admission.application.view` / `admission.application.create` |
 | `GET/PATCH /api/v1/admin/admissions/:id`                   | `admission.application.view` / `admission.application.update` |
 | `POST /api/v1/admin/admissions/:id/submit`                 | `admission.application.submit`                                |

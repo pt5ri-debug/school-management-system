@@ -208,6 +208,25 @@ points, zero, and values longer than 40 characters. The application still must:
   events, decisions, student status history, and transfers are history records and are not updated
   in place.
 
+## 10.4 Task 013 examination constraints
+
+- `subjects` and `grading_scales` are unique per organization code, English name, and Arabic name.
+- `grading_scale_bands` is unique per scale and minimum basis point. A CHECK enforces
+  `min_basis_points >= 0`, `max_basis_points <= 10000`, and `min <= max`. The service also rejects
+  overlapping bands inside a scale.
+- `exams` is unique per organization, section, academic year, and code. Composite foreign keys keep
+  branch, year, section, term, grading scale, and actor references inside the organization. A CHECK
+  limits `status` to `DRAFT`, `PUBLISHED`, or `CLOSED` and `version` to at least 1.
+- `exam_subjects` is unique per exam and subject. A CHECK requires `max_mark_centi > 0` and an
+  optional `pass_mark_centi` between 0 and the maximum.
+- `exam_marks` is unique per exam subject and student. A CHECK requires a non-negative score and
+  rejects an absent mark that also carries a score. `version` is at least 1.
+- `exam_mark_history` and `exam_status_history` are append-only; triggers reject updates and
+  deletes. A CHECK limits change types and status values.
+- A trigger rejects deletes from `exam_marks`; corrections must be recorded as updates plus history.
+- Marks are written only while the exam is `DRAFT`; the service enforces the lifecycle and
+  optimistic version check. Cross-branch access is enforced in application code.
+
 ## 11. What is not enforced
 
 - Cross-branch authorization roles are enforced in application code plus composite foreign keys;
@@ -217,6 +236,9 @@ points, zero, and values longer than 40 characters. The application still must:
 - Payment idempotency and allocation balance: no invoice/payment tables exist yet.
 - Overlapping exchange-rate intervals: no approved business policy yet; application validation and
   tests must be added with the finance module.
-- Admission, student, and enrollment status transitions are enforced in application code, not by a
-  database state-machine trigger. Unknown status strings are rejected by validation/CHECK constraints.
+- Admission, student, enrollment, exam, and mark status transitions are enforced in application code,
+  not by a database state-machine trigger. Unknown status strings are rejected by validation/CHECK
+  constraints.
+- Official pass/fail, promotion, retention, rank, report-card, and transcript rules are not enforced
+  because no such rule has been approved.
 - Backup encryption: not implemented.

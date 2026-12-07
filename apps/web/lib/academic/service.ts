@@ -23,6 +23,7 @@ import type {
   updateClassroomSchema,
   updateEducationalStageSchema,
   updateGradeSchema,
+  updateOrganizationSchema,
   updateSectionSchema,
 } from './schemas';
 import type { z } from 'zod';
@@ -45,6 +46,7 @@ type UpdateSectionInput = z.infer<typeof updateSectionSchema>;
 type CreateCalendarEventInput = z.infer<typeof createCalendarEventSchema>;
 type UpdateCalendarEventInput = z.infer<typeof updateCalendarEventSchema>;
 type UpdateAcademicSettingsInput = z.infer<typeof updateAcademicSettingsSchema>;
+type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 export interface ListQuery {
   search?: string;
@@ -484,6 +486,44 @@ export async function getOrganization(context: AuthContext): Promise<Organizatio
   };
 }
 
+export async function updateOrganization(
+  context: AuthContext,
+  input: UpdateOrganizationInput,
+): Promise<OrganizationView> {
+  requirePermission(context, 'organization.manage');
+  requireAllBranches(context);
+  try {
+    await withSqliteRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const updated = await tx.organization.update({
+          where: { id: context.user.organizationId },
+          data: {
+            nameEn: input.nameEn,
+            nameAr: input.nameAr,
+            defaultLocale: input.defaultLocale,
+            timeZone: input.timeZone,
+          },
+        });
+        await recordAuditEvent(tx, {
+          organizationId: context.user.organizationId,
+          actorType: 'user',
+          actorId: context.user.id,
+          action: SECURITY_AUDIT_ACTIONS.organizationUpdated,
+          entityType: 'Organization',
+          entityId: updated.id,
+          details: {
+            defaultLocale: updated.defaultLocale,
+            timeZone: updated.timeZone,
+          },
+        });
+      }),
+    );
+    return getOrganization(context);
+  } catch (error) {
+    handleWriteError(error, 'The organization could not be updated');
+  }
+}
+
 export async function listBranches(context: AuthContext): Promise<BranchView[]> {
   requirePermission(context, 'branch.view');
   const branches = await withSqliteRetry(() =>
@@ -578,6 +618,7 @@ export async function createBranch(
             code: input.code,
             nameEn: input.nameEn,
             nameAr: input.nameAr,
+            timeZone: input.timeZone ?? null,
             phone: input.phone ?? null,
             email: input.email ?? null,
             addressEn: input.addressEn ?? null,
@@ -668,6 +709,7 @@ export async function updateBranch(
             code: input.code,
             nameEn: input.nameEn,
             nameAr: input.nameAr,
+            timeZone: input.timeZone,
             phone: input.phone,
             email: input.email,
             addressEn: input.addressEn,

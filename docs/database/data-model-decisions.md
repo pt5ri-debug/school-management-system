@@ -48,10 +48,12 @@ Phase 0 models only foundation configuration and local operations:
 | `LoginAttempt`         | Append-only authentication attempt log.                                     |
 | `PasswordResetToken`   | One-time local reset token stored as a hash.                                |
 
-Student, guardian, staff, attendance, examination, finance, accounting, payroll, and portal tables
-are intentionally absent. Do not add them without an approved phase. Task 006 added the
-foundation-level `ExchangeRate` configuration table; Task 007 adds identity, RBAC, session, login
-attempt, and password-reset tables. It does not add finance workflows or business modules.
+Tasks 009–012 add academic structure, admission/enrollment, student-affairs, and daily attendance
+tables. Task 013 adds organization/currency settings permissions plus subject, grading-scale,
+exam, mark, and append-only history tables. Finance, accounting, payroll, report-card snapshots,
+transcripts, and portal tables remain absent. Do not add them without an approved phase. Task 006
+added the foundation-level `ExchangeRate` configuration table; Task 007 adds identity, RBAC, session,
+login-attempt, and password-reset tables.
 
 ## 3. Organization and branch scoping
 
@@ -380,6 +382,57 @@ accept only `DAILY`.
 - No health data is stored. Excuse reasons are short administrative explanations, not medical
   records. Period attendance, legal absence rules, and jurisdiction-specific thresholds remain
   deferred decisions.
+
+## 12.6 Task 013 Phase 1b settings and examination model
+
+### 12.6.1 Organization and currency settings
+
+Phase 1b adds no table. It adds `organization.manage` and `organization.currency.manage`
+permissions and writes through the existing `organizations` and `organization_currencies` tables.
+The service validates the default locale, time zone, ISO 4217 codes, precision 0–4, and the fixed
+rounding modes. The base currency must be enabled and cannot be removed from the organization's
+enabled list. Organization-wide writes require `allBranches`; a branch-scoped user cannot change
+organization or currency settings.
+
+### 12.6.2 Subjects and grading
+
+`Subject` and `GradingScale` are organization-wide because the same subject catalog and scale can be
+used by multiple branches. Both are soft-deactivated, not deleted. `GradingScaleBand` stores a
+percentage range in basis points (0–10000), a bilingual label, and display order. The service rejects
+overlaps; the migration adds a CHECK for range validity and `min <= max`.
+
+Bands are a school decision. The implementation does not infer pass/fail, promotion, retention, or
+rank from a band. An exam subject can carry an optional configured pass mark for display and
+comparison only.
+
+### 12.6.3 Exams and marks
+
+An `Exam` is branch-scoped through its section. It stores the organization, branch, academic year,
+section, optional term, optional grading scale, code, bilingual names, assessment type, exam date,
+status, version, and actor/timestamp fields. Code is unique per organization, section, and academic
+year. The service verifies that the term belongs to the exam academic year and the grading scale
+belongs to the organization.
+
+Marks use integer hundredths (`score_centi`, `max_mark_centi`, `pass_mark_centi`). This avoids
+floating-point storage and matches the precision strategy planned for future money fields without
+pretending that marks are currency. `ExamMark` stores one row per exam subject and student, with
+absence, optional remarks, optimistic version, and actor fields. `ExamSubject.max_mark_centi` must be
+positive; a pass mark cannot exceed it. The database adds CHECK constraints for these rules and for
+absence/score consistency.
+
+Status lifecycle is `DRAFT → PUBLISHED → CLOSED`. Publishing and closing require
+`exam.publish`; reopening requires `exam.correction` and a reason. Every transition appends to
+`ExamStatusHistory`. Marks can be written only while the exam is `DRAFT`; updates use the client's
+expected version, and every entry or correction appends to `ExamMarkHistory`. SQLite triggers reject
+updates/deletes on both history tables and deletes on `exam_marks`.
+
+### 12.6.4 Results
+
+Results are computed from stored marks and the selected grading scale at read time. Totals include
+only entered, non-absent subjects; missing subjects are reported separately. Percentages use basis
+points. This makes a result reproducible from stored marks and scale bands, but it is not a report
+card or transcript. Official report-card layout, promotion rules, and transcript rules remain
+deferred decisions.
 
 ## 13. Deferred decisions
 

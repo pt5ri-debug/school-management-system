@@ -3,6 +3,7 @@ import {
   branchScopeSchema,
   createDecimalStringSchema,
   decimalStringSchema,
+  ianaTimeZoneSchema,
   isSupportedIso4217Currency,
   iso4217CurrencyCodeSchema,
   localeSchema,
@@ -15,6 +16,15 @@ describe('locale schema', () => {
     expect(localeSchema.parse('ar')).toBe('ar');
     expect(localeSchema.parse('en')).toBe('en');
     expect(localeSchema.safeParse('fr').success).toBe(false);
+  });
+});
+
+describe('IANA time zone schema', () => {
+  it('accepts IANA zones and rejects invalid names', () => {
+    expect(ianaTimeZoneSchema.parse('Asia/Riyadh')).toBe('Asia/Riyadh');
+    expect(ianaTimeZoneSchema.parse('UTC')).toBe('UTC');
+    expect(ianaTimeZoneSchema.safeParse('Mars/Olympus').success).toBe(false);
+    expect(ianaTimeZoneSchema.safeParse('').success).toBe(false);
   });
 });
 

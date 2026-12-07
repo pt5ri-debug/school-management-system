@@ -98,6 +98,14 @@ model Organization {
   attendanceExcuseDocuments            AttendanceExcuseDocument[]
   attendanceExcuseStatusHistory        AttendanceExcuseStatusHistory[]
   attendanceNotifications              AttendanceNotification[]
+  subjects                             Subject[]
+  gradingScales                        GradingScale[]
+  gradingScaleBands                    GradingScaleBand[]
+  exams                                Exam[]
+  examSubjects                         ExamSubject[]
+  examMarks                            ExamMark[]
+  examMarkHistory                      ExamMarkHistory[]
+  examStatusHistory                    ExamStatusHistory[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -169,6 +177,8 @@ model Branch {
   attendanceRecords              AttendanceRecord[]
   attendanceExcuses              AttendanceExcuse[]
   attendanceNotifications        AttendanceNotification[]
+  exams                          Exam[]
+  examMarks                      ExamMark[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -211,6 +221,7 @@ model AcademicYear {
   studentEnrollments    StudentEnrollment[]
   attendanceRegisters   AttendanceRegister[]
   attendanceRecords     AttendanceRecord[]
+  exams                 Exam[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -264,6 +275,7 @@ model AcademicTerm {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   academicYear AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  exams        Exam[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -363,6 +375,7 @@ model Section {
   studentReAdmissions StudentReAdmission[]
   attendanceRegisters AttendanceRegister[]
   attendanceRecords   AttendanceRecord[]
+  exams               Exam[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -488,36 +501,40 @@ model User {
   lockedUntil        DateTime? @map("locked_until")
   lastLoginAt        DateTime? @map("last_login_at")
 
-  organization                 Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  defaultBranch                Branch?                        @relation("DefaultBranch", fields: [organizationId, defaultBranchId], references: [organizationId, id], onDelete: Restrict)
-  personProfile                PersonProfile?                 @relation("UserProfile", fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
-  roles                        UserRole[]
-  branchAccess                 UserBranchAccess[]
-  sessions                     Session[]
-  passwordResetTokens          PasswordResetToken[]
-  admissionApplicationsCreated AdmissionApplication[]         @relation("AdmissionApplicationCreatedBy")
-  admissionApplicationsUpdated AdmissionApplication[]         @relation("AdmissionApplicationUpdatedBy")
-  admissionApplicationsDecided AdmissionApplication[]         @relation("AdmissionApplicationDecidedBy")
-  studentsCreated              Student[]                      @relation("StudentCreatedBy")
-  guardiansCreated             Guardian[]                     @relation("GuardianCreatedBy")
-  admissionDocumentsUploaded   AdmissionApplicationDocument[] @relation("AdmissionDocumentUploadedBy")
-  admissionDocumentsReviewed   AdmissionApplicationDocument[] @relation("AdmissionDocumentReviewedBy")
-  admissionDecisions           AdmissionDecision[]            @relation("AdmissionDecisionBy")
-  admissionEvents              AdmissionApplicationEvent[]    @relation("AdmissionEventActor")
-  studentStatusChanges         StudentStatusHistory[]         @relation("StudentStatusChangedBy")
-  studentEnrollmentsCreated    StudentEnrollment[]            @relation("StudentEnrollmentCreatedBy")
-  enrollmentTransfers          EnrollmentTransfer[]           @relation("EnrollmentTransferBy")
-  attendanceConfigurationsUpdated AttendanceConfiguration[]  @relation("AttendanceConfigurationUpdatedBy")
-  attendanceRegistersCreated   AttendanceRegister[]           @relation("AttendanceRegisterCreatedBy")
-  attendanceRegistersUpdated   AttendanceRegister[]           @relation("AttendanceRegisterUpdatedBy")
-  attendanceRegistersSubmitted AttendanceRegister[]           @relation("AttendanceRegisterSubmittedBy")
-  attendanceRegistersFinalized AttendanceRegister[]           @relation("AttendanceRegisterFinalizedBy")
-  attendanceRegistersReopened  AttendanceRegister[]           @relation("AttendanceRegisterReopenedBy")
-  attendanceRecordsRecorded    AttendanceRecord[]             @relation("AttendanceRecordRecordedBy")
-  attendanceRecordsUpdated     AttendanceRecord[]             @relation("AttendanceRecordUpdatedBy")
-  attendanceExcusesSubmitted   AttendanceExcuse[]             @relation("AttendanceExcuseSubmittedBy")
-  attendanceExcusesReviewed    AttendanceExcuse[]             @relation("AttendanceExcuseReviewedBy")
-  attendanceNotifications      AttendanceNotification[]
+  organization                    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  defaultBranch                   Branch?                        @relation("DefaultBranch", fields: [organizationId, defaultBranchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile                   PersonProfile?                 @relation("UserProfile", fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
+  roles                           UserRole[]
+  branchAccess                    UserBranchAccess[]
+  sessions                        Session[]
+  passwordResetTokens             PasswordResetToken[]
+  admissionApplicationsCreated    AdmissionApplication[]         @relation("AdmissionApplicationCreatedBy")
+  admissionApplicationsUpdated    AdmissionApplication[]         @relation("AdmissionApplicationUpdatedBy")
+  admissionApplicationsDecided    AdmissionApplication[]         @relation("AdmissionApplicationDecidedBy")
+  studentsCreated                 Student[]                      @relation("StudentCreatedBy")
+  guardiansCreated                Guardian[]                     @relation("GuardianCreatedBy")
+  admissionDocumentsUploaded      AdmissionApplicationDocument[] @relation("AdmissionDocumentUploadedBy")
+  admissionDocumentsReviewed      AdmissionApplicationDocument[] @relation("AdmissionDocumentReviewedBy")
+  admissionDecisions              AdmissionDecision[]            @relation("AdmissionDecisionBy")
+  admissionEvents                 AdmissionApplicationEvent[]    @relation("AdmissionEventActor")
+  studentStatusChanges            StudentStatusHistory[]         @relation("StudentStatusChangedBy")
+  studentEnrollmentsCreated       StudentEnrollment[]            @relation("StudentEnrollmentCreatedBy")
+  enrollmentTransfers             EnrollmentTransfer[]           @relation("EnrollmentTransferBy")
+  attendanceConfigurationsUpdated AttendanceConfiguration[]      @relation("AttendanceConfigurationUpdatedBy")
+  attendanceRegistersCreated      AttendanceRegister[]           @relation("AttendanceRegisterCreatedBy")
+  attendanceRegistersUpdated      AttendanceRegister[]           @relation("AttendanceRegisterUpdatedBy")
+  attendanceRegistersSubmitted    AttendanceRegister[]           @relation("AttendanceRegisterSubmittedBy")
+  attendanceRegistersFinalized    AttendanceRegister[]           @relation("AttendanceRegisterFinalizedBy")
+  attendanceRegistersReopened     AttendanceRegister[]           @relation("AttendanceRegisterReopenedBy")
+  attendanceRecordsRecorded       AttendanceRecord[]             @relation("AttendanceRecordRecordedBy")
+  attendanceRecordsUpdated        AttendanceRecord[]             @relation("AttendanceRecordUpdatedBy")
+  attendanceExcusesSubmitted      AttendanceExcuse[]             @relation("AttendanceExcuseSubmittedBy")
+  attendanceExcusesReviewed       AttendanceExcuse[]             @relation("AttendanceExcuseReviewedBy")
+  attendanceNotifications         AttendanceNotification[]
+  examsCreated                    Exam[]                         @relation("ExamCreatedBy")
+  examsUpdated                    Exam[]                         @relation("ExamUpdatedBy")
+  examMarksEntered                ExamMark[]                     @relation("ExamMarkEnteredBy")
+  examMarksUpdated                ExamMark[]                     @relation("ExamMarkUpdatedBy")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -842,23 +859,24 @@ model Student {
   photoAttachmentId String?  @map("photo_attachment_id")
   createdBy         String   @map("created_by")
 
-  organization        Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch              Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  personProfile       PersonProfile               @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
-  photoAttachment     Attachment?                 @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser       User                        @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  applications        AdmissionApplication[]
-  statusHistory       StudentStatusHistory[]
-  enrollments         StudentEnrollment[]
-  affairsRequests     StudentAffairsRequest[]
-  affairsTransfers    StudentTransfer[]
-  affairsWithdrawals  StudentWithdrawal[]
-  affairsReAdmissions StudentReAdmission[]
-  officialDocuments   OfficialDocument[]
-  administrativeNotes StudentAdministrativeNote[]
-  attendanceRecords   AttendanceRecord[]
-  attendanceExcuses   AttendanceExcuse[]
+  organization            Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                  Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile           PersonProfile               @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
+  photoAttachment         Attachment?                 @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser           User                        @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  applications            AdmissionApplication[]
+  statusHistory           StudentStatusHistory[]
+  enrollments             StudentEnrollment[]
+  affairsRequests         StudentAffairsRequest[]
+  affairsTransfers        StudentTransfer[]
+  affairsWithdrawals      StudentWithdrawal[]
+  affairsReAdmissions     StudentReAdmission[]
+  officialDocuments       OfficialDocument[]
+  administrativeNotes     StudentAdministrativeNote[]
+  attendanceRecords       AttendanceRecord[]
+  attendanceExcuses       AttendanceExcuse[]
   attendanceNotifications AttendanceNotification[]
+  examMarks               ExamMark[]
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -1080,22 +1098,23 @@ model StudentEnrollment {
   notes          String?
   createdBy      String   @map("created_by")
 
-  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch            Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  student           Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  application       AdmissionApplication? @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Restrict)
-  academicYear      AcademicYear          @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  stage             EducationalStage      @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
-  grade             Grade                 @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  section           Section               @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser     User                  @relation("StudentEnrollmentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  transfersFrom     EnrollmentTransfer[]  @relation("TransferFromEnrollment")
-  transfersTo       EnrollmentTransfer[]  @relation("TransferToEnrollment")
+  organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student            Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  application        AdmissionApplication? @relation(fields: [organizationId, applicationId], references: [organizationId, id], onDelete: Restrict)
+  academicYear       AcademicYear          @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  stage              EducationalStage      @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  grade              Grade                 @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section            Section               @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser      User                  @relation("StudentEnrollmentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  transfersFrom      EnrollmentTransfer[]  @relation("TransferFromEnrollment")
+  transfersTo        EnrollmentTransfer[]  @relation("TransferToEnrollment")
   affairsWithdrawals StudentWithdrawal[]
-  affairsTransfer   StudentTransfer[]
-  reAdmission       StudentReAdmission?   @relation("ReAdmissionNewEnrollment")
-  attendanceRecords AttendanceRecord[]
-  attendanceExcuses AttendanceExcuse[]
+  affairsTransfer    StudentTransfer[]
+  reAdmission        StudentReAdmission?   @relation("ReAdmissionNewEnrollment")
+  attendanceRecords  AttendanceRecord[]
+  attendanceExcuses  AttendanceExcuse[]
+  examMarks          ExamMark[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1618,7 +1637,6 @@ model StudentAdministrativeNoteAttachment {
   @@map("student_administrative_note_attachments")
 }
 
-
 /// Branch-level attendance policy. Daily attendance is the only supported mode in Task 012;
 /// PERIOD remains a reserved value until a timetable model is approved.
 model AttendanceConfiguration {
@@ -1678,16 +1696,16 @@ model AttendanceRegister {
   createdBy       String    @map("created_by")
   updatedBy       String?   @map("updated_by")
 
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch          Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  academicYear    AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  grade           Grade        @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  section         Section      @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser   User         @relation("AttendanceRegisterCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  updatedByUser   User?        @relation("AttendanceRegisterUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
-  submittedByUser User?        @relation("AttendanceRegisterSubmittedBy", fields: [organizationId, submittedBy], references: [organizationId, id], onDelete: Restrict)
-  finalizedByUser User?        @relation("AttendanceRegisterFinalizedBy", fields: [organizationId, finalizedBy], references: [organizationId, id], onDelete: Restrict)
-  reopenedByUser  User?        @relation("AttendanceRegisterReopenedBy", fields: [organizationId, reopenedBy], references: [organizationId, id], onDelete: Restrict)
+  organization    Organization                      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch          Branch                            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear    AcademicYear                      @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  grade           Grade                             @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section         Section                           @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser   User                              @relation("AttendanceRegisterCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser   User?                             @relation("AttendanceRegisterUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  submittedByUser User?                             @relation("AttendanceRegisterSubmittedBy", fields: [organizationId, submittedBy], references: [organizationId, id], onDelete: Restrict)
+  finalizedByUser User?                             @relation("AttendanceRegisterFinalizedBy", fields: [organizationId, finalizedBy], references: [organizationId, id], onDelete: Restrict)
+  reopenedByUser  User?                             @relation("AttendanceRegisterReopenedBy", fields: [organizationId, reopenedBy], references: [organizationId, id], onDelete: Restrict)
   records         AttendanceRecord[]
   statusHistory   AttendanceRegisterStatusHistory[]
 
@@ -1726,16 +1744,16 @@ model AttendanceRecord {
   updatedBy          String?   @map("updated_by")
   version            Int       @default(1)
 
-  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  academicYear   AcademicYear       @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  grade          Grade              @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
-  section        Section            @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
-  register       AttendanceRegister @relation(fields: [organizationId, registerId], references: [organizationId, id], onDelete: Cascade)
-  student        Student            @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  enrollment     StudentEnrollment  @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
-  recordedByUser User?              @relation("AttendanceRecordRecordedBy", fields: [organizationId, recordedBy], references: [organizationId, id], onDelete: Restrict)
-  updatedByUser  User?              @relation("AttendanceRecordUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear   AcademicYear              @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  grade          Grade                     @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section        Section                   @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  register       AttendanceRegister        @relation(fields: [organizationId, registerId], references: [organizationId, id], onDelete: Cascade)
+  student        Student                   @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  enrollment     StudentEnrollment         @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
+  recordedByUser User?                     @relation("AttendanceRecordRecordedBy", fields: [organizationId, recordedBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser  User?                     @relation("AttendanceRecordUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
   excuses        AttendanceExcuse[]
   history        AttendanceRecordHistory[]
 
@@ -1750,7 +1768,6 @@ model AttendanceRecord {
   @@index([organizationId, sectionId, attendanceDate])
   @@map("attendance_records")
 }
-
 
 /// Append-only record-level change history, including corrections after reopening.
 model AttendanceRecordHistory {
@@ -1795,7 +1812,6 @@ model AttendanceRegisterStatusHistory {
   @@map("attendance_register_status_history")
 }
 
-
 /// Absence excuse. The attendance status remains ABSENT; approval is tracked separately.
 model AttendanceExcuse {
   id                 String    @id @default(uuid())
@@ -1821,13 +1837,13 @@ model AttendanceExcuse {
   createdBy          String    @map("created_by")
   updatedBy          String?   @map("updated_by")
 
-  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch           Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  student          Student             @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  enrollment       StudentEnrollment?  @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
-  attendanceRecord AttendanceRecord?   @relation(fields: [organizationId, attendanceRecordId], references: [organizationId, id], onDelete: Restrict)
-  submittedByUser  User                @relation("AttendanceExcuseSubmittedBy", fields: [organizationId, submittedBy], references: [organizationId, id], onDelete: Restrict)
-  reviewerUser     User?               @relation("AttendanceExcuseReviewedBy", fields: [organizationId, reviewerId], references: [organizationId, id], onDelete: Restrict)
+  organization     Organization                    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch           Branch                          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student          Student                         @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  enrollment       StudentEnrollment?              @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
+  attendanceRecord AttendanceRecord?               @relation(fields: [organizationId, attendanceRecordId], references: [organizationId, id], onDelete: Restrict)
+  submittedByUser  User                            @relation("AttendanceExcuseSubmittedBy", fields: [organizationId, submittedBy], references: [organizationId, id], onDelete: Restrict)
+  reviewerUser     User?                           @relation("AttendanceExcuseReviewedBy", fields: [organizationId, reviewerId], references: [organizationId, id], onDelete: Restrict)
   documents        AttendanceExcuseDocument[]
   statusHistory    AttendanceExcuseStatusHistory[]
 
@@ -1878,7 +1894,6 @@ model AttendanceExcuseStatusHistory {
   @@index([organizationId, excuseId, createdAt])
   @@map("attendance_excuse_status_history")
 }
-
 
 /// Internal in-app notification. No external delivery provider is used.
 model AttendanceNotification {
@@ -1932,4 +1947,221 @@ model AuditLog {
   @@index([branchId, createdAt])
   @@index([entityType, entityId, createdAt])
   @@map("audit_logs")
+}
+
+/// Organization-wide subject catalog. Subjects are configuration, not legal curriculum rules.
+model Subject {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  examSubjects ExamSubject[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, nameEn])
+  @@unique([organizationId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("subjects")
+}
+
+/// Organization-wide grading scale. Bands are configured by the school; no pass/fail rule is inferred.
+model GradingScale {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  bands        GradingScaleBand[]
+  exams        Exam[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, nameEn])
+  @@unique([organizationId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("grading_scales")
+}
+
+/// Percentage band in basis points (0..10000). Bands must not overlap inside a scale.
+model GradingScaleBand {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  gradingScaleId String @map("grading_scale_id")
+  labelEn        String @map("label_en")
+  labelAr        String @map("label_ar")
+  minBasisPoints Int    @map("min_basis_points")
+  maxBasisPoints Int    @map("max_basis_points")
+  displayOrder   Int    @default(0) @map("display_order")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  gradingScale GradingScale @relation(fields: [organizationId, gradingScaleId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, gradingScaleId, minBasisPoints])
+  @@unique([organizationId, id])
+  @@index([organizationId, gradingScaleId, displayOrder])
+  @@map("grading_scale_bands")
+}
+
+/// One assessment for one section. Status lifecycle is DRAFT -> PUBLISHED -> CLOSED.
+model Exam {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  academicYearId String    @map("academic_year_id")
+  sectionId      String    @map("section_id")
+  termId         String?   @map("term_id")
+  gradingScaleId String?   @map("grading_scale_id")
+  code           String
+  nameEn         String    @map("name_en")
+  nameAr         String    @map("name_ar")
+  assessmentType String    @map("assessment_type")
+  examDate       DateTime  @map("exam_date")
+  status         String    @default("DRAFT")
+  version        Int       @default(1)
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+  publishedBy    String?   @map("published_by")
+  publishedAt    DateTime? @map("published_at")
+  closedBy       String?   @map("closed_by")
+  closedAt       DateTime? @map("closed_at")
+  reopenReason   String?   @map("reopen_reason")
+
+  organization  Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear  AcademicYear        @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  section       Section             @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  term          AcademicTerm?       @relation(fields: [organizationId, termId], references: [organizationId, id], onDelete: Restrict)
+  gradingScale  GradingScale?       @relation(fields: [organizationId, gradingScaleId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser User                @relation("ExamCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?               @relation("ExamUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  subjects      ExamSubject[]
+  marks         ExamMark[]
+  statusHistory ExamStatusHistory[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, sectionId, academicYearId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, academicYearId, status])
+  @@index([organizationId, sectionId, examDate])
+  @@map("exams")
+}
+
+/// Subject offering inside an exam. Marks are stored as integer hundredths, never floats.
+model ExamSubject {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  examId         String @map("exam_id")
+  subjectId      String @map("subject_id")
+  maxMarkCenti   Int    @map("max_mark_centi")
+  passMarkCenti  Int?   @map("pass_mark_centi")
+  displayOrder   Int    @default(0) @map("display_order")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  exam         Exam         @relation(fields: [organizationId, examId], references: [organizationId, id], onDelete: Cascade)
+  subject      Subject      @relation(fields: [organizationId, subjectId], references: [organizationId, id], onDelete: Restrict)
+  marks        ExamMark[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, examId, subjectId])
+  @@unique([organizationId, id])
+  @@index([organizationId, subjectId])
+  @@map("exam_subjects")
+}
+
+/// Per-student mark for one exam subject. score_centi is null until entered; absence is explicit.
+model ExamMark {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  examId         String  @map("exam_id")
+  examSubjectId  String  @map("exam_subject_id")
+  studentId      String  @map("student_id")
+  enrollmentId   String  @map("enrollment_id")
+  scoreCenti     Int?    @map("score_centi")
+  isAbsent       Boolean @default(false) @map("is_absent")
+  remarks        String?
+  version        Int     @default(1)
+  enteredBy      String  @map("entered_by")
+  updatedBy      String? @map("updated_by")
+
+  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  exam          Exam              @relation(fields: [organizationId, examId], references: [organizationId, id], onDelete: Cascade)
+  examSubject   ExamSubject       @relation(fields: [organizationId, examSubjectId], references: [organizationId, id], onDelete: Cascade)
+  student       Student           @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  enrollment    StudentEnrollment @relation(fields: [organizationId, enrollmentId], references: [organizationId, id], onDelete: Restrict)
+  enteredByUser User              @relation("ExamMarkEnteredBy", fields: [organizationId, enteredBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?             @relation("ExamMarkUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  history       ExamMarkHistory[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, examSubjectId, studentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, examId, studentId])
+  @@index([organizationId, branchId, examId])
+  @@map("exam_marks")
+}
+
+/// Append-only mark history. SQLite triggers reject updates and deletes.
+model ExamMarkHistory {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  examMarkId     String   @map("exam_mark_id")
+  changeType     String   @map("change_type")
+  fromScoreCenti Int?     @map("from_score_centi")
+  toScoreCenti   Int?     @map("to_score_centi")
+  fromIsAbsent   Boolean? @map("from_is_absent")
+  toIsAbsent     Boolean? @map("to_is_absent")
+  reason         String?
+  actorId        String   @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  examMark     ExamMark     @relation(fields: [organizationId, examMarkId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, examMarkId, createdAt])
+  @@map("exam_mark_history")
+}
+
+/// Append-only exam lifecycle history.
+model ExamStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  examId         String  @map("exam_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  reason         String?
+  actorId        String  @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  exam         Exam         @relation(fields: [organizationId, examId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, examId, createdAt])
+  @@map("exam_status_history")
 }

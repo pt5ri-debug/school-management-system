@@ -243,6 +243,24 @@ Task 010 reuses the same organization and branch boundary:
 - Role permissions never widen branch scope. Holding `admission.application.approve` does not grant
   access to another branch.
 
+### 5.6 Examination scoping
+
+Task 013 adds organization-wide and branch-scoped assessment configuration:
+
+- Subjects and grading scales are organization-wide. Writes require `exam.settings.manage` and
+  all-branch access; reads require `exam.settings.manage` or `exam.view`.
+- Exams inherit the branch from their section. Every exam read/write calls `assertBranchAccess` for
+  that branch; a branch-scoped actor cannot read or change another branch's exam.
+- The service verifies that the section, academic year, term, and grading scale are in the same
+  organization, and that the term belongs to the exam academic year.
+- Marks are branch-scoped and reference an active enrollment. Mark writes require a `DRAFT` exam,
+  the appropriate mark permission, and an expected version for updates.
+- Settings and exam lifecycle changes write audit events. Mark entry and corrections append to
+  append-only history; published or closed exams cannot accept mark changes until an authorized
+  reopening with a reason.
+- Official pass/fail, promotion, retention, rank, report-card, and transcript rules are not
+  implemented. A configured pass mark is a comparison value only.
+
 ## 6. Bilingual design
 
 - Supported locales: `ar` (RTL) and `en` (LTR).
@@ -256,7 +274,7 @@ Task 010 reuses the same organization and branch boundary:
 
 ## 7. Multi-currency design
 
-Phase 0 stores configuration only:
+Phase 0 stores configuration only; Phase 1b adds the authenticated settings screen:
 
 - `Currency`: ISO 4217 alphabetic code, English/Arabic names, minor units, active flag.
 - `Organization.baseCurrencyCode`: must reference an existing currency; precision and rounding mode
@@ -265,6 +283,9 @@ Phase 0 stores configuration only:
   override.
 - Rounding modes are a fixed enum: `half_up`, `half_even`, `down`, `up`. No tax or accounting policy
   is encoded.
+- The Phase 1b settings screen can enable currencies, set precision 0–4, and choose a rounding mode.
+  The base currency must stay enabled. No monetary transaction or exchange-rate snapshot is stored
+  yet.
 
 Money representation rules for future phases:
 
@@ -294,10 +315,13 @@ file without sidecars, copies uploads, writes a manifest with a SHA-256 database
 counts, runs `integrity_check`, verifies the copy, and prunes old folders by retention. `--verify` re-checks an existing backup. A backup is not a synchronization
 mechanism; it is a point-in-time recovery artifact.
 
-## 10. Explicit non-goals for Tasks 010–012
+## 10. Explicit non-goals for Tasks 010–013
 
-- Staff/HR, period attendance, examination, grading rules, finance, accounting, payroll, or general
-  portal modules. Tasks 010–012 deliver admission/enrollment, student affairs, and daily attendance.
+- Staff/HR, period attendance, official grading/promotion rules, finance, accounting, payroll, or
+  general portal modules. Tasks 010–013 deliver admission/enrollment, student affairs, daily
+  attendance, and the examination/mark foundation.
+- Report cards, transcripts, parent/student result portals, weighted assessments, rubrics, and
+  moderation by a second marker.
 - Parent/student self-service, bulk import/export, and portal notifications.
 - Timetable generation or automatic section allocation. Working days are configuration only, and
   period attendance is not implemented.
@@ -315,7 +339,8 @@ Record and approve before implementation:
 - Role model and cross-branch authorization rules.
 - Student/guardian identity model and privacy retention rules.
 - Academic calendar rules per branch versus organization.
-- Grading, promotion, and legal/regulatory rules by jurisdiction.
+- Official grading, pass/fail, promotion, retention, rank, report-card, transcript, and
+  legal/regulatory rules by jurisdiction.
 - Currency precision overrides and rounding policy by transaction type.
 - Exchange-rate source, snapshot fields, and historical revaluation policy.
 - Backup encryption, off-device retention, and disaster-recovery targets.

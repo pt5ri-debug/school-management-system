@@ -5,13 +5,15 @@ Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
 > Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
-> affairs and records management + Task 012 attendance management.**
+> affairs and records management + Task 012 attendance management + Task 013 organization/currency
+> settings and examinations.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
-> interface, academic structure configuration, and the admission-to-enrollment workflow are
-> implemented. Attendance, examination, finance, accounting, HR, and portal workflows are not
-> implemented. Phase 3 must not start without explicit approval.
+> interface, academic structure configuration, the admission-to-enrollment workflow, daily
+> attendance, organization/currency settings, and the examination/mark foundation are implemented.
+> Finance, accounting, HR, payroll, official promotion/report-card rules, and portal workflows are
+> not implemented. Phase 5 must not start without explicit approval.
 
 ## Active architecture
 
@@ -27,6 +29,30 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 013 delivers
+
+- Organization identity editing for English/Arabic names, default locale, and time zone, plus branch
+  time-zone configuration.
+- Currency settings for the base currency, enabled currencies, precision 0–4, and rounding policy.
+  The base currency cannot be disabled and organization-wide writes require all-branch access.
+- Organization-wide subjects and grading scales with bilingual labels and non-overlapping percentage
+  bands in basis points.
+- Exams scoped to one section and academic year, with optional term and grading scale, a
+  draft/published/closed lifecycle, and authorized reopening with a reason.
+- Exact marks stored as integer hundredths, with per-subject maximum and optional configured pass
+  mark, absence, optimistic version checks, append-only mark history, and append-only status history.
+- Result summaries and CSV export with exact totals, percentages, grade labels, and missing/absent
+  indicators. No official pass/fail, promotion, retention, rank, report-card, or transcript rule is
+  invented.
+- Permission-checked REST routes under `/api/v1/admin/exams` and
+  `/api/v1/admin/configuration/currencies`, plus bilingual admin pages.
+- Integration tests for settings, currency protection, all-branch enforcement, grading-band overlap,
+  exam lifecycle, marks, corrections, grade computation, stale versions, and branch isolation.
+
+Task 013 does not implement finance, accounting, payroll, report cards, transcripts, parent/student
+result portals, period attendance, external messaging, cloud synchronization, or offline-first
+operation. It stores no student health data.
 
 ## What Task 012 delivers
 
@@ -177,9 +203,11 @@ working-days setting is configuration only; timetable generation is not implemen
   audit-log, and profile pages.
 
 Task 008's person profiles remain identity-linking records. Task 010 adds the student, guardian,
-admission, document, and enrollment business records. Still not implemented: staff/HR, attendance,
-examinations, grading, finance/accounting, portals, email/SMS, MFA/SSO, multi-organization
-identities, TLS termination, or a dedicated break-glass CLI.
+admission, document, and enrollment business records. Task 012 adds daily attendance. Task 013 adds
+organization/currency settings and the examination/mark foundation. Still not implemented:
+staff/HR, period attendance, official grading/promotion, report cards, transcripts,
+finance/accounting, portals, email/SMS, MFA/SSO, multi-organization identities, TLS termination, or
+a dedicated break-glass CLI.
 
 ## Technology stack
 
