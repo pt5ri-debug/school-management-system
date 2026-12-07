@@ -16,46 +16,60 @@
 
 The migration seeds these global permission rows:
 
-| Code                               | Module                | Action                        |
-| ---------------------------------- | --------------------- | ----------------------------- |
-| `security.user.view`               | security.user         | view                          |
-| `security.user.create`             | security.user         | create                        |
-| `security.user.update`             | security.user         | update                        |
-| `security.user.deactivate`         | security.user         | manage                        |
-| `security.user.manage`             | security.user         | manage                        |
-| `security.user.lock`               | security.user         | manage                        |
-| `security.user.profile`            | security.user         | manage                        |
-| `security.role.manage`             | security.role         | manage                        |
-| `security.role.copy`               | security.role         | manage                        |
-| `security.session.manage`          | security.session      | manage                        |
-| `security.audit.view`              | security.audit        | view                          |
-| `security.branch.manage`           | security.branch       | manage                        |
-| `organization.view`                | organization          | view                          |
-| `branch.view`                      | branch                | view                          |
-| `attachment.view`                  | attachment            | view                          |
-| `attachment.create`                | attachment            | create                        |
-| `organization.branch.manage`       | organization.branch   | manage                        |
-| `academic.year.*`                  | academic.year         | view, create, update, manage  |
-| `academic.term.*`                  | academic.term         | view, create, update, manage  |
-| `academic.stage.*`                 | academic.stage        | view, create, update, manage  |
-| `academic.grade.*`                 | academic.grade        | view, create, update, manage  |
-| `academic.section.*`               | academic.section      | view, create, update, manage  |
-| `academic.classroom.*`             | academic.classroom    | view, create, update, manage  |
-| `academic.calendar.*`              | academic.calendar     | view, create, update, manage  |
-| `academic.settings.manage`         | academic.settings     | manage                        |
-| `admission.application.*`          | admission.application | view, create, update, approve |
-| `student.profile.*`                | student.profile       | view, create, update, manage  |
-| `student.document.*`               | student.document      | view, create, update          |
-| `guardian.view`, `guardian.manage` | guardian              | view, manage                  |
-| `enrollment.*`                     | enrollment            | view, create, update          |
-| `admission.settings.manage`        | admission.settings    | manage                        |
-| `organization.manage`              | organization          | manage                        |
-| `organization.currency.manage`     | organization.currency | manage                        |
-| `exam.settings.manage`             | exam.settings         | manage                        |
-| `exam.view`, `exam.manage`         | exam                  | view, manage                  |
-| `exam.mark.create/update`          | exam.mark             | create, update                |
-| `exam.publish`, `exam.correction`  | exam                  | manage, update                |
-| `exam.report.view`                 | exam.report           | view                          |
+| Code                                   | Module                  | Action                        |
+| -------------------------------------- | ----------------------- | ----------------------------- |
+| `security.user.view`                   | security.user           | view                          |
+| `security.user.create`                 | security.user           | create                        |
+| `security.user.update`                 | security.user           | update                        |
+| `security.user.deactivate`             | security.user           | manage                        |
+| `security.user.manage`                 | security.user           | manage                        |
+| `security.user.lock`                   | security.user           | manage                        |
+| `security.user.profile`                | security.user           | manage                        |
+| `security.role.manage`                 | security.role           | manage                        |
+| `security.role.copy`                   | security.role           | manage                        |
+| `security.session.manage`              | security.session        | manage                        |
+| `security.audit.view`                  | security.audit          | view                          |
+| `security.branch.manage`               | security.branch         | manage                        |
+| `organization.view`                    | organization            | view                          |
+| `branch.view`                          | branch                  | view                          |
+| `attachment.view`                      | attachment              | view                          |
+| `attachment.create`                    | attachment              | create                        |
+| `organization.branch.manage`           | organization.branch     | manage                        |
+| `academic.year.*`                      | academic.year           | view, create, update, manage  |
+| `academic.term.*`                      | academic.term           | view, create, update, manage  |
+| `academic.stage.*`                     | academic.stage          | view, create, update, manage  |
+| `academic.grade.*`                     | academic.grade          | view, create, update, manage  |
+| `academic.section.*`                   | academic.section        | view, create, update, manage  |
+| `academic.classroom.*`                 | academic.classroom      | view, create, update, manage  |
+| `academic.calendar.*`                  | academic.calendar       | view, create, update, manage  |
+| `academic.settings.manage`             | academic.settings       | manage                        |
+| `admission.application.*`              | admission.application   | view, create, update, approve |
+| `student.profile.*`                    | student.profile         | view, create, update, manage  |
+| `student.document.*`                   | student.document        | view, create, update          |
+| `guardian.view`, `guardian.manage`     | guardian                | view, manage                  |
+| `enrollment.*`                         | enrollment              | view, create, update          |
+| `admission.settings.manage`            | admission.settings      | manage                        |
+| `attendance.register.view`             | attendance.register     | view                          |
+| `attendance.record.create/update/bulk` | attendance.record       | create, update                |
+| `attendance.register.submit`           | attendance.register     | update                        |
+| `attendance.register.finalize`         | attendance.register     | approve                       |
+| `attendance.register.reopen`           | attendance.register     | approve                       |
+| `attendance.exception.record`          | attendance.exception    | create                        |
+| `attendance.excuse.submit`             | attendance.excuse       | create                        |
+| `attendance.excuse.review`             | attendance.excuse       | update                        |
+| `attendance.excuse.approve`            | attendance.excuse       | approve                       |
+| `attendance.excuse.reject`             | attendance.excuse       | approve                       |
+| `attendance.report.view/export`        | attendance.report       | view, export                  |
+| `attendance.settings.manage`           | attendance.settings     | manage                        |
+| `attendance.parent.view`               | attendance.parent       | view                          |
+| `attendance.notification.view`         | attendance.notification | view                          |
+| `organization.manage`                  | organization            | manage                        |
+| `organization.currency.manage`         | organization.currency   | manage                        |
+| `exam.settings.manage`                 | exam.settings           | manage                        |
+| `exam.view`, `exam.manage`             | exam                    | view, manage                  |
+| `exam.mark.create/update`              | exam.mark               | create, update                |
+| `exam.publish`, `exam.correction`      | exam                    | manage, update                |
+| `exam.report.view`                     | exam.report             | view                          |
 
 `academic.*.view` permissions are read-only. Organization-wide academic writes also require
 `all_branches`; branch-scoped writes require `UserBranchAccess` to the target branch. The `manage`
@@ -71,8 +85,10 @@ assigned. `UserBranchAccess` uses composite organization/user and organization/b
 Bootstrap creates two system roles in the organization:
 
 - `administrator`: every seeded permission, `is_system=true`.
-- `staff`: `organization.view`, `branch.view`, `attachment.view`, and the academic `*.view`
-  permissions, `is_system=true`. Branch scope still limits what staff can see.
+- `staff`: `organization.view`, `branch.view`, `attachment.view`, the academic `*.view`
+  permissions, and a narrower attendance set: register view, record create/update/bulk, register
+  submit, excuse submit, report view, and notification view. Branch scope still limits what staff
+  can see.
 
 System roles cannot be modified through the API. Additional non-system roles can be created with a
 subset of the actor's permissions.
@@ -205,8 +221,28 @@ subset of the actor's permissions.
 | `GET/PATCH /api/v1/admin/admission-settings`                   | `admission.settings.manage`                                                                  |
 | `GET/POST /api/v1/admin/admission-document-categories`         | `admission.settings.manage`                                                                  |
 | `PATCH /api/v1/admin/admission-document-categories/:id`        | `admission.settings.manage`                                                                  |
+| `GET/POST /api/v1/admin/attendance/registers`                  | `attendance.register.view` / `attendance.record.create`                                      |
+| `GET /api/v1/admin/attendance/registers/:id`                   | `attendance.register.view`                                                                   |
+| `PATCH /api/v1/admin/attendance/registers/:id/records/:rid`    | `attendance.record.update`                                                                   |
+| `POST /api/v1/admin/attendance/registers/:id/bulk`             | `attendance.record.bulk`                                                                     |
+| `POST /api/v1/admin/attendance/registers/:id/submit`           | `attendance.register.submit`                                                                 |
+| `POST /api/v1/admin/attendance/registers/:id/finalize`         | `attendance.register.finalize`                                                               |
+| `POST /api/v1/admin/attendance/registers/:id/reopen`           | `attendance.register.reopen`                                                                 |
+| `GET/POST /api/v1/admin/attendance/excuses`                    | any excuse permission / `attendance.excuse.submit`                                           |
+| `GET /api/v1/admin/attendance/excuses/:id`                     | any excuse permission                                                                        |
+| `POST /api/v1/admin/attendance/excuses/:id/action`             | any excuse permission                                                                        |
+| `GET/PATCH /api/v1/admin/attendance/settings`                  | `attendance.register.view` or `attendance.settings.manage` / `attendance.settings.manage`    |
+| `GET /api/v1/admin/attendance/reports`                         | `attendance.report.view`                                                                     |
+| `GET /api/v1/admin/attendance/reports/export`                  | `attendance.report.export`                                                                   |
+| `GET /api/v1/admin/students/:id/attendance`                    | `attendance.report.view`                                                                     |
 
 Every unsafe route additionally requires the CSRF token and a same-origin check.
+
+Guardian/student self-service routes under `/api/v1/attendance/me` and
+`/api/v1/attendance/notifications` use `requireAuth` plus a service-level guardian/student link
+check. The account must be a `GUARDIAN` or `STUDENT` profile linked to the requested student.
+`attendance.parent.view` and `attendance.notification.view` are seeded for future role policy but are
+not required by the current link-based check.
 
 ## Not implemented
 
@@ -214,5 +250,6 @@ Every unsafe route additionally requires the CSRF token and a same-origin check.
 - A separate branch-admin role template. Branch scoping is enforced for any actor without
   `allBranches`, but role bundles must be composed by the organization.
 - Field-level permissions or record-level sharing rules beyond organization/branch access.
-- Parent/student/teacher portal authorization rules; Task 010 is administrative only.
+- General parent/student/teacher portal authorization beyond the linked attendance view; Task 010 is
+  administrative and Task 012 adds only linked attendance visibility.
 - Health, custody, or other special-category field permissions.

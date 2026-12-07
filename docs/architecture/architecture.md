@@ -246,7 +246,27 @@ Task 010 reuses the same organization and branch boundary:
 - Role permissions never widen branch scope. Holding `admission.application.approve` does not grant
   access to another branch.
 
-### 5.6 Examination scoping
+### 5.6 Attendance scoping
+
+Daily attendance is branch-scoped. A register is unique by organization, section, attendance date,
+and mode; its branch, academic year, and grade are copied from the section and protected by composite
+foreign keys. Every register read/write loads the row by organization and calls branch authorization
+before returning data. Reports resolve an explicit branch, an authorized branch list, or the
+session's branch access; they never trust a client-supplied organization ID.
+
+Attendance settings are branch configuration. A user without `allBranches` can read or change only
+an authorized branch. Excuse review and register lifecycle actions use separate permissions, and
+finalized registers are read-only until an authorized reopening records a reason and history row.
+
+Guardian/student self-service is a separate read-only path. It uses the authenticated account's
+guardian/student profile link rather than a role permission, so a linked account sees only its own
+students. `attendance.parent.view` and `attendance.notification.view` are seeded for future role
+policy but are not required by the link-based check.
+
+Daily attendance is the only supported mode. `mode` is reserved for a future approved timetable
+model; `PERIOD` is rejected by the service and has no tables.
+
+### 5.7 Examination scoping
 
 Task 013 adds organization-wide and branch-scoped assessment configuration:
 

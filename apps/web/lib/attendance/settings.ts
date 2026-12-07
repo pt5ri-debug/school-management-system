@@ -12,11 +12,15 @@ import {
   getOrCreateConfig,
   handleWriteError,
   recordAttendanceAudit,
+  requireAnyPermissionForService,
   requirePermissionForService,
 } from './shared';
 
 export async function getAttendanceSettings(context: AuthContext, branchId: string) {
-  requirePermissionForService(context, 'attendance.register.view');
+  requireAnyPermissionForService(context, [
+    'attendance.register.view',
+    'attendance.settings.manage',
+  ]);
   await assertBranch(context, branchId);
   const config = await withSqliteRetry(() =>
     getOrCreateConfig(prisma, context.user.organizationId, branchId),

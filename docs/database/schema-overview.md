@@ -15,69 +15,79 @@ to their approved phases.
 The actual schema has the foundation tables, the Task 007 identity/security tables, the Task 008
 profile tables, the Task 009 academic configuration tables, the Task 010 admission/enrollment
 tables, the Task 011 student-affairs tables, the Task 012 attendance tables, and the Task 013
-examination tables. The student-affairs and attendance tables are documented in the
-[data dictionary](data-dictionary.md) and [constraints](constraints-and-indexes.md).
+examination tables. The Task 012 attendance tables are documented in the
+[data dictionary](data-dictionary.md) and [constraints](constraints-and-indexes.md). The Task 011
+module is described in the [student-affairs README](../student-affairs/README.md).
 
 ## 2. Actual tables
 
-| Table                             | Model                          | Scope                          | Purpose                                                                    |
-| --------------------------------- | ------------------------------ | ------------------------------ | -------------------------------------------------------------------------- |
-| `currencies`                      | `Currency`                     | Global reference               | ISO 4217 code, names, minor units, active flag                             |
-| `organizations`                   | `Organization`                 | Tenant root                    | School organization, locale, time zone, base currency, precision, rounding |
-| `organization_currencies`         | `OrganizationCurrency`         | Organization                   | Enabled currencies and precision overrides                                 |
-| `branches`                        | `Branch`                       | Organization                   | Branch identity and time-zone override                                     |
-| `branch_stages`                   | `BranchStage`                  | Branch                         | Kindergarten, Primary, Preparatory, Secondary                              |
-| `academic_years`                  | `AcademicYear`                 | Organization                   | Year name, start/end, active flag                                          |
-| `academic_terms`                  | `AcademicTerm`                 | Organization + year            | Term code/names, dates, display order, active flag                         |
-| `educational_stages`              | `EducationalStage`             | Organization                   | Configurable stage catalog with English/Arabic names                       |
-| `grades`                          | `Grade`                        | Organization + stage           | Grade catalog with display order and active flag                           |
-| `classrooms`                      | `Classroom`                    | Organization + branch          | Optional branch room and capacity                                          |
-| `sections`                        | `Section`                      | Organization + branch + year   | Class section, grade, optional classroom, capacity, enrolled count, status |
-| `school_calendars`                | `SchoolCalendar`               | Organization + branch          | Branch working-week header                                                 |
-| `school_calendar_days`            | `SchoolCalendarDay`            | Organization + calendar        | Weekday 0–6 and working flag                                               |
-| `academic_calendar_events`        | `AcademicCalendarEvent`        | Organization + optional branch | Holiday, closure, event, or other calendar entry                           |
-| `exchange_rates`                  | `ExchangeRate`                 | Organization                   | Historical exact rate configuration                                        |
-| `attachments`                     | `Attachment`                   | Organization + optional branch | Local file metadata, SHA-256, storage path                                 |
-| `audit_logs`                      | `AuditLog`                     | Organization + optional branch | Append-only operational and security audit                                 |
-| `users`                           | `User`                         | Organization                   | Local account, Argon2id hash, lockout state, all-branches flag             |
-| `roles`                           | `Role`                         | Organization                   | Role code, English/Arabic names, system flag                               |
-| `permissions`                     | `Permission`                   | Global reference               | Permission code, module, action                                            |
-| `user_roles`                      | `UserRole`                     | Organization                   | Composite user/role assignment                                             |
-| `role_permissions`                | `RolePermission`               | Role                           | Role-to-permission link                                                    |
-| `user_branch_access`              | `UserBranchAccess`             | Organization + branch          | Explicit branch access                                                     |
-| `sessions`                        | `Session`                      | Organization                   | Hashed session/CSRF token, expiry, revocation                              |
-| `login_attempts`                  | `LoginAttempt`                 | Organization (optional)        | Append-only authentication attempts                                        |
-| `password_reset_tokens`           | `PasswordResetToken`           | Organization                   | Hashed one-time reset token                                                |
-| `person_profiles`                 | `PersonProfile`                | Organization + optional branch | Minimal staff/teacher/student/guardian identity link                       |
-| `guardian_student_links`          | `GuardianStudentLink`          | Organization                   | Guardian-to-student association with contact flags                         |
-| `number_sequences`                | `NumberSequence`               | Organization                   | Atomic application/student/guardian number counters                        |
-| `admission_settings`              | `AdmissionSetting`             | Organization                   | Number prefixes and admission policy                                       |
-| `admission_document_categories`   | `AdmissionDocumentCategory`    | Organization                   | Configurable required/optional document catalog                            |
-| `admission_applications`          | `AdmissionApplication`         | Organization + branch          | Application snapshot before a student exists                               |
-| `admission_application_events`    | `AdmissionApplicationEvent`    | Organization + application     | Workflow event timeline                                                    |
-| `admission_decisions`             | `AdmissionDecision`            | Organization + application     | Approve/reject/waitlist/withdraw decisions                                 |
-| `admission_application_documents` | `AdmissionApplicationDocument` | Organization + application     | Document metadata, version, review state                                   |
-| `students`                        | `Student`                      | Organization + branch          | Student profile created by approval                                        |
-| `student_status_history`          | `StudentStatusHistory`         | Organization + student         | Append-only administrative status history                                  |
-| `guardians`                       | `Guardian`                     | Organization + optional branch | Guardian record linked to a person profile                                 |
-| `student_enrollments`             | `StudentEnrollment`            | Organization + branch          | Enrollment, transfer, withdrawal, re-admission history                     |
-| `enrollment_transfers`            | `EnrollmentTransfer`           | Organization + branch          | Section/grade/branch transfer detail                                       |
-| `subjects`                        | `Subject`                      | Organization                   | Organization-wide subject catalog                                          |
-| `grading_scales`                  | `GradingScale`                 | Organization                   | Organization-wide grading scale                                            |
-| `grading_scale_bands`             | `GradingScaleBand`             | Organization + scale           | Percentage band in basis points with bilingual label                       |
-| `exams`                           | `Exam`                         | Organization + branch + year   | Section assessment with lifecycle, schedule, period, and optional scale    |
-| `exam_subjects`                   | `ExamSubject`                  | Organization + exam            | Subject offering with maximum and optional configured pass mark            |
-| `exam_marks`                      | `ExamMark`                     | Organization + branch          | Exact per-student mark with status, excuse, absence, and version           |
-| `exam_mark_history`               | `ExamMarkHistory`              | Organization + mark            | Append-only mark entry/correction history                                  |
-| `exam_status_history`             | `ExamStatusHistory`            | Organization + exam            | Append-only lifecycle history                                              |
-| `assessment_categories`           | `AssessmentCategory`           | Organization                   | Assessment category catalog                                                |
-| `exam_periods`                    | `ExamPeriod`                   | Organization + branch + year   | Examination window with optional term and cancellation                     |
-| `exam_mark_registers`             | `ExamMarkRegister`             | Organization + branch          | Per-subject submission/review/approval/lock unit                           |
-| `exam_subject_teachers`           | `ExamSubjectTeacher`           | Organization + exam subject    | Optional teacher assignment for mark entry                                 |
-| `exam_makeups`                    | `ExamMakeup`                   | Organization + branch          | Makeup request linked to an original mark                                  |
-| `result_batches`                  | `ResultBatch`                  | Organization + branch + year   | Weighted section result batch with lifecycle and supersession              |
-| `result_batch_students`           | `ResultBatchStudent`           | Organization + batch           | Immutable per-student result snapshot                                      |
-| `result_batch_subjects`           | `ResultBatchSubject`           | Organization + batch           | Immutable per-student/subject result snapshot                              |
+| Table                                | Model                             | Scope                          | Purpose                                                                    |
+| ------------------------------------ | --------------------------------- | ------------------------------ | -------------------------------------------------------------------------- |
+| `currencies`                         | `Currency`                        | Global reference               | ISO 4217 code, names, minor units, active flag                             |
+| `organizations`                      | `Organization`                    | Tenant root                    | School organization, locale, time zone, base currency, precision, rounding |
+| `organization_currencies`            | `OrganizationCurrency`            | Organization                   | Enabled currencies and precision overrides                                 |
+| `branches`                           | `Branch`                          | Organization                   | Branch identity and time-zone override                                     |
+| `branch_stages`                      | `BranchStage`                     | Branch                         | Kindergarten, Primary, Preparatory, Secondary                              |
+| `academic_years`                     | `AcademicYear`                    | Organization                   | Year name, start/end, active flag                                          |
+| `academic_terms`                     | `AcademicTerm`                    | Organization + year            | Term code/names, dates, display order, active flag                         |
+| `educational_stages`                 | `EducationalStage`                | Organization                   | Configurable stage catalog with English/Arabic names                       |
+| `grades`                             | `Grade`                           | Organization + stage           | Grade catalog with display order and active flag                           |
+| `classrooms`                         | `Classroom`                       | Organization + branch          | Optional branch room and capacity                                          |
+| `sections`                           | `Section`                         | Organization + branch + year   | Class section, grade, optional classroom, capacity, enrolled count, status |
+| `school_calendars`                   | `SchoolCalendar`                  | Organization + branch          | Branch working-week header                                                 |
+| `school_calendar_days`               | `SchoolCalendarDay`               | Organization + calendar        | Weekday 0–6 and working flag                                               |
+| `academic_calendar_events`           | `AcademicCalendarEvent`           | Organization + optional branch | Holiday, closure, event, or other calendar entry                           |
+| `exchange_rates`                     | `ExchangeRate`                    | Organization                   | Historical exact rate configuration                                        |
+| `attachments`                        | `Attachment`                      | Organization + optional branch | Local file metadata, SHA-256, storage path                                 |
+| `audit_logs`                         | `AuditLog`                        | Organization + optional branch | Append-only operational and security audit                                 |
+| `users`                              | `User`                            | Organization                   | Local account, Argon2id hash, lockout state, all-branches flag             |
+| `roles`                              | `Role`                            | Organization                   | Role code, English/Arabic names, system flag                               |
+| `permissions`                        | `Permission`                      | Global reference               | Permission code, module, action                                            |
+| `user_roles`                         | `UserRole`                        | Organization                   | Composite user/role assignment                                             |
+| `role_permissions`                   | `RolePermission`                  | Role                           | Role-to-permission link                                                    |
+| `user_branch_access`                 | `UserBranchAccess`                | Organization + branch          | Explicit branch access                                                     |
+| `sessions`                           | `Session`                         | Organization                   | Hashed session/CSRF token, expiry, revocation                              |
+| `login_attempts`                     | `LoginAttempt`                    | Organization (optional)        | Append-only authentication attempts                                        |
+| `password_reset_tokens`              | `PasswordResetToken`              | Organization                   | Hashed one-time reset token                                                |
+| `person_profiles`                    | `PersonProfile`                   | Organization + optional branch | Minimal staff/teacher/student/guardian identity link                       |
+| `guardian_student_links`             | `GuardianStudentLink`             | Organization                   | Guardian-to-student association with contact flags                         |
+| `number_sequences`                   | `NumberSequence`                  | Organization                   | Atomic application/student/guardian number counters                        |
+| `admission_settings`                 | `AdmissionSetting`                | Organization                   | Number prefixes and admission policy                                       |
+| `admission_document_categories`      | `AdmissionDocumentCategory`       | Organization                   | Configurable required/optional document catalog                            |
+| `admission_applications`             | `AdmissionApplication`            | Organization + branch          | Application snapshot before a student exists                               |
+| `admission_application_events`       | `AdmissionApplicationEvent`       | Organization + application     | Workflow event timeline                                                    |
+| `admission_decisions`                | `AdmissionDecision`               | Organization + application     | Approve/reject/waitlist/withdraw decisions                                 |
+| `admission_application_documents`    | `AdmissionApplicationDocument`    | Organization + application     | Document metadata, version, review state                                   |
+| `students`                           | `Student`                         | Organization + branch          | Student profile created by approval                                        |
+| `student_status_history`             | `StudentStatusHistory`            | Organization + student         | Append-only administrative status history                                  |
+| `guardians`                          | `Guardian`                        | Organization + optional branch | Guardian record linked to a person profile                                 |
+| `student_enrollments`                | `StudentEnrollment`               | Organization + branch          | Enrollment, transfer, withdrawal, re-admission history                     |
+| `enrollment_transfers`               | `EnrollmentTransfer`              | Organization + branch          | Section/grade/branch transfer detail                                       |
+| `attendance_configurations`          | `AttendanceConfiguration`         | Organization + branch          | Branch attendance policy and internal notification preferences             |
+| `attendance_registers`               | `AttendanceRegister`              | Organization + branch + year   | Daily register for one section/date/mode and finalization unit             |
+| `attendance_records`                 | `AttendanceRecord`                | Organization + branch + year   | Per-student daily status, times, minutes, remarks, and version             |
+| `attendance_record_history`          | `AttendanceRecordHistory`         | Organization + record          | Append-only record change history                                          |
+| `attendance_register_status_history` | `AttendanceRegisterStatusHistory` | Organization + register        | Append-only register lifecycle history                                     |
+| `attendance_excuses`                 | `AttendanceExcuse`                | Organization + branch          | Absence excuse workflow and decision fields                                |
+| `attendance_excuse_documents`        | `AttendanceExcuseDocument`        | Organization + excuse          | Attachment links for an excuse                                             |
+| `attendance_excuse_status_history`   | `AttendanceExcuseStatusHistory`   | Organization + excuse          | Append-only excuse decision history                                        |
+| `attendance_notifications`           | `AttendanceNotification`          | Organization + optional branch | Internal per-user notification with dedupe key                             |
+| `subjects`                           | `Subject`                         | Organization                   | Organization-wide subject catalog                                          |
+| `grading_scales`                     | `GradingScale`                    | Organization                   | Organization-wide grading scale                                            |
+| `grading_scale_bands`                | `GradingScaleBand`                | Organization + scale           | Percentage band in basis points with bilingual label                       |
+| `exams`                              | `Exam`                            | Organization + branch + year   | Section assessment with lifecycle, schedule, period, and optional scale    |
+| `exam_subjects`                      | `ExamSubject`                     | Organization + exam            | Subject offering with maximum and optional configured pass mark            |
+| `exam_marks`                         | `ExamMark`                        | Organization + branch          | Exact per-student mark with status, excuse, absence, and version           |
+| `exam_mark_history`                  | `ExamMarkHistory`                 | Organization + mark            | Append-only mark entry/correction history                                  |
+| `exam_status_history`                | `ExamStatusHistory`               | Organization + exam            | Append-only lifecycle history                                              |
+| `assessment_categories`              | `AssessmentCategory`              | Organization                   | Assessment category catalog                                                |
+| `exam_periods`                       | `ExamPeriod`                      | Organization + branch + year   | Examination window with optional term and cancellation                     |
+| `exam_mark_registers`                | `ExamMarkRegister`                | Organization + branch          | Per-subject submission/review/approval/lock unit                           |
+| `exam_subject_teachers`              | `ExamSubjectTeacher`              | Organization + exam subject    | Optional teacher assignment for mark entry                                 |
+| `exam_makeups`                       | `ExamMakeup`                      | Organization + branch          | Makeup request linked to an original mark                                  |
+| `result_batches`                     | `ResultBatch`                     | Organization + branch + year   | Weighted section result batch with lifecycle and supersession              |
+| `result_batch_students`              | `ResultBatchStudent`              | Organization + batch           | Immutable per-student result snapshot                                      |
+| `result_batch_subjects`              | `ResultBatchSubject`              | Organization + batch           | Immutable per-student/subject result snapshot                              |
 
 ## 3. Relationships
 
@@ -125,6 +135,20 @@ AdmissionApplication 1 ─── * AdmissionApplicationDocument
 AdmissionApplication 1 ─── * AdmissionApplicationEvent
 AdmissionApplication 1 ─── * AdmissionDecision
 StudentEnrollment 1 ─── * EnrollmentTransfer
+Organization 1 ─── * AttendanceConfiguration
+Branch 1 ─── 0..1 AttendanceConfiguration
+Section 1 ─── * AttendanceRegister
+AcademicYear 1 ─── * AttendanceRegister
+AttendanceRegister 1 ─── * AttendanceRecord
+Student 1 ─── * AttendanceRecord
+StudentEnrollment 1 ─── * AttendanceRecord
+AttendanceRecord 1 ─── * AttendanceRecordHistory
+AttendanceRegister 1 ─── * AttendanceRegisterStatusHistory
+Student 1 ─── * AttendanceExcuse
+AttendanceRecord 0..1 ─── * AttendanceExcuse
+AttendanceExcuse 1 ─── * AttendanceExcuseDocument
+AttendanceExcuse 1 ─── * AttendanceExcuseStatusHistory
+User 1 ─── * AttendanceNotification
 User 1 ─── * LoginAttempt
 User 1 ─── * PasswordResetToken
 Organization 1 ─── * PersonProfile
