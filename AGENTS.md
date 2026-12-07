@@ -14,13 +14,14 @@ with browser access from the school LAN.
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
 records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
 Task 014 finance workflows, Task 015 library management, Task 016 transportation management,
-Task 017 human resources and staff management, and Task 018 payroll and employee compensation.**
+Task 017 human resources and staff management, Task 018 payroll and employee compensation, and
+Task 019 procurement, inventory, warehouses, and fixed assets.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
 library circulation, transportation operations, HR records, contracts, staff attendance, leave,
 evaluations, training, documents, HR letters, and payroll calculation, payslips, and payment
-preparation exist. Do not implement period attendance, official grading/promotion rules, report
+preparation, and procurement/inventory/fixed-asset operations exist. Do not implement period attendance, official grading/promotion rules, report
 cards, transcripts, accounting, tax, payroll payment confirmation, finance-ledger payroll posting,
 external messaging, or general portal business modules without explicit approval. Do not proceed to
 the next phase automatically.
@@ -55,6 +56,9 @@ the next phase automatically.
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/procurement`: branch procurement settings, suppliers, catalog, warehouses, purchasing,
+  receiving, stock control, stocktaking, fixed assets, reports, documents, and CSV export.
+- `apps/web/components/procurement`: bilingual procurement/inventory/asset admin tabs and forms.
 - `apps/web/lib/payroll`: payroll settings, components, salary structures, versioned employee
   salaries, calculation, periods, adjustments, payslips, payment preparation, reports, portal, and
   page authorization.
@@ -142,6 +146,26 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   branch library settings configured by administrators.
 - Library pages and routes use the `library.*` permission codes. Linked-student library views are
   read-only and limited to the same guardian/student relationship rules as attendance and results.
+
+## Procurement, inventory, and fixed-asset conventions
+
+- Procurement settings, suppliers, warehouses, stock, issues, transfers, adjustments, stock counts,
+  assets, and documents are branch-scoped. Categories, units, items, and asset categories are
+  organization-wide. Resolve branch access with `requireBranch`/`accessibleBranchIds`.
+- All money is stored as integer minor units with an ISO 4217 code. Validate the currency against the
+  organization's enabled currencies. Do not add a second currency or exchange-rate mechanism.
+- Posting receipts, issues, transfers, adjustments, and stock counts must be transactional and
+  status-locked. Movement, assignment, maintenance, audit, disposal, and procurement event rows are
+  append-only.
+- Do not write finance invoices, payments, ledger entries, depreciation, or tax rows from this
+  module. A future finance bridge must call the finance service and preserve its exchange-rate
+  snapshot.
+- Stock valuation and unit costs require `inventory.valuation.view`. Do not expose them in general
+  stock, transfer, adjustment, or movement responses.
+- Report access is split: inventory/procurement reports use `inventory.report.view` and
+  `inventory.report.export`; asset reports use `assets.report.view` and `assets.report.export`.
+- Do not add supplier portals, barcode hardware, cloud services, offline synchronization, or
+  automatic depreciation without an approved design.
 
 ## Transportation module conventions
 
