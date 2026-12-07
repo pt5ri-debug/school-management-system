@@ -16,13 +16,23 @@ model Currency {
   minorUnits Int     @map("minor_units")
   isActive   Boolean @default(true) @map("is_active")
 
-  baseCurrencyOrganizations Organization[]         @relation("OrganizationBaseCurrency")
-  organizationCurrencies    OrganizationCurrency[]
-  exchangeRateBases         ExchangeRate[]         @relation("ExchangeRateBaseCurrency")
-  exchangeRateQuotes        ExchangeRate[]         @relation("ExchangeRateQuoteCurrency")
+  baseCurrencyOrganizations         Organization[]                     @relation("OrganizationBaseCurrency")
+  organizationCurrencies            OrganizationCurrency[]
+  exchangeRateBases                 ExchangeRate[]                     @relation("ExchangeRateBaseCurrency")
+  exchangeRateQuotes                ExchangeRate[]                     @relation("ExchangeRateQuoteCurrency")
+  financeConfigurations             FinanceConfiguration[]
+  academicYearFinanceConfigurations AcademicYearFinanceConfiguration[]
+  feeStructures                     FeeStructure[]
+  invoices                          Invoice[]
+  payments                          Payment[]
+  refunds                           Refund[]
+  invoiceAdjustments                InvoiceAdjustment[]
+  exchangeRateSnapshotBases         ExchangeRateSnapshot[]             @relation("FinanceSnapshotBaseCurrency")
+  exchangeRateSnapshotQuotes        ExchangeRateSnapshot[]             @relation("FinanceSnapshotQuoteCurrency")
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  cashierSessions CashierSession[]
 
   @@map("currencies")
 }
@@ -107,6 +117,28 @@ model Organization {
   examMarks                            ExamMark[]
   examMarkHistory                      ExamMarkHistory[]
   examStatusHistory                    ExamStatusHistory[]
+  financeConfigurations                FinanceConfiguration[]
+  academicYearFinanceConfigurations    AcademicYearFinanceConfiguration[]
+  financeNumberSequences               FinanceNumberSequence[]
+  feeCategories                        FeeCategory[]
+  feeItems                             FeeItem[]
+  paymentMethods                       PaymentMethod[]
+  feeStructures                        FeeStructure[]
+  feeStructureInstallments             FeeStructureInstallment[]
+  studentFeeAssignments                StudentFeeAssignment[]
+  studentFinanceProfiles               StudentFinanceProfile[]
+  studentDiscounts                     StudentDiscount[]
+  invoices                             Invoice[]
+  invoiceLines                         InvoiceLine[]
+  invoiceInstallments                  InvoiceInstallment[]
+  payments                             Payment[]
+  paymentAllocations                   PaymentAllocation[]
+  paymentReversals                     PaymentReversal[]
+  refunds                              Refund[]
+  invoiceAdjustments                   InvoiceAdjustment[]
+  exchangeRateSnapshots                ExchangeRateSnapshot[]
+  financeDocumentEvents                FinanceDocumentEvent[]
+  cashierSessions                      CashierSession[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -146,40 +178,54 @@ model Branch {
   addressAr      String? @map("address_ar")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization                   Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stages                         BranchStage[]
-  classrooms                     Classroom[]
-  sections                       Section[]
-  schoolCalendar                 SchoolCalendar?
-  calendarEvents                 AcademicCalendarEvent[]
-  attachments                    Attachment[]
-  auditLogs                      AuditLog[]
-  userBranchAccess               UserBranchAccess[]
-  defaultUsers                   User[]                          @relation("DefaultBranch")
-  profiles                       PersonProfile[]
-  students                       Student[]
-  guardians                      Guardian[]
-  admissionApplications          AdmissionApplication[]
-  admissionDocuments             AdmissionApplicationDocument[]
-  studentEnrollments             StudentEnrollment[]
-  transfersFrom                  EnrollmentTransfer[]            @relation("TransferFromBranch")
-  transfersTo                    EnrollmentTransfer[]            @relation("TransferToBranch")
-  studentAffairsRequests         StudentAffairsRequest[]
-  studentAffairsRequestDocuments StudentAffairsRequestDocument[]
-  studentTransfers               StudentTransfer[]
-  studentTransfersTo             StudentTransfer[]               @relation("StudentTransferToBranch")
-  studentTransferDocuments       StudentTransferDocument[]
-  studentWithdrawals             StudentWithdrawal[]
-  studentReAdmissions            StudentReAdmission[]
-  officialDocuments              OfficialDocument[]
-  studentAdministrativeNotes     StudentAdministrativeNote[]
-  attendanceConfiguration        AttendanceConfiguration?
-  attendanceRegisters            AttendanceRegister[]
-  attendanceRecords              AttendanceRecord[]
-  attendanceExcuses              AttendanceExcuse[]
-  attendanceNotifications        AttendanceNotification[]
-  exams                          Exam[]
-  examMarks                      ExamMark[]
+  organization                      Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages                            BranchStage[]
+  classrooms                        Classroom[]
+  sections                          Section[]
+  schoolCalendar                    SchoolCalendar?
+  calendarEvents                    AcademicCalendarEvent[]
+  attachments                       Attachment[]
+  auditLogs                         AuditLog[]
+  userBranchAccess                  UserBranchAccess[]
+  defaultUsers                      User[]                             @relation("DefaultBranch")
+  profiles                          PersonProfile[]
+  students                          Student[]
+  guardians                         Guardian[]
+  admissionApplications             AdmissionApplication[]
+  admissionDocuments                AdmissionApplicationDocument[]
+  studentEnrollments                StudentEnrollment[]
+  transfersFrom                     EnrollmentTransfer[]               @relation("TransferFromBranch")
+  transfersTo                       EnrollmentTransfer[]               @relation("TransferToBranch")
+  studentAffairsRequests            StudentAffairsRequest[]
+  studentAffairsRequestDocuments    StudentAffairsRequestDocument[]
+  studentTransfers                  StudentTransfer[]
+  studentTransfersTo                StudentTransfer[]                  @relation("StudentTransferToBranch")
+  studentTransferDocuments          StudentTransferDocument[]
+  studentWithdrawals                StudentWithdrawal[]
+  studentReAdmissions               StudentReAdmission[]
+  officialDocuments                 OfficialDocument[]
+  studentAdministrativeNotes        StudentAdministrativeNote[]
+  attendanceConfiguration           AttendanceConfiguration?
+  attendanceRegisters               AttendanceRegister[]
+  attendanceRecords                 AttendanceRecord[]
+  attendanceExcuses                 AttendanceExcuse[]
+  attendanceNotifications           AttendanceNotification[]
+  exams                             Exam[]
+  examMarks                         ExamMark[]
+  financeConfigurations             FinanceConfiguration[]
+  academicYearFinanceConfigurations AcademicYearFinanceConfiguration[]
+  financeNumberSequences            FinanceNumberSequence[]
+  feeStructures                     FeeStructure[]
+  studentFeeAssignments             StudentFeeAssignment[]
+  studentFinanceProfiles            StudentFinanceProfile[]
+  studentDiscounts                  StudentDiscount[]
+  invoices                          Invoice[]
+  payments                          Payment[]
+  refunds                           Refund[]
+  invoiceAdjustments                InvoiceAdjustment[]
+  exchangeRateSnapshots             ExchangeRateSnapshot[]
+  financeDocumentEvents             FinanceDocumentEvent[]
+  cashierSessions                   CashierSession[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -214,7 +260,7 @@ model AcademicYear {
   endsOn         DateTime @map("ends_on")
   isActive       Boolean  @default(false) @map("is_active")
 
-  organization          Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization          Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   terms                 AcademicTerm[]
   sections              Section[]
   calendarEvents        AcademicCalendarEvent[]
@@ -223,6 +269,9 @@ model AcademicYear {
   attendanceRegisters   AttendanceRegister[]
   attendanceRecords     AttendanceRecord[]
   exams                 Exam[]
+  financeConfigurations AcademicYearFinanceConfiguration[]
+  feeStructures         FeeStructure[]
+  invoices              Invoice[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -249,8 +298,9 @@ model EducationalStage {
   admissionApplications AdmissionApplication[]
   studentEnrollments    StudentEnrollment[]
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  feeStructures FeeStructure[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, nameEn])
@@ -311,8 +361,9 @@ model Grade {
   attendanceRegisters   AttendanceRegister[]
   attendanceRecords     AttendanceRecord[]
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  feeStructures FeeStructure[]
 
   @@unique([organizationId, stageId, code])
   @@unique([organizationId, stageId, nameEn])
@@ -378,8 +429,9 @@ model Section {
   attendanceRecords   AttendanceRecord[]
   exams               Exam[]
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  feeStructures FeeStructure[]
 
   @@unique([branchId, academicYearId, code])
   @@unique([branchId, academicYearId, nameEn])
@@ -465,9 +517,10 @@ model ExchangeRate {
   effectiveTo       DateTime? @map("effective_to")
   source            String?
 
-  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  baseCurrency  Currency     @relation("ExchangeRateBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
-  quoteCurrency Currency     @relation("ExchangeRateQuoteCurrency", fields: [quoteCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  baseCurrency     Currency               @relation("ExchangeRateBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  quoteCurrency    Currency               @relation("ExchangeRateQuoteCurrency", fields: [quoteCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  financeSnapshots ExchangeRateSnapshot[]
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -878,6 +931,13 @@ model Student {
   attendanceExcuses       AttendanceExcuse[]
   attendanceNotifications AttendanceNotification[]
   examMarks               ExamMark[]
+  financeProfile          StudentFinanceProfile?
+  feeAssignments          StudentFeeAssignment[]
+  discounts               StudentDiscount[]
+  invoices                Invoice[]
+  payments                Payment[]
+  refunds                 Refund[]
+  invoiceAdjustments      InvoiceAdjustment[]
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -1792,6 +1852,701 @@ model AttendanceRecordHistory {
 
   @@index([organizationId, recordId, createdAt])
   @@map("attendance_record_history")
+}
+
+// ---------------------------------------------------------------------------
+// Task 014: student fees, billing, payments, refunds, and cashier sessions.
+// Monetary values are integer minor units. Exchange rates are exact decimal
+// text snapshots. No floating-point columns are used.
+// ---------------------------------------------------------------------------
+
+/// Branch-level finance policy and document numbering defaults.
+model FinanceConfiguration {
+  id                           String  @id @default(uuid())
+  organizationId               String  @map("organization_id")
+  branchId                     String  @map("branch_id")
+  defaultCurrencyCode          String  @map("default_currency_code")
+  allowAdvancePayments         Boolean @default(false) @map("allow_advance_payments")
+  allowCrossCurrencyAllocation Boolean @default(false) @map("allow_cross_currency_allocation")
+  requireDiscountApproval      Boolean @default(true) @map("require_discount_approval")
+  requireRefundApproval        Boolean @default(true) @map("require_refund_approval")
+  requireReversalApproval      Boolean @default(true) @map("require_reversal_approval")
+  invoicePrefix                String  @default("INV") @map("invoice_prefix")
+  receiptPrefix                String  @default("RCP") @map("receipt_prefix")
+  creditNotePrefix             String  @default("CRN") @map("credit_note_prefix")
+  refundPrefix                 String  @default("REF") @map("refund_prefix")
+  documentPadding              Int     @default(5) @map("document_padding")
+  updatedBy                    String  @map("updated_by")
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  defaultCurrency Currency     @relation(fields: [defaultCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@index([organizationId, defaultCurrencyCode])
+  @@map("finance_configurations")
+}
+
+/// Academic-year defaults for a branch. Fee structures still carry their own
+/// currency and due dates; this row supplies generation defaults.
+model AcademicYearFinanceConfiguration {
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  branchId            String  @map("branch_id")
+  academicYearId      String  @map("academic_year_id")
+  defaultCurrencyCode String  @map("default_currency_code")
+  invoiceDueDays      Int     @default(30) @map("invoice_due_days")
+  allowInstallments   Boolean @default(true) @map("allow_installments")
+  notes               String?
+  updatedBy           String  @map("updated_by")
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear    AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  defaultCurrency Currency     @relation(fields: [defaultCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, academicYearId])
+  @@unique([organizationId, id])
+  @@index([organizationId, academicYearId])
+  @@map("academic_year_finance_configurations")
+}
+
+/// Atomic per-branch document number source. Document types are INVOICE,
+/// RECEIPT, CREDIT_NOTE, and REFUND.
+model FinanceNumberSequence {
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  documentType   String @map("document_type")
+  prefix         String
+  nextNumber     Int    @default(1) @map("next_number")
+  padding        Int    @default(5)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([organizationId, branchId, documentType])
+  @@index([organizationId, branchId])
+  @@map("finance_number_sequences")
+}
+
+/// Configurable fee category. Examples are seeded data, not a closed list.
+model FeeCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  description    String?
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items        FeeItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, nameEn])
+  @@unique([organizationId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("fee_categories")
+}
+
+/// Configurable billable item. Fee structures reference this catalog.
+model FeeItem {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  categoryId     String  @map("category_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  description    String?
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category     FeeCategory       @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  structures   FeeStructure[]
+  invoiceLines InvoiceLine[]
+  discounts    StudentDiscount[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, categoryId, isActive])
+  @@map("fee_items")
+}
+
+/// Configurable payment method. Cash methods feed cashier reconciliation.
+model PaymentMethod {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  kind           String  @default("CASH")
+  isCash         Boolean @default(true) @map("is_cash")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+  refunds      Refund[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("payment_methods")
+}
+
+/// A fee rule for an academic year and branch. scopeKey encodes the optional
+/// stage/grade/section/student-category combination for deterministic uniqueness.
+model FeeStructure {
+  id                      String   @id @default(uuid())
+  organizationId          String   @map("organization_id")
+  branchId                String   @map("branch_id")
+  academicYearId          String   @map("academic_year_id")
+  stageId                 String?  @map("stage_id")
+  gradeId                 String?  @map("grade_id")
+  sectionId               String?  @map("section_id")
+  studentCategory         String?  @map("student_category")
+  scopeKey                String   @map("scope_key")
+  feeItemId               String   @map("fee_item_id")
+  currencyCode            String   @map("currency_code")
+  amountMinor             Int      @map("amount_minor")
+  firstDueDate            DateTime @map("first_due_date")
+  installmentCount        Int      @default(1) @map("installment_count")
+  installmentIntervalDays Int      @default(30) @map("installment_interval_days")
+  notes                   String?
+  isActive                Boolean  @default(true) @map("is_active")
+  createdBy               String   @map("created_by")
+  updatedBy               String?  @map("updated_by")
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear              @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  stage        EducationalStage?         @relation(fields: [organizationId, stageId], references: [organizationId, id], onDelete: Restrict)
+  grade        Grade?                    @relation(fields: [organizationId, gradeId], references: [organizationId, id], onDelete: Restrict)
+  section      Section?                  @relation(fields: [organizationId, sectionId], references: [organizationId, id], onDelete: Restrict)
+  feeItem      FeeItem                   @relation(fields: [organizationId, feeItemId], references: [organizationId, id], onDelete: Restrict)
+  currency     Currency                  @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  installments FeeStructureInstallment[]
+  assignments  StudentFeeAssignment[]
+  invoiceLines InvoiceLine[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, academicYearId, scopeKey, feeItemId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, academicYearId, isActive])
+  @@index([organizationId, sectionId, isActive])
+  @@map("fee_structures")
+}
+
+/// Explicit installment schedule. The service creates rows from the structure
+/// and invoice lines snapshot the structure amount, so later edits do not
+/// rewrite issued invoices.
+model FeeStructureInstallment {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  feeStructureId String   @map("fee_structure_id")
+  sequence       Int
+  dueDate        DateTime @map("due_date")
+  amountMinor    Int      @map("amount_minor")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  structure    FeeStructure @relation(fields: [organizationId, feeStructureId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([feeStructureId, sequence])
+  @@unique([organizationId, id])
+  @@index([organizationId, dueDate])
+  @@map("fee_structure_installments")
+}
+
+/// Approved student-specific fee override.
+model StudentFeeAssignment {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  branchId          String    @map("branch_id")
+  studentId         String    @map("student_id")
+  feeStructureId    String    @map("fee_structure_id")
+  customAmountMinor Int?      @map("custom_amount_minor")
+  reason            String
+  status            String    @default("REQUESTED")
+  requestedBy       String    @map("requested_by")
+  approvedBy        String?   @map("approved_by")
+  approvedAt        DateTime? @map("approved_at")
+  rejectionReason   String?   @map("rejection_reason")
+  effectiveFrom     DateTime  @map("effective_from")
+  effectiveTo       DateTime? @map("effective_to")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  feeStructure FeeStructure @relation(fields: [organizationId, feeStructureId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, studentId, feeStructureId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("student_fee_assignments")
+}
+
+/// Optional student finance category used by fee-structure targeting.
+model StudentFinanceProfile {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  studentId      String  @unique @map("student_id")
+  category       String?
+  notes          String?
+  updatedBy      String  @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, studentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, category])
+  @@map("student_finance_profiles")
+}
+
+/// Discount or scholarship request. Approval is separate from application.
+model StudentDiscount {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  studentId       String    @map("student_id")
+  feeItemId       String?   @map("fee_item_id")
+  invoiceId       String?   @map("invoice_id")
+  type            String
+  amountMinor     Int?      @map("amount_minor")
+  basisPoints     Int?      @map("basis_points")
+  reason          String
+  effectiveFrom   DateTime  @map("effective_from")
+  effectiveTo     DateTime? @map("effective_to")
+  status          String    @default("REQUESTED")
+  requestedBy     String    @map("requested_by")
+  approvedBy      String?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  rejectionReason String?   @map("rejection_reason")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student             @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  feeItem      FeeItem?            @relation(fields: [organizationId, feeItemId], references: [organizationId, id], onDelete: Restrict)
+  invoice      Invoice?            @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+  adjustments  InvoiceAdjustment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@index([organizationId, studentId, status])
+  @@map("student_discounts")
+}
+
+/// Immutable exchange-rate snapshot captured at transaction time.
+model ExchangeRateSnapshot {
+  id                String   @id @default(uuid())
+  organizationId    String   @map("organization_id")
+  branchId          String?  @map("branch_id")
+  baseCurrencyCode  String   @map("base_currency_code")
+  quoteCurrencyCode String   @map("quote_currency_code")
+  rate              String
+  effectiveDate     DateTime @map("effective_date")
+  sourceType        String   @default("CONFIGURED") @map("source_type")
+  sourceReference   String?  @map("source_reference")
+  exchangeRateId    String?  @map("exchange_rate_id")
+  capturedBy        String   @map("captured_by")
+
+  organization  Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch?             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  baseCurrency  Currency            @relation("FinanceSnapshotBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  quoteCurrency Currency            @relation("FinanceSnapshotQuoteCurrency", fields: [quoteCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRate  ExchangeRate?       @relation(fields: [exchangeRateId], references: [id], onDelete: Restrict)
+  invoices      Invoice[]
+  payments      Payment[]
+  refunds       Refund[]
+  adjustments   InvoiceAdjustment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, quoteCurrencyCode, effectiveDate])
+  @@map("exchange_rate_snapshots")
+}
+
+/// Issued charge document. Amounts are snapshots; changing a fee structure
+/// never rewrites an existing invoice.
+model Invoice {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  studentId              String    @map("student_id")
+  academicYearId         String    @map("academic_year_id")
+  invoiceNumber          String    @map("invoice_number")
+  billingPeriodKey       String    @map("billing_period_key")
+  issueDate              DateTime? @map("issue_date")
+  dueDate                DateTime  @map("due_date")
+  currencyCode           String    @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String    @map("exchange_rate")
+  baseCurrencyCode       String    @map("base_currency_code")
+  baseSubtotalMinor      Int       @map("base_subtotal_minor")
+  baseDiscountMinor      Int       @map("base_discount_minor")
+  baseTotalMinor         Int       @map("base_total_minor")
+  subtotalMinor          Int       @map("subtotal_minor")
+  discountMinor          Int       @map("discount_minor")
+  totalMinor             Int       @map("total_minor")
+  paidMinor              Int       @default(0) @map("paid_minor")
+  adjustmentMinor        Int       @default(0) @map("adjustment_minor")
+  baseAdjustmentMinor    Int       @default(0) @map("base_adjustment_minor")
+  balanceMinor           Int       @map("balance_minor")
+  status                 String    @default("DRAFT")
+  source                 String    @default("MANUAL")
+  notes                  String?
+  cancelReason           String?   @map("cancel_reason")
+  cancelledBy            String?   @map("cancelled_by")
+  cancelledAt            DateTime? @map("cancelled_at")
+  issuedBy               String?   @map("issued_by")
+  issuedAt               DateTime? @map("issued_at")
+  createdBy              String    @map("created_by")
+  version                Int       @default(1)
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student              Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  academicYear         AcademicYear          @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  currency             Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot ExchangeRateSnapshot? @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  lines                InvoiceLine[]
+  installments         InvoiceInstallment[]
+  allocations          PaymentAllocation[]
+  adjustments          InvoiceAdjustment[]
+  refunds              Refund[]
+  discounts            StudentDiscount[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, invoiceNumber])
+  @@unique([organizationId, studentId, academicYearId, billingPeriodKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, dueDate])
+  @@index([organizationId, studentId, status])
+  @@map("invoices")
+}
+
+/// Invoice line snapshot. lineKey is the fee structure id when present,
+/// otherwise the fee item id, so duplicate lines are rejected.
+model InvoiceLine {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  invoiceId      String  @map("invoice_id")
+  lineKey        String  @map("line_key")
+  feeItemId      String  @map("fee_item_id")
+  feeStructureId String? @map("fee_structure_id")
+  descriptionEn  String  @map("description_en")
+  descriptionAr  String  @map("description_ar")
+  quantity       Int     @default(1)
+  amountMinor    Int     @map("amount_minor")
+  discountMinor  Int     @default(0) @map("discount_minor")
+  netAmountMinor Int     @map("net_amount_minor")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice      Invoice       @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Cascade)
+  feeItem      FeeItem       @relation(fields: [organizationId, feeItemId], references: [organizationId, id], onDelete: Restrict)
+  feeStructure FeeStructure? @relation(fields: [organizationId, feeStructureId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([invoiceId, lineKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, feeItemId])
+  @@map("invoice_lines")
+}
+
+/// Invoice installment schedule. Paid amounts are derived from allocations.
+model InvoiceInstallment {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  invoiceId      String   @map("invoice_id")
+  sequence       Int
+  dueDate        DateTime @map("due_date")
+  amountMinor    Int      @map("amount_minor")
+  paidMinor      Int      @default(0) @map("paid_minor")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice      Invoice      @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([invoiceId, sequence])
+  @@unique([organizationId, id])
+  @@index([organizationId, dueDate])
+  @@map("invoice_installments")
+}
+
+/// Confirmed payment. Reversal preserves this row and writes a PaymentReversal.
+model Payment {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  studentId              String    @map("student_id")
+  receiptNumber          String    @map("receipt_number")
+  paymentDate            DateTime  @map("payment_date")
+  paymentMethodId        String    @map("payment_method_id")
+  currencyCode           String    @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String    @map("exchange_rate")
+  baseCurrencyCode       String    @map("base_currency_code")
+  amountMinor            Int       @map("amount_minor")
+  baseAmountMinor        Int       @map("base_amount_minor")
+  unallocatedMinor       Int       @default(0) @map("unallocated_minor")
+  reference              String?
+  cashierId              String    @map("cashier_id")
+  cashierSessionId       String?   @map("cashier_session_id")
+  notes                  String?
+  status                 String    @default("CONFIRMED")
+  idempotencyKey         String    @map("idempotency_key")
+  reversedAt             DateTime? @map("reversed_at")
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student              Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  paymentMethod        PaymentMethod         @relation(fields: [organizationId, paymentMethodId], references: [organizationId, id], onDelete: Restrict)
+  currency             Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot ExchangeRateSnapshot? @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  cashierSession       CashierSession?       @relation(fields: [organizationId, cashierSessionId], references: [organizationId, id], onDelete: Restrict)
+  allocations          PaymentAllocation[]
+  reversal             PaymentReversal?
+  refunds              Refund[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, receiptNumber])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, paymentDate, status])
+  @@index([organizationId, studentId, status])
+  @@index([organizationId, cashierSessionId])
+  @@map("payments")
+}
+
+/// Allocation of a confirmed payment to one invoice. The invoice and payment
+/// currencies must match unless an explicitly approved policy enables
+/// cross-currency allocation.
+model PaymentAllocation {
+  id              String @id @default(uuid())
+  organizationId  String @map("organization_id")
+  paymentId       String @map("payment_id")
+  invoiceId       String @map("invoice_id")
+  amountMinor     Int    @map("amount_minor")
+  baseAmountMinor Int    @map("base_amount_minor")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payment      Payment      @relation(fields: [organizationId, paymentId], references: [organizationId, id], onDelete: Restrict)
+  invoice      Invoice      @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([paymentId, invoiceId])
+  @@unique([organizationId, id])
+  @@index([organizationId, invoiceId])
+  @@map("payment_allocations")
+}
+
+/// Authorized reversal record. The original payment and allocations remain.
+model PaymentReversal {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  paymentId      String   @unique @map("payment_id")
+  reason         String
+  requestedBy    String   @map("requested_by")
+  approvedBy     String   @map("approved_by")
+  reversedAt     DateTime @default(now()) @map("reversed_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payment      Payment      @relation(fields: [organizationId, paymentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, paymentId])
+  @@unique([organizationId, id])
+  @@map("payment_reversals")
+}
+
+/// Refund request. EXECUTED means a refund execution record exists; approval
+/// alone is never presented as cash returned.
+model Refund {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  studentId              String    @map("student_id")
+  paymentId              String?   @map("payment_id")
+  invoiceId              String?   @map("invoice_id")
+  refundNumber           String    @map("refund_number")
+  amountMinor            Int       @map("amount_minor")
+  currencyCode           String    @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String    @map("exchange_rate")
+  baseCurrencyCode       String    @map("base_currency_code")
+  baseAmountMinor        Int       @map("base_amount_minor")
+  paymentMethodId        String?   @map("payment_method_id")
+  reason                 String
+  status                 String    @default("REQUESTED")
+  requestedBy            String    @map("requested_by")
+  approvedBy             String?   @map("approved_by")
+  approvedAt             DateTime? @map("approved_at")
+  executedBy             String?   @map("executed_by")
+  executedAt             DateTime? @map("executed_at")
+  rejectionReason        String?   @map("rejection_reason")
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student              Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  payment              Payment?              @relation(fields: [organizationId, paymentId], references: [organizationId, id], onDelete: Restrict)
+  invoice              Invoice?              @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+  currency             Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot ExchangeRateSnapshot? @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  paymentMethod        PaymentMethod?        @relation(fields: [organizationId, paymentMethodId], references: [organizationId, id], onDelete: Restrict)
+  adjustments          InvoiceAdjustment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, refundNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@index([organizationId, studentId, status])
+  @@map("refunds")
+}
+
+/// Credit note, debit note, discount application, or refund adjustment.
+/// Applied adjustments change the invoice balance but never rewrite lines.
+model InvoiceAdjustment {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  invoiceId              String    @map("invoice_id")
+  studentId              String    @map("student_id")
+  type                   String
+  amountMinor            Int       @map("amount_minor")
+  currencyCode           String    @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String    @map("exchange_rate")
+  baseCurrencyCode       String    @map("base_currency_code")
+  baseAmountMinor        Int       @map("base_amount_minor")
+  reason                 String
+  status                 String    @default("REQUESTED")
+  requestedBy            String    @map("requested_by")
+  approvedBy             String?   @map("approved_by")
+  appliedAt              DateTime? @map("applied_at")
+  rejectionReason        String?   @map("rejection_reason")
+  sourceDiscountId       String?   @map("source_discount_id")
+  refundId               String?   @map("refund_id")
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  invoice              Invoice               @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+  student              Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  currency             Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot ExchangeRateSnapshot? @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  sourceDiscount       StudentDiscount?      @relation(fields: [organizationId, sourceDiscountId], references: [organizationId, id], onDelete: Restrict)
+  refund               Refund?               @relation(fields: [organizationId, refundId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, invoiceId, status])
+  @@map("invoice_adjustments")
+}
+
+/// Append-only financial document event history.
+model FinanceDocumentEvent {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  entityType     String  @map("entity_type")
+  entityId       String  @map("entity_id")
+  action         String
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
+  reason         String?
+  actorId        String  @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, entityType, entityId, createdAt])
+  @@index([organizationId, branchId, createdAt])
+  @@map("finance_document_events")
+}
+
+/// Simple cashier session for cash reconciliation. Non-cash payments do not
+/// affect the expected cash balance.
+model CashierSession {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  cashierId           String    @map("cashier_id")
+  currencyCode        String    @map("currency_code")
+  openingBalanceMinor Int       @map("opening_balance_minor")
+  status              String    @default("OPEN")
+  openedAt            DateTime  @default(now()) @map("opened_at")
+  closedAt            DateTime? @map("closed_at")
+  expectedCashMinor   Int?      @map("expected_cash_minor")
+  countedCashMinor    Int?      @map("counted_cash_minor")
+  differenceMinor     Int?      @map("difference_minor")
+  notes               String?
+  reviewedBy          String?   @map("reviewed_by")
+  reviewedAt          DateTime? @map("reviewed_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  currency     Currency     @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  payments     Payment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("cashier_sessions")
 }
 
 /// Append-only register lifecycle history.

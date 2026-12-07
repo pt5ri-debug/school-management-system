@@ -9,6 +9,7 @@ export function AdminNav({
   affairsLabels,
   attendanceLabels,
   examLabels,
+  financeLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -39,6 +40,18 @@ export function AdminNav({
   canViewExamResults,
   canViewExamReports,
   canManageExamSettings,
+  canViewFinance,
+  canManageFinanceSettings,
+  canManageFinanceCatalog,
+  canViewFeeStructures,
+  canViewInvoices,
+  canViewPayments,
+  canViewDiscounts,
+  canViewRefunds,
+  canViewAdjustments,
+  canViewCashier,
+  canViewFinanceReports,
+  canViewStudentFinance,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
@@ -47,6 +60,7 @@ export function AdminNav({
   affairsLabels: Dictionary['admin']['studentAffairs'];
   attendanceLabels: Dictionary['admin']['attendance'];
   examLabels: Dictionary['admin']['exams'];
+  financeLabels: Dictionary['admin']['finance'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -77,6 +91,18 @@ export function AdminNav({
   canViewExamResults: boolean;
   canViewExamReports: boolean;
   canManageExamSettings: boolean;
+  canViewFinance: boolean;
+  canManageFinanceSettings: boolean;
+  canManageFinanceCatalog: boolean;
+  canViewFeeStructures: boolean;
+  canViewInvoices: boolean;
+  canViewPayments: boolean;
+  canViewDiscounts: boolean;
+  canViewRefunds: boolean;
+  canViewAdjustments: boolean;
+  canViewCashier: boolean;
+  canViewFinanceReports: boolean;
+  canViewStudentFinance: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -154,6 +180,57 @@ export function AdminNav({
       : []),
     ...(canManageExamSettings
       ? [{ href: `/${locale}/admin/exams/settings`, label: examLabels.nav.settings }]
+      : []),
+    ...(canViewFinance
+      ? [{ href: `/${locale}/admin/finance`, label: financeLabels.nav.overview }]
+      : []),
+    ...(canManageFinanceSettings
+      ? [{ href: `/${locale}/admin/finance/settings`, label: financeLabels.nav.settings }]
+      : []),
+    ...(canManageFinanceCatalog
+      ? [
+          {
+            href: `/${locale}/admin/finance/fee-categories`,
+            label: financeLabels.nav.feeCategories,
+          },
+          { href: `/${locale}/admin/finance/fee-items`, label: financeLabels.nav.feeItems },
+          {
+            href: `/${locale}/admin/finance/payment-methods`,
+            label: financeLabels.nav.paymentMethods,
+          },
+        ]
+      : []),
+    ...(canViewFeeStructures
+      ? [
+          {
+            href: `/${locale}/admin/finance/fee-structures`,
+            label: financeLabels.nav.feeStructures,
+          },
+        ]
+      : []),
+    ...(canViewInvoices
+      ? [{ href: `/${locale}/admin/finance/invoices`, label: financeLabels.nav.invoices }]
+      : []),
+    ...(canViewPayments
+      ? [{ href: `/${locale}/admin/finance/payments`, label: financeLabels.nav.payments }]
+      : []),
+    ...(canViewDiscounts
+      ? [{ href: `/${locale}/admin/finance/discounts`, label: financeLabels.nav.discounts }]
+      : []),
+    ...(canViewRefunds
+      ? [{ href: `/${locale}/admin/finance/refunds`, label: financeLabels.nav.refunds }]
+      : []),
+    ...(canViewAdjustments
+      ? [{ href: `/${locale}/admin/finance/adjustments`, label: financeLabels.nav.adjustments }]
+      : []),
+    ...(canViewCashier
+      ? [{ href: `/${locale}/admin/finance/cashier`, label: financeLabels.nav.cashier }]
+      : []),
+    ...(canViewFinanceReports
+      ? [{ href: `/${locale}/admin/finance/reports`, label: financeLabels.nav.reports }]
+      : []),
+    ...(canViewStudentFinance
+      ? [{ href: `/${locale}/admin/finance/account`, label: financeLabels.nav.account }]
       : []),
     ...(canViewAffairsRecords
       ? [
