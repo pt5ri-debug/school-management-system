@@ -218,16 +218,24 @@ Delivered:
 
 - Organization-wide subjects and grading scales with non-overlapping percentage bands in basis
   points (0–10000).
-- One exam per section, academic year, and code; optional term and grading scale.
+- One exam per section, academic year, and code; optional term, period, assessment category, and
+  grading scale.
+- Branch-scoped exam periods and schedules with date, start time, duration, optional room, and an
+  authorized term-exception reason.
 - Draft → published → closed lifecycle with authorized reopening and a mandatory correction reason.
 - Per-subject maximum and optional configured pass mark; marks are stored as exact integer
   hundredths, never floating point.
-- Per-student marks with absence, optimistic version checks, append-only mark history, and
-  append-only status history.
-- Grade labels computed from the configured scale. No pass/fail, promotion, or report-card rule is
-  invented.
-- Result summaries and CSV export with exact scores, percentages in basis points, and missing/absent
-  indicators.
+- Per-subject marks registers with expected/entered counts and draft, submitted, approved, returned,
+  and locked states. Submission requires every expected mark; self-approval is denied by default.
+- Per-student marks with present, absent, excused, and makeup status, optimistic version checks,
+  append-only mark history, and append-only status history.
+- Makeup records that preserve the original mark and require the same subject for the makeup mark.
+- Weighted result batches with equal or score weighting, approved-register-only calculation,
+  calculated/approved/published/locked/revoked/superseded states, and immutable publication
+  snapshots.
+- Examination reports for schedules, missing marks, absence/makeups, subject statistics, pass/fail,
+  and student results, with CSV export.
+- Read-only parent/student result views limited to linked students and published batches.
 - Branch-scoped access, organization-wide settings restricted to all-branch actors, audit events,
   REST route handlers, bilingual admin pages, and integration tests.
 
@@ -235,9 +243,10 @@ Explicitly not delivered:
 
 - Official pass/fail, promotion, retention, rank, or transcript rules. A configured pass mark is
   displayed only as a comparison and does not decide promotion.
-- Report-card templates, printing, parent/student result portals, and external delivery.
+- Report-card templates, printing, transcripts, a general parent/student portal, and external
+  delivery.
 - Moderation by a second marker, appeals, or jurisdiction-specific grading policy.
-- Weighted assessments, rubrics, competency frameworks, or period/timetable integration.
+- Rubrics, competency frameworks, or period/timetable integration.
 - Offline synchronization or automatic cloud mirroring.
 
 ## Phase 5 — Finance and accounting foundation

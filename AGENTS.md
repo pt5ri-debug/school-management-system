@@ -12,11 +12,13 @@ with browser access from the school LAN.
 
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
-records management, Task 012 attendance management, and Task 013 settings/examinations.**
+records management, Task 012 attendance management, and Task 013 settings/examination lifecycle.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
-grading scales, exams, mark entry, and result summaries exist. Do not implement period attendance,
-official grading/promotion rules, report cards, transcripts, finance, accounting, HR, payroll,
-external messaging, or general portal business modules without explicit approval. Do not proceed
+grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
+result batches, publication, CSV reports, and read-only parent/student result views exist. Do not
+implement period attendance, official grading/promotion rules, report cards, transcripts, finance,
+accounting, HR, payroll, external messaging, or general portal business modules without explicit
+approval. Do not proceed
 to Phase 5 automatically.
 
 ## Active architecture
@@ -34,9 +36,9 @@ to Phase 5 automatically.
   CSV download control.
 - `apps/web/lib/configuration`: organization and currency settings services.
 - `apps/web/components/configuration`: bilingual currency settings form.
-- `apps/web/lib/exams`: subjects, grading scales, exams, marks, lifecycle, corrections, results, and
-  CSV export services.
-- `apps/web/components/exams`: bilingual mark-entry and exam workflow controls.
+- `apps/web/lib/exams`: subjects, grading scales, exam periods, categories, schedules, mark
+  registers, makeups, weighted result batches, publication snapshots, reports, and CSV export.
+- `apps/web/components/exams`: bilingual mark-entry, register workflow, and result controls.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -188,7 +190,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   in `apps/web/tests/admissions/admission-enrollment.test.ts`. Task 011 tests are in
   `apps/web/tests/student-affairs/student-affairs.test.ts`. Task 012 tests are in
   `apps/web/tests/attendance/attendance.test.ts`. Task 013 tests are in
-  `apps/web/tests/exams/exams.test.ts` and `apps/web/tests/academic/configuration.test.ts`.
+  `apps/web/tests/exams/exams.test.ts`, `apps/web/tests/exams/exam-management.test.ts`, and
+  `apps/web/tests/academic/configuration.test.ts`.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
@@ -218,10 +221,12 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   schema, health routes, local documents, audit, backup, tests, local accounts, sessions, RBAC,
   account categories, academic configuration, student admission, guardians, documents, enrollment,
   transfers, and branch-scoped administration.
-- Task 013 completes the Phase 1b settings surface and the examination/mark foundation. Phase 5
-  (finance and accounting) and later require explicit user approval. Period attendance requires an
-  approved timetable/period design. Official pass/fail, promotion, retention, rank, report-card,
-  and transcript rules remain unapproved decisions.
+- Task 013 completes the Phase 1b settings surface and the examination lifecycle: periods,
+  categories, schedules, marks registers, makeups, weighted result batches, publication, reports,
+  and read-only parent/student result views. Phase 5 (finance and accounting) and later require
+  explicit user approval. Period attendance requires an approved timetable/period design. Official
+  pass/fail, promotion, retention, rank, report-card, and transcript rules remain unapproved
+  decisions.
 - When a requirement is ambiguous or school-specific, record it as an open decision rather than
   inventing a rule.
 
@@ -230,8 +235,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Authentication and authorization exist, but one user belongs to one organization; multi-org
   identities, MFA, SSO, email recovery, and a break-glass CLI are not implemented.
 - Student admission, guardian, document, enrollment, student-affairs, daily attendance, and the
-  examination/mark foundation exist. Staff/HR, period attendance, official grading/promotion,
-  report cards, transcripts, finance, and accounting modules do not.
+  examination lifecycle exist. Staff/HR, period attendance, official grading/promotion, report
+  cards, transcripts, finance, and accounting modules do not.
 - Exchange-rate configuration exists, but transaction-level exchange-rate snapshots and financial
   transactions do not.
 - No cloud deployment, Docker runtime, replication, or synchronization.

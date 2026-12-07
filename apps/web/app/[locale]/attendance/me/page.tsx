@@ -44,6 +44,12 @@ export default async function MyAttendancePage({ params, searchParams }: PagePro
         <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
           {labels.fields.parentNote} {labels.messages.parentVisibility}
         </p>
+        <Link
+          href={`/${locale}/results/me`}
+          className="mt-3 inline-block rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-semibold text-ink/75"
+        >
+          {dictionary.admin.exams.management.parentTitle}
+        </Link>
       </header>
 
       {students.length === 0 ? (

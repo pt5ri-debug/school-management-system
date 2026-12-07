@@ -30,6 +30,13 @@ export function AdminNav({
   canViewAttendanceReports,
   canManageAttendanceSettings,
   canViewExams,
+  canViewExamPeriods,
+  canViewExamCategories,
+  canViewExamSchedules,
+  canViewExamRegisters,
+  canViewExamMakeups,
+  canViewExamResults,
+  canViewExamReports,
   canManageExamSettings,
 }: {
   locale: Locale;
@@ -60,6 +67,13 @@ export function AdminNav({
   canViewAttendanceReports: boolean;
   canManageAttendanceSettings: boolean;
   canViewExams: boolean;
+  canViewExamPeriods: boolean;
+  canViewExamCategories: boolean;
+  canViewExamSchedules: boolean;
+  canViewExamRegisters: boolean;
+  canViewExamMakeups: boolean;
+  canViewExamResults: boolean;
+  canViewExamReports: boolean;
   canManageExamSettings: boolean;
 }) {
   const links = [
@@ -112,6 +126,27 @@ export function AdminNav({
       ? [{ href: `/${locale}/admin/attendance/settings`, label: attendanceLabels.nav.settings }]
       : []),
     ...(canViewExams ? [{ href: `/${locale}/admin/exams`, label: examLabels.nav.overview }] : []),
+    ...(canViewExamPeriods
+      ? [{ href: `/${locale}/admin/exams/periods`, label: examLabels.nav.periods }]
+      : []),
+    ...(canViewExamCategories
+      ? [{ href: `/${locale}/admin/exams/categories`, label: examLabels.nav.categories }]
+      : []),
+    ...(canViewExamSchedules
+      ? [{ href: `/${locale}/admin/exams/schedules`, label: examLabels.nav.schedules }]
+      : []),
+    ...(canViewExamRegisters
+      ? [{ href: `/${locale}/admin/exams/marks-registers`, label: examLabels.nav.marksEntry }]
+      : []),
+    ...(canViewExamMakeups
+      ? [{ href: `/${locale}/admin/exams/makeups`, label: examLabels.nav.makeups }]
+      : []),
+    ...(canViewExamResults
+      ? [{ href: `/${locale}/admin/exams/results`, label: examLabels.nav.results }]
+      : []),
+    ...(canViewExamReports
+      ? [{ href: `/${locale}/admin/exams/reports`, label: examLabels.nav.reports }]
+      : []),
     ...(canManageExamSettings
       ? [{ href: `/${locale}/admin/exams/settings`, label: examLabels.nav.settings }]
       : []),

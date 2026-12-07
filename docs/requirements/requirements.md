@@ -140,17 +140,25 @@ of one school organization. Arabic and English are first-class languages from da
 
 ### 3.3F Examinations and grading (Task 013)
 
-| ID    | Requirement                 | Acceptance                                                                                                                                                                 |
-| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F-150 | Subjects and scales         | Subjects and grading scales are organization-wide, bilingual, unique per organization, and can be deactivated without deleting history.                                    |
-| F-151 | Grading bands               | Bands are percentage ranges in basis points 0–10000 with English/Arabic labels; overlaps are rejected and the database checks the range.                                   |
-| F-152 | Exam scope                  | An exam belongs to one organization, branch, academic year, and section, with an optional term and grading scale; code is unique per section and academic year.            |
-| F-153 | Lifecycle                   | Draft → published → closed transitions are explicit; reopening requires `exam.correction` and a reason, and every transition is recorded in append-only status history.    |
-| F-154 | Exact marks                 | Marks are integer hundredths, never floating point; maximum mark is positive and an optional pass mark cannot exceed it.                                                   |
-| F-155 | Mark corrections            | Mark writes require a draft exam, use optimistic version checks, reject deletes, and append mark history with actor, before/after values, and reason where supplied.       |
-| F-156 | Results                     | Results show per-subject scores, absent/missing indicators, exact totals, percentage in basis points, and grade labels from the configured scale. CSV export is available. |
-| F-157 | No invented rules           | No official pass/fail, promotion, retention, rank, report-card, or transcript rule is implemented. A configured pass mark is a comparison only.                            |
-| F-158 | Isolation and authorization | Exam reads/writes are organization- and branch-scoped; organization-wide subject/scale settings require all-branch access; cross-branch exam access is rejected.           |
+| ID    | Requirement                 | Acceptance                                                                                                                                                                                                                   |
+| ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-150 | Subjects and scales         | Subjects and grading scales are organization-wide, bilingual, unique per organization, and can be deactivated without deleting history.                                                                                      |
+| F-151 | Grading bands               | Bands are percentage ranges in basis points 0–10000 with English/Arabic labels; overlaps are rejected and the database checks the range.                                                                                     |
+| F-152 | Exam scope                  | An exam belongs to one organization, branch, academic year, and section, with an optional term and grading scale; code is unique per section and academic year.                                                              |
+| F-153 | Lifecycle                   | Draft → published → closed transitions are explicit; reopening requires `exam.correction` and a reason, and every transition is recorded in append-only status history.                                                      |
+| F-154 | Exact marks                 | Marks are integer hundredths, never floating point; maximum mark is positive and an optional pass mark cannot exceed it.                                                                                                     |
+| F-155 | Mark corrections            | Mark writes require a draft or returned marks register, use optimistic version checks, reject deletes, and append mark history with actor, before/after values, and reason where supplied.                                   |
+| F-156 | Results                     | Results show per-subject scores, absent/missing indicators, exact totals, percentage in basis points, and grade labels from the configured scale. CSV export is available.                                                   |
+| F-157 | No invented rules           | No official pass/fail, promotion, retention, rank, report-card, or transcript rule is implemented. A configured pass mark is a comparison only.                                                                              |
+| F-158 | Isolation and authorization | Exam reads/writes are organization- and branch-scoped; organization-wide subject/scale settings require all-branch access; cross-branch exam access is rejected.                                                             |
+| F-159 | Periods and schedules       | Branch-scoped exam periods have draft/published/cancelled states and a cancellation reason. Schedules store date, start time, duration, optional room, and require `exam.schedule.exception` plus a reason outside the term. |
+| F-160 | Marks registers             | Each exam subject has a register with expected/entered counts and draft, submitted, approved, returned, and locked states. Submission requires every expected mark.                                                          |
+| F-161 | Separation of duties        | A submitter cannot approve their own register without `exam.mark.self_approve`. Reopening an approved or locked register requires `exam.mark.reopen` and a reason.                                                           |
+| F-162 | Makeups                     | A makeup links an original mark to a makeup exam/mark without overwriting the original. The makeup mark must use the same subject; inclusion in results is explicit.                                                         |
+| F-163 | Weighted result batches     | Result batches support equal or score weighting, reject weights that do not total 10000 basis points, and read only approved or locked registers.                                                                            |
+| F-164 | Result publication          | Batches move through calculated, approved, published, locked, revoked, and superseded states. Publication stores immutable student/subject snapshots.                                                                        |
+| F-165 | Examination reports         | Schedule, missing-mark, absence/makeup, subject-statistics, pass/fail, and student-result reports are available with CSV export.                                                                                             |
+| F-166 | Parent/student results      | Linked parents/students can read published result batches only; no general portal or result mutation is provided.                                                                                                            |
 
 ### 3.4 Currency configuration
 
@@ -293,9 +301,10 @@ Phase 0 is accepted when:
     required-document enforcement, duplicate acknowledgement, atomic capacity rollback, concurrent
     last-seat approval, and cross-branch isolation.
 17. Task 013 settings and examinations pass their integration tests, including organization and
-    currency settings, all-branch enforcement, grading-band overlap rejection, exam lifecycle,
-    exact marks, correction history, grade computation, stale-version rejection, and cross-branch
-    isolation.
+    currency settings, all-branch enforcement, grading-band overlap rejection, exam periods,
+    schedules and term exceptions, marks registers, self-approval separation, makeups, weighted
+    result batches, publication snapshots, exact marks, correction history, grade computation,
+    stale-version rejection, parent/student visibility, and cross-branch isolation.
 
 ## 7. Open decisions
 

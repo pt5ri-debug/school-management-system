@@ -3,6 +3,7 @@ import { prisma } from '../db';
 import { recordAuditEvent } from '../audit';
 import { withSqliteRetry } from '../sqlite-retry';
 import { assertBranchAccess, hasPermission } from '../security/authorization';
+import { isAssignedTeacher } from './management';
 import { SecurityError } from '../security/errors';
 import { SECURITY_AUDIT_ACTIONS } from '../security/constants';
 import type { AuthContext } from '../security/session';
@@ -85,6 +86,7 @@ export interface ExamSubjectView {
   nameAr: string;
   maxMarkCenti: number;
   passMarkCenti: number | null;
+  weightBasisPoints: number | null;
   displayOrder: number;
 }
 
@@ -103,6 +105,8 @@ export interface ExamMarkView {
   enrollmentId: string;
   scoreCenti: number | null;
   isAbsent: boolean;
+  examStatus: string;
+  excuseId: string | null;
   remarks: string | null;
   version: number;
 }
@@ -128,6 +132,14 @@ export interface ExamDetailView {
   nameAr: string;
   assessmentType: string;
   examDate: Date;
+  periodId: string | null;
+  assessmentCategoryId: string | null;
+  startTime: string | null;
+  durationMinutes: number | null;
+  roomId: string | null;
+  termExceptionReason: string | null;
+  isCancelled: boolean;
+  cancelReason: string | null;
   status: string;
   version: number;
   sectionNameEn: string;
@@ -154,7 +166,9 @@ export interface ExamSubjectResult {
   scoreCenti: number | null;
   maxMarkCenti: number;
   passMarkCenti: number | null;
+  examStatus: string;
   isAbsent: boolean;
+  isExcused: boolean;
   isMissing: boolean;
   percentageBasisPoints: number | null;
   gradeLabelEn: string | null;
@@ -298,6 +312,14 @@ async function examDetail(context: AuthContext, examId: string): Promise<ExamDet
     nameAr: exam.nameAr,
     assessmentType: exam.assessmentType,
     examDate: exam.examDate,
+    periodId: exam.periodId,
+    assessmentCategoryId: exam.assessmentCategoryId,
+    startTime: exam.startTime,
+    durationMinutes: exam.durationMinutes,
+    roomId: exam.roomId,
+    termExceptionReason: exam.termExceptionReason,
+    isCancelled: exam.isCancelled,
+    cancelReason: exam.cancelReason,
     status: exam.status,
     version: exam.version,
     sectionNameEn: exam.section.nameEn,
@@ -326,6 +348,7 @@ async function examDetail(context: AuthContext, examId: string): Promise<ExamDet
       nameAr: subject.subject.nameAr,
       maxMarkCenti: subject.maxMarkCenti,
       passMarkCenti: subject.passMarkCenti,
+      weightBasisPoints: subject.weightBasisPoints,
       displayOrder: subject.displayOrder,
     })),
     students: enrollments.map((enrollment) => ({
@@ -342,6 +365,8 @@ async function examDetail(context: AuthContext, examId: string): Promise<ExamDet
       enrollmentId: mark.enrollmentId,
       scoreCenti: mark.scoreCenti,
       isAbsent: mark.isAbsent,
+      examStatus: mark.examStatus,
+      excuseId: mark.excuseId,
       remarks: mark.remarks,
       version: mark.version,
     })),
@@ -776,6 +801,7 @@ export async function createExam(
             nameAr: input.nameAr,
             assessmentType: input.assessmentType,
             examDate: input.examDate,
+            isMakeup: input.isMakeup ?? false,
             createdBy: context.user.id,
           },
         });
@@ -958,8 +984,17 @@ export async function saveExamMarks(
   input: SaveExamMarksInput,
 ): Promise<ExamDetailView> {
   const exam = await loadExam(context, examId);
-  if (exam.status !== 'DRAFT')
+  if (exam.status !== 'DRAFT') {
     throw conflict('Marks can only be changed while the exam is a draft');
+  }
+  if (exam.isCancelled) throw conflict('A cancelled examination cannot accept marks');
+  const organization = await withSqliteRetry(() =>
+    prisma.organization.findUnique({
+      where: { id: context.user.organizationId },
+      select: { markPrecision: true },
+    }),
+  );
+  const precisionStep = 10 ** (2 - (organization?.markPrecision ?? 2));
   const subjectById = new Map(exam.subjects.map((subject) => [subject.id, subject]));
   const enrollments = await withSqliteRetry(() =>
     prisma.studentEnrollment.findMany({
@@ -969,6 +1004,7 @@ export async function saveExamMarks(
         academicYearId: exam.academicYearId,
         sectionId: exam.sectionId,
         status: 'ACTIVE',
+        enrollmentDate: { lte: exam.examDate },
       },
     }),
   );
@@ -981,24 +1017,86 @@ export async function saveExamMarks(
   const existingByKey = new Map(
     existingMarks.map((mark) => [`${mark.examSubjectId}:${mark.studentId}`, mark]),
   );
+  const registers = await withSqliteRetry(() =>
+    prisma.examMarkRegister.findMany({
+      where: {
+        organizationId: context.user.organizationId,
+        examSubjectId: { in: exam.subjects.map((subject) => subject.id) },
+      },
+    }),
+  );
+  const registerBySubject = new Map(
+    registers.map((register) => [register.examSubjectId, register]),
+  );
   const prepared: Array<{
     examSubjectId: string;
     studentId: string;
     enrollmentId: string;
     scoreCenti: number | null;
+    examStatus: string;
     isAbsent: boolean;
+    excuseId: string | null;
     remarks: string | null;
     existing?: (typeof existingMarks)[number];
   }> = [];
   for (const mark of input.marks) {
     const subject = subjectById.get(mark.examSubjectId);
     if (!subject) throw conflict('An exam subject does not belong to this exam');
+    if (!(await isAssignedTeacher(context, mark.examSubjectId))) {
+      throw forbidden('You are not assigned to enter marks for this examination subject');
+    }
     const enrollment = enrollmentByStudent.get(mark.studentId);
-    if (!enrollment) throw conflict('A student is not actively enrolled in this exam section');
-    if (mark.score !== null && mark.score !== undefined && mark.score > subject.maxMarkCenti) {
-      throw conflict('A mark cannot exceed the subject maximum mark');
+    if (!enrollment) {
+      throw conflict('A student is not actively enrolled in this exam section on the exam date');
+    }
+    if (mark.score !== null && mark.score !== undefined) {
+      if (mark.score > subject.maxMarkCenti) {
+        throw conflict('A mark cannot exceed the subject maximum mark');
+      }
+      if (mark.score % precisionStep !== 0) {
+        throw conflict('The mark uses more decimal places than the organization mark precision');
+      }
+    }
+    const examStatus =
+      mark.examStatus ??
+      (mark.isAbsent
+        ? 'ABSENT'
+        : mark.score !== null && mark.score !== undefined
+          ? 'PRESENT'
+          : 'NOT_ENTERED');
+    if (mark.isAbsent && !['ABSENT', 'EXCUSED', 'MAKEUP_REQUIRED'].includes(examStatus)) {
+      throw conflict('The absent flag conflicts with the selected examination status');
+    }
+    if (examStatus === 'PRESENT' && (mark.score === null || mark.score === undefined)) {
+      throw conflict('A present mark requires a numeric score');
+    }
+    if (examStatus === 'MAKEUP_COMPLETED' && (mark.score === null || mark.score === undefined)) {
+      throw conflict('A completed makeup requires a numeric score');
+    }
+    if (examStatus === 'NOT_ENTERED' && mark.score !== null && mark.score !== undefined) {
+      throw conflict('A not-entered mark cannot carry a numeric score');
+    }
+    if (examStatus === 'EXCUSED') {
+      if (!mark.excuseId) throw conflict('An excused mark requires an approved excuse');
+      const excuse = await withSqliteRetry(() =>
+        prisma.attendanceExcuse.findFirst({
+          where: {
+            id: mark.excuseId!,
+            organizationId: context.user.organizationId,
+            studentId: mark.studentId,
+            status: 'APPROVED',
+          },
+        }),
+      );
+      if (!excuse || exam.examDate < excuse.dateFrom || exam.examDate > excuse.dateTo) {
+        throw conflict('The approved excuse does not cover the examination date');
+      }
     }
     const existing = existingByKey.get(`${mark.examSubjectId}:${mark.studentId}`);
+    const register = registerBySubject.get(mark.examSubjectId);
+    if (register && !['DRAFT', 'RETURNED'].includes(register.status)) {
+      throw conflict('The marks register is submitted, approved, or locked');
+    }
     if (existing) {
       requirePermission(context, 'exam.mark.update');
       if (mark.version !== undefined && mark.version !== existing.version) {
@@ -1007,13 +1105,16 @@ export async function saveExamMarks(
     } else {
       requirePermission(context, 'exam.mark.create');
     }
-    const isAbsent = mark.isAbsent === true;
     prepared.push({
       examSubjectId: mark.examSubjectId,
       studentId: mark.studentId,
       enrollmentId: enrollment.id,
-      scoreCenti: isAbsent ? null : (mark.score ?? null),
-      isAbsent,
+      scoreCenti: ['PRESENT', 'MAKEUP_COMPLETED'].includes(examStatus)
+        ? (mark.score ?? null)
+        : null,
+      examStatus,
+      isAbsent: examStatus === 'ABSENT',
+      excuseId: examStatus === 'EXCUSED' ? (mark.excuseId ?? null) : null,
       remarks: mark.remarks ?? null,
       existing,
     });
@@ -1021,11 +1122,37 @@ export async function saveExamMarks(
   try {
     await withSqliteRetry(() =>
       prisma.$transaction(async (tx) => {
+        const subjectIds = [...new Set(prepared.map((mark) => mark.examSubjectId))];
+        for (const subjectId of subjectIds) {
+          const register = registerBySubject.get(subjectId);
+          if (register) {
+            if (!['DRAFT', 'RETURNED'].includes(register.status)) {
+              throw conflict('The marks register is submitted, approved, or locked');
+            }
+            await tx.examMarkRegister.update({
+              where: { id: register.id },
+              data: { updatedBy: context.user.id },
+            });
+          } else {
+            await tx.examMarkRegister.create({
+              data: {
+                organizationId: context.user.organizationId,
+                branchId: exam.branchId,
+                examId,
+                examSubjectId: subjectId,
+                expectedCount: enrollments.length,
+                createdBy: context.user.id,
+              },
+            });
+          }
+        }
         for (const mark of prepared) {
           if (mark.existing) {
             const changed =
               mark.existing.scoreCenti !== mark.scoreCenti ||
               mark.existing.isAbsent !== mark.isAbsent ||
+              mark.existing.examStatus !== mark.examStatus ||
+              mark.existing.excuseId !== mark.excuseId ||
               mark.existing.remarks !== mark.remarks;
             if (!changed) continue;
             const updated = await tx.examMark.updateMany({
@@ -1033,6 +1160,8 @@ export async function saveExamMarks(
               data: {
                 scoreCenti: mark.scoreCenti,
                 isAbsent: mark.isAbsent,
+                examStatus: mark.examStatus,
+                excuseId: mark.excuseId,
                 remarks: mark.remarks,
                 updatedBy: context.user.id,
                 version: { increment: 1 },
@@ -1050,6 +1179,10 @@ export async function saveExamMarks(
                 toScoreCenti: mark.scoreCenti,
                 fromIsAbsent: mark.existing.isAbsent,
                 toIsAbsent: mark.isAbsent,
+                fromExamStatus: mark.existing.examStatus,
+                toExamStatus: mark.examStatus,
+                fromExcuseId: mark.existing.excuseId,
+                toExcuseId: mark.excuseId,
                 reason: mark.remarks,
                 actorId: context.user.id,
               },
@@ -1065,6 +1198,8 @@ export async function saveExamMarks(
                 enrollmentId: mark.enrollmentId,
                 scoreCenti: mark.scoreCenti,
                 isAbsent: mark.isAbsent,
+                examStatus: mark.examStatus,
+                excuseId: mark.excuseId,
                 remarks: mark.remarks,
                 enteredBy: context.user.id,
               },
@@ -1078,9 +1213,32 @@ export async function saveExamMarks(
                 toScoreCenti: mark.scoreCenti,
                 fromIsAbsent: null,
                 toIsAbsent: mark.isAbsent,
+                fromExamStatus: null,
+                toExamStatus: mark.examStatus,
+                fromExcuseId: null,
+                toExcuseId: mark.excuseId,
                 reason: mark.remarks,
                 actorId: context.user.id,
               },
+            });
+          }
+        }
+        for (const subjectId of subjectIds) {
+          const enteredCount = await tx.examMark.count({
+            where: {
+              organizationId: context.user.organizationId,
+              examId,
+              examSubjectId: subjectId,
+              examStatus: { not: 'NOT_ENTERED' },
+            },
+          });
+          const register = await tx.examMarkRegister.findFirst({
+            where: { organizationId: context.user.organizationId, examSubjectId: subjectId },
+          });
+          if (register) {
+            await tx.examMarkRegister.update({
+              where: { id: register.id },
+              data: { expectedCount: enrollments.length, enteredCount, updatedBy: context.user.id },
             });
           }
         }
@@ -1120,6 +1278,15 @@ export async function publishExam(context: AuthContext, examId: string): Promise
         },
       });
       if (updated.count !== 1) throw conflict('Only a draft exam can be published');
+      await tx.examMarkRegister.updateMany({
+        where: { organizationId: context.user.organizationId, examId },
+        data: {
+          status: 'LOCKED',
+          lockedBy: context.user.id,
+          lockedAt: new Date(),
+          version: { increment: 1 },
+        },
+      });
       await tx.examStatusHistory.create({
         data: {
           organizationId: context.user.organizationId,
@@ -1205,6 +1372,15 @@ export async function reopenExam(
       if (updated.count !== 1) {
         throw conflict('Only a published or closed exam can be reopened');
       }
+      await tx.examMarkRegister.updateMany({
+        where: { organizationId: context.user.organizationId, examId },
+        data: {
+          status: 'DRAFT',
+          reviewReason: reason,
+          updatedBy: context.user.id,
+          version: { increment: 1 },
+        },
+      });
       await tx.examStatusHistory.create({
         data: {
           organizationId: context.user.organizationId,
@@ -1243,7 +1419,20 @@ export async function getExamResults(
   const results: ExamStudentResult[] = exam.students.map((student) => {
     const subjects: ExamSubjectResult[] = exam.subjects.map((subject) => {
       const mark = markByKey.get(`${subject.id}:${student.studentId}`);
-      const isMissing = !mark || (mark.scoreCenti === null && !mark.isAbsent);
+      const examStatus =
+        mark?.examStatus ??
+        (mark?.isAbsent
+          ? 'ABSENT'
+          : mark?.scoreCenti !== null && mark?.scoreCenti !== undefined
+            ? 'PRESENT'
+            : 'NOT_ENTERED');
+      const isAbsent = examStatus === 'ABSENT';
+      const isExcused = examStatus === 'EXCUSED';
+      const isMissing =
+        !mark ||
+        examStatus === 'NOT_ENTERED' ||
+        examStatus === 'MAKEUP_REQUIRED' ||
+        (mark.scoreCenti === null && !isAbsent && !isExcused);
       const percentageBasisPoints =
         mark && mark.scoreCenti !== null ? percentage(mark.scoreCenti, subject.maxMarkCenti) : null;
       const grade = gradeFor(percentageBasisPoints, bands);
@@ -1255,7 +1444,9 @@ export async function getExamResults(
         scoreCenti: mark?.scoreCenti ?? null,
         maxMarkCenti: subject.maxMarkCenti,
         passMarkCenti: subject.passMarkCenti,
-        isAbsent: mark?.isAbsent ?? false,
+        examStatus,
+        isAbsent,
+        isExcused,
         isMissing,
         percentageBasisPoints,
         gradeLabelEn: grade.labelEn,
@@ -1267,7 +1458,9 @@ export async function getExamResults(
           mark.scoreCenti < subject.passMarkCenti,
       };
     });
-    const entered = subjects.filter((subject) => !subject.isMissing && !subject.isAbsent);
+    const entered = subjects.filter(
+      (subject) => !subject.isMissing && !subject.isAbsent && !subject.isExcused,
+    );
     const totalScoreCenti = entered.reduce((sum, subject) => sum + (subject.scoreCenti ?? 0), 0);
     const totalMaxCenti = entered.reduce((sum, subject) => sum + subject.maxMarkCenti, 0);
     const overallPercentage = totalMaxCenti > 0 ? percentage(totalScoreCenti, totalMaxCenti) : null;

@@ -6,10 +6,11 @@ Task 006 finalized the **foundation schema**; Task 007 adds the identity and sec
 Task 008 adds account categories, minimal person profiles, and guardian/student profile links;
 Task 009 adds academic structure configuration; Task 010 adds student admission, guardian, document,
 and enrollment records; Task 011 adds student-affairs records; Task 012 adds daily attendance,
-absence excuses, and attendance notifications; Task 013 adds organization/currency settings
-permissions plus subjects, grading scales, exams, marks, and append-only exam history. Finance,
-accounting, HR, payroll, period attendance, report cards, transcripts, and portal tables remain
-deferred to their approved phases.
+absence excuses, and attendance notifications; Task 013 adds organization/currency settings,
+subjects, grading scales, exam periods, assessment categories, schedules, marks registers, makeups,
+weighted result batches, publication snapshots, and append-only exam history. Finance, accounting,
+HR, payroll, period attendance, report cards, transcripts, and general portal tables remain deferred
+to their approved phases.
 
 The actual schema has the foundation tables, the Task 007 identity/security tables, the Task 008
 profile tables, the Task 009 academic configuration tables, the Task 010 admission/enrollment
@@ -64,11 +65,19 @@ examination tables. The student-affairs and attendance tables are documented in 
 | `subjects`                        | `Subject`                      | Organization                   | Organization-wide subject catalog                                          |
 | `grading_scales`                  | `GradingScale`                 | Organization                   | Organization-wide grading scale                                            |
 | `grading_scale_bands`             | `GradingScaleBand`             | Organization + scale           | Percentage band in basis points with bilingual label                       |
-| `exams`                           | `Exam`                         | Organization + branch + year   | Section assessment with lifecycle and optional term/scale                  |
+| `exams`                           | `Exam`                         | Organization + branch + year   | Section assessment with lifecycle, schedule, period, and optional scale    |
 | `exam_subjects`                   | `ExamSubject`                  | Organization + exam            | Subject offering with maximum and optional configured pass mark            |
-| `exam_marks`                      | `ExamMark`                     | Organization + branch          | Exact per-student mark with absence and version                            |
+| `exam_marks`                      | `ExamMark`                     | Organization + branch          | Exact per-student mark with status, excuse, absence, and version           |
 | `exam_mark_history`               | `ExamMarkHistory`              | Organization + mark            | Append-only mark entry/correction history                                  |
 | `exam_status_history`             | `ExamStatusHistory`            | Organization + exam            | Append-only lifecycle history                                              |
+| `assessment_categories`           | `AssessmentCategory`           | Organization                   | Assessment category catalog                                                |
+| `exam_periods`                    | `ExamPeriod`                   | Organization + branch + year   | Examination window with optional term and cancellation                     |
+| `exam_mark_registers`             | `ExamMarkRegister`             | Organization + branch          | Per-subject submission/review/approval/lock unit                           |
+| `exam_subject_teachers`           | `ExamSubjectTeacher`           | Organization + exam subject    | Optional teacher assignment for mark entry                                 |
+| `exam_makeups`                    | `ExamMakeup`                   | Organization + branch          | Makeup request linked to an original mark                                  |
+| `result_batches`                  | `ResultBatch`                  | Organization + branch + year   | Weighted section result batch with lifecycle and supersession              |
+| `result_batch_students`           | `ResultBatchStudent`           | Organization + batch           | Immutable per-student result snapshot                                      |
+| `result_batch_subjects`           | `ResultBatchSubject`           | Organization + batch           | Immutable per-student/subject result snapshot                              |
 
 ## 3. Relationships
 

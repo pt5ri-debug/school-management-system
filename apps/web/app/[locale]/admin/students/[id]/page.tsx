@@ -64,6 +64,14 @@ export default async function StudentDetailPage({ params }: PageProps) {
               {dictionary.admin.studentAffairs.detailTitle}
             </Link>
           ) : null}
+          {hasPermission(context, 'exam.result.view') ? (
+            <Link
+              href={`/${locale}/admin/students/${student.id}/academic-results`}
+              className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-semibold text-ink/75"
+            >
+              {dictionary.admin.exams.management.resultsTitle}
+            </Link>
+          ) : null}
         </div>
       </header>
 
