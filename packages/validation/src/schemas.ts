@@ -33,6 +33,22 @@ export function isSupportedIso4217Currency(code: string): boolean {
 
 export const localeSchema = z.enum(['ar', 'en']);
 
+export function isValidIanaTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const ianaTimeZoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .refine(isValidIanaTimeZone, 'Time zone must be a valid IANA time zone');
+
 export const iso4217CurrencyCodeSchema = z
   .string()
   .regex(/^[A-Z]{3}$/, 'Currency code must be three uppercase ISO 4217 letters')

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ianaTimeZoneSchema, localeSchema } from '@sms/validation';
 import { CALENDAR_EVENT_TYPES, SECTION_STATUSES } from './defaults';
 
 const nameSchema = z.string().trim().min(1).max(160);
@@ -25,11 +26,23 @@ function atLeastOneField<T extends z.ZodRawShape>(schema: z.ZodObject<T>) {
   });
 }
 
+export const updateOrganizationSchema = atLeastOneField(
+  z
+    .object({
+      nameEn: nameSchema.optional(),
+      nameAr: nameSchema.optional(),
+      defaultLocale: localeSchema.optional(),
+      timeZone: ianaTimeZoneSchema.optional(),
+    })
+    .strict(),
+);
+
 export const createBranchSchema = z
   .object({
     code: codeSchema,
     nameEn: nameSchema,
     nameAr: nameSchema,
+    timeZone: ianaTimeZoneSchema.nullable().optional(),
     phone: phoneSchema,
     email: emailSchema,
     addressEn: optionalTextSchema,
@@ -44,6 +57,7 @@ export const updateBranchSchema = atLeastOneField(
       code: codeSchema.optional(),
       nameEn: nameSchema.optional(),
       nameAr: nameSchema.optional(),
+      timeZone: ianaTimeZoneSchema.nullable().optional(),
       phone: phoneSchema,
       email: emailSchema,
       addressEn: optionalTextSchema,

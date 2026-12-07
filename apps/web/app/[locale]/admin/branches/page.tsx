@@ -52,6 +52,13 @@ export default async function BranchesPage({ params, searchParams }: PageProps) 
     { name: 'code', label: labels.fields.code, type: 'text', required: true },
     { name: 'nameEn', label: labels.fields.nameEn, type: 'text', required: true },
     { name: 'nameAr', label: labels.fields.nameAr, type: 'text', required: true },
+    {
+      name: 'timeZone',
+      label: labels.fields.timeZone,
+      type: 'text',
+      nullable: true,
+      hint: labels.messages.timeZoneHint,
+    },
     { name: 'phone', label: labels.fields.phone, type: 'text', nullable: true },
     { name: 'email', label: labels.fields.email, type: 'text', nullable: true },
     { name: 'addressEn', label: labels.fields.addressEn, type: 'text', nullable: true },
@@ -130,6 +137,7 @@ export default async function BranchesPage({ params, searchParams }: PageProps) 
               <th className="px-4 py-3">{labels.fields.code}</th>
               <th className="px-4 py-3">{labels.fields.nameEn}</th>
               <th className="px-4 py-3">{labels.fields.nameAr}</th>
+              <th className="px-4 py-3">{labels.fields.timeZone}</th>
               <th className="px-4 py-3">{labels.fields.stages}</th>
               <th className="px-4 py-3">{labels.fields.sectionsCount}</th>
               <th className="px-4 py-3">{labels.fields.status}</th>
@@ -142,6 +150,7 @@ export default async function BranchesPage({ params, searchParams }: PageProps) 
                 <td className="px-4 py-3 font-medium text-ink">{branch.code}</td>
                 <td className="px-4 py-3">{branch.nameEn}</td>
                 <td className="px-4 py-3">{branch.nameAr}</td>
+                <td className="px-4 py-3">{branch.timeZone ?? labels.actions.none}</td>
                 <td className="px-4 py-3">
                   {branch.stages
                     .map((stage) => (locale === 'ar' ? stage.nameAr : stage.nameEn))
@@ -160,7 +169,7 @@ export default async function BranchesPage({ params, searchParams }: PageProps) 
             ))}
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-ink/50">
+                <td colSpan={8} className="px-4 py-6 text-center text-ink/50">
                   {labels.messages.noData}
                 </td>
               </tr>

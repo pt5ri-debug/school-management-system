@@ -6,12 +6,16 @@ Task 006 finalized the **foundation schema**; Task 007 adds the identity and sec
 Task 008 adds account categories, minimal person profiles, and guardian/student profile links;
 Task 009 adds academic structure configuration; Task 010 adds student admission, guardian, document,
 and enrollment records; Task 011 adds student-affairs records; Task 012 adds daily attendance,
-absence excuses, and attendance notifications. Examination, grading, finance, accounting, HR,
-payroll, period attendance, and portal tables remain deferred to their approved phases.
+absence excuses, and attendance notifications; Task 013 adds organization/currency settings
+permissions plus subjects, grading scales, exams, marks, and append-only exam history. Finance,
+accounting, HR, payroll, period attendance, report cards, transcripts, and portal tables remain
+deferred to their approved phases.
 
 The actual schema has the foundation tables, the Task 007 identity/security tables, the Task 008
 profile tables, the Task 009 academic configuration tables, the Task 010 admission/enrollment
-tables, the Task 011 student-affairs tables, and the Task 012 attendance tables.
+tables, the Task 011 student-affairs tables, the Task 012 attendance tables, and the Task 013
+examination tables. The student-affairs and attendance tables are documented in the
+[data dictionary](data-dictionary.md) and [constraints](constraints-and-indexes.md).
 
 ## 2. Actual tables
 
@@ -57,6 +61,14 @@ tables, the Task 011 student-affairs tables, and the Task 012 attendance tables.
 | `guardians`                       | `Guardian`                     | Organization + optional branch | Guardian record linked to a person profile                                 |
 | `student_enrollments`             | `StudentEnrollment`            | Organization + branch          | Enrollment, transfer, withdrawal, re-admission history                     |
 | `enrollment_transfers`            | `EnrollmentTransfer`           | Organization + branch          | Section/grade/branch transfer detail                                       |
+| `subjects`                        | `Subject`                      | Organization                   | Organization-wide subject catalog                                          |
+| `grading_scales`                  | `GradingScale`                 | Organization                   | Organization-wide grading scale                                            |
+| `grading_scale_bands`             | `GradingScaleBand`             | Organization + scale           | Percentage band in basis points with bilingual label                       |
+| `exams`                           | `Exam`                         | Organization + branch + year   | Section assessment with lifecycle and optional term/scale                  |
+| `exam_subjects`                   | `ExamSubject`                  | Organization + exam            | Subject offering with maximum and optional configured pass mark            |
+| `exam_marks`                      | `ExamMark`                     | Organization + branch          | Exact per-student mark with absence and version                            |
+| `exam_mark_history`               | `ExamMarkHistory`              | Organization + mark            | Append-only mark entry/correction history                                  |
+| `exam_status_history`             | `ExamStatusHistory`            | Organization + exam            | Append-only lifecycle history                                              |
 
 ## 3. Relationships
 
@@ -110,6 +122,20 @@ Organization 1 ─── * PersonProfile
 Branch 0..1 ─── * PersonProfile
 User 0..1 ─── PersonProfile (profile link)
 PersonProfile * ─── * PersonProfile (GuardianStudentLink)
+Organization 1 ─── * Subject
+Subject 1 ─── * ExamSubject
+Organization 1 ─── * GradingScale
+GradingScale 1 ─── * GradingScaleBand
+GradingScale 1 ─── * Exam
+Section 1 ─── * Exam
+AcademicTerm 0..1 ─── * Exam
+Exam 1 ─── * ExamSubject
+Exam 1 ─── * ExamMark
+ExamSubject 1 ─── * ExamMark
+Student 1 ─── * ExamMark
+StudentEnrollment 1 ─── * ExamMark
+ExamMark 1 ─── * ExamMarkHistory
+Exam 1 ─── * ExamStatusHistory
 ```
 
 `Attachment` and `AuditLog` are organization-owned. When `branch_id` is present, the composite
@@ -156,10 +182,10 @@ policy they used. Historical transactions must not be recalculated from a later 
 | Deferred table                                                                                             | Phase               | Reason                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `OrganizationSettings`, `BranchSettings`                                                                   | Phase 1             | Current Organization/Branch columns hold approved settings; a key-value settings model needs approved keys and migration policy. |
-| `Subject`, `Timetable`, `TimetableSlot`                                                                    | Phase 2             | Subject and timetable rules require school approval; Task 009 only stores structure.                                             |
+| `Timetable`, `TimetableSlot`                                                                               | Phase 2 follow-up   | Timetable rules require school approval; subjects now exist.                                                                     |
 | `Student`/guardian portal accounts and self-service authorization                                          | Phase 6             | Portal identity and consent rules require approval; Task 010 records are administrative.                                         |
 | Period attendance (`AttendancePeriodRecord`, timetable/period tables)                                      | Phase 3 follow-up   | Daily attendance exists; period attendance needs an approved timetable/period model.                                             |
-| `Exam`, `ExamSubject`, `GradingScale`, `StudentGrade`, `ReportCard`                                        | Phase 4             | Grading, promotion, and legal rules require school/jurisdiction approval.                                                        |
+| `StudentGrade`, `ReportCard`, `Transcript`                                                                 | Phase 4 follow-up   | Official pass/fail, promotion, report-card, and transcript rules require school/jurisdiction approval.                           |
 | `FeeCategory`, `FeeStructure`, `StudentInvoice`, `InvoiceItem`, `Payment`, `PaymentAllocation`, `Discount` | Phase 5             | Fee, tax, accounting, and allocation rules require approval.                                                                     |
 | `DatabaseBackupLog`                                                                                        | Operations decision | Backup metadata is currently the verified filesystem manifest; a database log is unavailable after database loss.                |
 

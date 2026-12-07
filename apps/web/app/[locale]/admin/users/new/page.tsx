@@ -9,7 +9,14 @@ import { getServerCsrfToken, getServerSession } from '@/lib/security/server-cont
 
 export const dynamic = 'force-dynamic';
 
-type PageProps = { params: Promise<{ locale: string }> };
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -17,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: getDictionary(locale).admin.userAdmin.createTitle };
 }
 
-export default async function NewUserPage({ params }: PageProps) {
+export default async function NewUserPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const context = await getServerSession();
@@ -32,6 +39,10 @@ export default async function NewUserPage({ params }: PageProps) {
     hasPermission(context, 'branch.view') ? listBranches(context) : Promise.resolve([]),
     hasPermission(context, 'security.user.profile') ? listProfiles(context) : Promise.resolve([]),
   ]);
+  const requestedProfileId = first((await searchParams).profileId);
+  const initialProfileId = profiles.some((profile) => profile.id === requestedProfileId)
+    ? requestedProfileId
+    : undefined;
 
   return (
     <div className="space-y-6">
@@ -50,6 +61,7 @@ export default async function NewUserPage({ params }: PageProps) {
           branches={branches}
           profiles={profiles}
           labels={labels}
+          initialProfileId={initialProfileId}
         />
       </div>
     </div>

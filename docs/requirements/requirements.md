@@ -2,9 +2,12 @@
 
 ## 1. Purpose and scope
 
-This document defines Phase 0 of a bilingual school management and student affairs system. Phase 0
-establishes a safe local-first foundation. It does **not** implement student, attendance,
-examination, finance, accounting, HR, payroll, or portal workflows.
+This document defines the foundation and delivered phases of a bilingual school management and
+student affairs system. Phase 0 establishes a safe local-first foundation. Tasks 007–013 add
+authentication, user management, academic structure, admission/enrollment, student affairs, daily
+attendance, organization/currency settings, and the examination/mark foundation. Finance,
+accounting, HR, payroll, official promotion/report-card rules, and portal workflows remain out of
+scope.
 
 The system serves Kindergarten, Primary, Preparatory, and Secondary stages across multiple branches
 of one school organization. Arabic and English are first-class languages from day one.
@@ -134,6 +137,20 @@ of one school organization. Arabic and English are first-class languages from da
 | F-147 | Notifications       | Internal in-app notifications only; deduplication prevents repeated events. No external messaging provider is configured.                                 |
 | F-148 | Linked visibility   | Guardians and students see linked students only and cannot change attendance.                                                                             |
 | F-149 | Isolation and audit | Every attendance read/write is organization- and branch-scoped; cross-branch identifiers return 404; lifecycle and correction history identify the actor. |
+
+### 3.3F Examinations and grading (Task 013)
+
+| ID    | Requirement                 | Acceptance                                                                                                                                                                 |
+| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-150 | Subjects and scales         | Subjects and grading scales are organization-wide, bilingual, unique per organization, and can be deactivated without deleting history.                                    |
+| F-151 | Grading bands               | Bands are percentage ranges in basis points 0–10000 with English/Arabic labels; overlaps are rejected and the database checks the range.                                   |
+| F-152 | Exam scope                  | An exam belongs to one organization, branch, academic year, and section, with an optional term and grading scale; code is unique per section and academic year.            |
+| F-153 | Lifecycle                   | Draft → published → closed transitions are explicit; reopening requires `exam.correction` and a reason, and every transition is recorded in append-only status history.    |
+| F-154 | Exact marks                 | Marks are integer hundredths, never floating point; maximum mark is positive and an optional pass mark cannot exceed it.                                                   |
+| F-155 | Mark corrections            | Mark writes require a draft exam, use optimistic version checks, reject deletes, and append mark history with actor, before/after values, and reason where supplied.       |
+| F-156 | Results                     | Results show per-subject scores, absent/missing indicators, exact totals, percentage in basis points, and grade labels from the configured scale. CSV export is available. |
+| F-157 | No invented rules           | No official pass/fail, promotion, retention, rank, report-card, or transcript rule is implemented. A configured pass mark is a comparison only.                            |
+| F-158 | Isolation and authorization | Exam reads/writes are organization- and branch-scoped; organization-wide subject/scale settings require all-branch access; cross-branch exam access is rejected.           |
 
 ### 3.4 Currency configuration
 
@@ -275,6 +292,10 @@ Phase 0 is accepted when:
 16. Task 010 admission/enrollment passes its integration tests, including the full lifecycle,
     required-document enforcement, duplicate acknowledgement, atomic capacity rollback, concurrent
     last-seat approval, and cross-branch isolation.
+17. Task 013 settings and examinations pass their integration tests, including organization and
+    currency settings, all-branch enforcement, grading-band overlap rejection, exam lifecycle,
+    exact marks, correction history, grade computation, stale-version rejection, and cross-branch
+    isolation.
 
 ## 7. Open decisions
 
@@ -285,7 +306,8 @@ The following require explicit decisions before later phases:
 - TLS termination and certificate management.
 - Break-glass recovery procedure for the last administrator.
 - Student/guardian identity and privacy retention.
-- Timetable, holiday, attendance, grading, promotion, and legal rules by jurisdiction.
+- Timetable, holiday, attendance, official grading, pass/fail, promotion, retention, rank,
+  report-card, transcript, and legal rules by jurisdiction.
 - Currency precision/rounding by transaction type.
 - Exchange-rate source and snapshot fields.
 - Backup encryption and off-device retention.

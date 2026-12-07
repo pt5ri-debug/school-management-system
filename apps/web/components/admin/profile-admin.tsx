@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Dictionary } from '@sms/i18n';
+import type { Dictionary, Locale } from '@sms/i18n';
 import { PROFILE_TYPES } from '@sms/shared';
 import { adminApi, value } from './api';
 
@@ -24,15 +25,19 @@ type ProfileView = {
 type BranchOption = { code: string; nameEn: string; nameAr: string };
 
 export function ProfileAdmin({
+  locale,
   profiles,
   branches,
   csrfToken,
   labels,
+  canCreateUser,
 }: {
+  locale: Locale;
   profiles: ProfileView[];
   branches: BranchOption[];
   csrfToken: string | null;
   labels: Dictionary['admin']['userAdmin'];
+  canCreateUser: boolean;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
@@ -182,9 +187,19 @@ export function ProfileAdmin({
                   {profile.profileType} · {profile.referenceCode}
                 </p>
               </div>
-              <span className="text-xs text-ink/50">
-                {profile.linkedUserId ? 'linked' : 'unlinked'}
-              </span>
+              <div className="flex flex-col items-end gap-1">
+                <span className="text-xs text-ink/50">
+                  {profile.linkedUserId ? labels.profileLinked : labels.profileUnlinked}
+                </span>
+                {!profile.linkedUserId && canCreateUser ? (
+                  <Link
+                    href={`/${locale}/admin/users/new?profileId=${profile.id}`}
+                    className="text-xs font-semibold text-brand underline"
+                  >
+                    {labels.createUser}
+                  </Link>
+                ) : null}
+              </div>
             </div>
             {profile.profileType === 'GUARDIAN' ? (
               <div className="mt-4 space-y-3 border-t border-ink/10 pt-3">

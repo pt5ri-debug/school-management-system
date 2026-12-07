@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDictionary, isLocale } from '@sms/i18n';
+import { AcademicForm } from '@/components/academic/academic-form';
+import { CurrencySettingsForm } from '@/components/configuration/currency-settings-form';
 import { getOrganization } from '@/lib/academic/service';
+import { getCurrencySettings } from '@/lib/configuration/currency';
 import { hasPermission } from '@/lib/security/authorization';
-import { getServerSession } from '@/lib/security/server-context';
+import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,10 +25,18 @@ export default async function SchoolProfilePage({ params }: PageProps) {
     );
   }
   const organization = await getOrganization(context);
+  const canManageOrganization = hasPermission(context, 'organization.manage');
+  const canManageCurrency = hasPermission(context, 'organization.currency.manage');
+  const currencySettings = hasPermission(context, 'organization.view')
+    ? await getCurrencySettings(context)
+    : null;
+  const csrfToken = await getServerCsrfToken();
   const rows = [
     [dictionary.auth.organizationSlug, organization.slug],
     [labels.fields.nameEn, organization.nameEn],
     [labels.fields.nameAr, organization.nameAr],
+    [labels.fields.defaultLocale, organization.defaultLocale],
+    [labels.fields.timeZone, organization.timeZone],
     [dictionary.auth.baseCurrency, organization.baseCurrencyCode],
     [
       dictionary.common.status,
@@ -49,6 +60,53 @@ export default async function SchoolProfilePage({ params }: PageProps) {
           ))}
         </dl>
       </section>
+
+      {canManageOrganization ? (
+        <section className="space-y-3">
+          <h3 className="text-lg font-semibold text-ink">{labels.messages.organizationIdentity}</h3>
+          <AcademicForm
+            endpoint="/api/v1/admin/academic/organization"
+            method="PATCH"
+            csrfToken={csrfToken}
+            fields={[
+              { name: 'nameEn', label: labels.fields.nameEn, type: 'text', required: true },
+              { name: 'nameAr', label: labels.fields.nameAr, type: 'text', required: true },
+              {
+                name: 'defaultLocale',
+                label: labels.fields.defaultLocale,
+                type: 'select',
+                required: true,
+                options: [
+                  { value: 'ar', label: 'العربية' },
+                  { value: 'en', label: 'English' },
+                ],
+              },
+              {
+                name: 'timeZone',
+                label: labels.fields.timeZone,
+                type: 'text',
+                required: true,
+                hint: labels.messages.timeZoneHint,
+              },
+            ]}
+            initial={organization}
+            labels={{ ...labels.actions, ...labels.messages }}
+            submitLabel={labels.actions.save}
+            onDoneHref={`/${locale}/admin/school`}
+          />
+        </section>
+      ) : null}
+
+      {currencySettings ? (
+        <CurrencySettingsForm
+          locale={locale}
+          csrfToken={csrfToken}
+          initial={currencySettings}
+          labels={labels}
+          canEdit={canManageCurrency}
+        />
+      ) : null}
+
       <Link
         href={`/${locale}/admin/branches`}
         className="inline-flex text-sm font-medium text-brand"

@@ -242,10 +242,48 @@ one active academic year per organization. Section capacity is positive and cann
 
 No student health, medical, custody, biometric, or financial columns are stored.
 
+## 11.4 Task 013 Phase 1b organization and currency settings
+
+Phase 1b adds no new configuration table. It adds the `organization.manage` and
+`organization.currency.manage` permissions and uses the existing `organizations` and
+`organization_currencies` tables:
+
+| Field                                        | Rules                                                                            |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `organizations.name_en`, `name_ar`           | Editable organization identity; required.                                        |
+| `organizations.default_locale`               | `ar` or `en`.                                                                    |
+| `organizations.time_zone`                    | IANA time-zone identifier validated by the service.                              |
+| `organizations.base_currency_code`           | Must exist in `currencies`, be enabled, and remain in `organization_currencies`. |
+| `organizations.currency_precision`           | Integer 0–4.                                                                     |
+| `organizations.rounding_mode`                | `half_up`, `half_even`, `down`, or `up`.                                         |
+| `organization_currencies.precision_override` | Null or integer 0–4; the base currency cannot be disabled.                       |
+
+Existing organizations are backfilled with their base currency enabled. Currency settings are
+configuration only; no monetary transaction is stored in Phase 1b.
+
+## 11.5 Task 013 examination tables
+
+| Table                 | Key columns                                                                                                                                                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subjects`            | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                              |
+| `grading_scales`      | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                              |
+| `grading_scale_bands` | `organization_id`, `grading_scale_id`, `label_en`, `label_ar`, `min_basis_points`, `max_basis_points`, `display_order`; range 0–10000 and `min <= max`.                                                                       |
+| `exams`               | `organization_id`, `branch_id`, `academic_year_id`, `section_id`, optional `term_id`/`grading_scale_id`, `code`, names, `assessment_type`, `exam_date`, `status`, `version`, actor/timestamp fields, `reopen_reason`.         |
+| `exam_subjects`       | `organization_id`, `exam_id`, `subject_id`, `max_mark_centi`, optional `pass_mark_centi`, `display_order`; unique per exam/subject.                                                                                           |
+| `exam_marks`          | `organization_id`, `branch_id`, `exam_id`, `exam_subject_id`, `student_id`, `enrollment_id`, optional `score_centi`, `is_absent`, optional `remarks`, `version`, `entered_by`, `updated_by`; unique per exam subject/student. |
+| `exam_mark_history`   | `organization_id`, `exam_mark_id`, `change_type`, from/to score, from/to absence, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                   |
+| `exam_status_history` | `organization_id`, `exam_id`, optional `from_status`, `to_status`, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                                  |
+
+Marks are integer hundredths (`score_centi`, `max_mark_centi`, `pass_mark_centi`), never floating
+point. Exam status is `DRAFT`, `PUBLISHED`, or `CLOSED`; bands are percentages in basis points. The
+configured pass mark is a comparison value only. No official pass/fail, promotion, report-card, or
+transcript rule is stored.
+
 ## 12. Deferred data
 
-The following have no production tables yet: attendance, examinations, student results, invoices,
-payments, allocations, and backup logs. Task 010 provides administrative student, guardian,
-document, and enrollment records; it does not provide parent/student portal access. The `grades`
-catalog in Task 009 is structure only. See [schema-overview.md](schema-overview.md) for the deferred
-list and phases.
+The following have no production tables yet: invoices, payments, allocations, report-card
+snapshots, transcripts, payroll, and backup logs. Tasks 010–013 provide administrative student,
+guardian, document, enrollment, attendance, examination, and mark records; they do not provide
+parent/student portal access. Official pass/fail, promotion, retention, rank, and transcript rules
+remain deferred decisions. See [schema-overview.md](schema-overview.md) for the deferred list and
+phases.
