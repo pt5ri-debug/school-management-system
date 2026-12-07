@@ -52,9 +52,19 @@ export default async function StudentDetailPage({ params }: PageProps) {
             {locale === 'ar' ? student.branchNameAr : student.branchNameEn}
           </p>
         </div>
-        <span className="rounded-full bg-brand/10 px-3 py-1.5 text-sm font-semibold text-brand">
-          {labels.statuses[student.status as keyof typeof labels.statuses] ?? student.status}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full bg-brand/10 px-3 py-1.5 text-sm font-semibold text-brand">
+            {labels.statuses[student.status as keyof typeof labels.statuses] ?? student.status}
+          </span>
+          {hasPermission(context, 'student-affairs.record.view') ? (
+            <Link
+              href={`/${locale}/admin/student-affairs/records/${student.id}`}
+              className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-semibold text-ink/75"
+            >
+              {dictionary.admin.studentAffairs.detailTitle}
+            </Link>
+          ) : null}
+        </div>
       </header>
 
       <section className="rounded-2xl border border-ink/10 bg-card p-5">

@@ -491,55 +491,64 @@ export async function withdrawEnrollment(
   requirePermissionForService(context, 'enrollment.withdraw');
   try {
     await withSqliteRetry(() =>
-      prisma.$transaction(async (tx) => {
-        const enrollment = await tx.studentEnrollment.findFirst({
-          where: { id: enrollmentId, organizationId: context.user.organizationId },
-          include: { student: true },
-        });
-        if (!enrollment) throw notFound('Enrollment was not found');
-        if (!context.allBranches && !context.branchIds.has(enrollment.branchId)) {
-          throw notFound('Enrollment was not found');
-        }
-        const changed = await tx.studentEnrollment.updateMany({
-          where: { id: enrollment.id, status: 'ACTIVE' },
-          data: { status: 'WITHDRAWN' },
-        });
-        if (changed.count !== 1) throw conflict('Only an active enrollment can be withdrawn');
-        await tx.$executeRaw`
-          UPDATE "sections"
-          SET "enrolled_count" = CASE WHEN "enrolled_count" > 0 THEN "enrolled_count" - 1 ELSE 0 END,
-              "updated_at" = CURRENT_TIMESTAMP
-          WHERE "organization_id" = ${context.user.organizationId}
-            AND "id" = ${enrollment.sectionId}
-        `;
-        if (enrollment.student.status !== 'WITHDRAWN') {
-          await tx.student.update({
-            where: { id: enrollment.studentId },
-            data: { status: 'WITHDRAWN' },
-          });
-          await tx.studentStatusHistory.create({
-            data: {
-              organizationId: context.user.organizationId,
-              studentId: enrollment.studentId,
-              fromStatus: enrollment.student.status,
-              toStatus: 'WITHDRAWN',
-              reason: reason?.trim() || 'Enrollment withdrawn',
-              changedBy: context.user.id,
-            },
-          });
-        }
-        await recordAdmissionAudit(tx, context, {
-          branchId: enrollment.branchId,
-          action: SECURITY_AUDIT_ACTIONS.enrollmentWithdrawn,
-          entityType: 'StudentEnrollment',
-          entityId: enrollment.id,
-          details: { reason: reason?.trim() || null },
-        });
-      }),
+      prisma.$transaction((tx) =>
+        withdrawEnrollmentInTransaction(tx, context, enrollmentId, reason),
+      ),
     );
   } catch (error) {
     handleWriteError(error, 'The enrollment could not be withdrawn');
   }
+}
+
+export async function withdrawEnrollmentInTransaction(
+  tx: TransactionClient,
+  context: AuthContext,
+  enrollmentId: string,
+  reason?: string,
+): Promise<void> {
+  const enrollment = await tx.studentEnrollment.findFirst({
+    where: { id: enrollmentId, organizationId: context.user.organizationId },
+    include: { student: true },
+  });
+  if (!enrollment) throw notFound('Enrollment was not found');
+  if (!context.allBranches && !context.branchIds.has(enrollment.branchId)) {
+    throw notFound('Enrollment was not found');
+  }
+  const changed = await tx.studentEnrollment.updateMany({
+    where: { id: enrollment.id, status: 'ACTIVE' },
+    data: { status: 'WITHDRAWN' },
+  });
+  if (changed.count !== 1) throw conflict('Only an active enrollment can be withdrawn');
+  await tx.$executeRaw`
+    UPDATE "sections"
+    SET "enrolled_count" = CASE WHEN "enrolled_count" > 0 THEN "enrolled_count" - 1 ELSE 0 END,
+        "updated_at" = CURRENT_TIMESTAMP
+    WHERE "organization_id" = ${context.user.organizationId}
+      AND "id" = ${enrollment.sectionId}
+  `;
+  if (enrollment.student.status !== 'WITHDRAWN') {
+    await tx.student.update({
+      where: { id: enrollment.studentId },
+      data: { status: 'WITHDRAWN' },
+    });
+    await tx.studentStatusHistory.create({
+      data: {
+        organizationId: context.user.organizationId,
+        studentId: enrollment.studentId,
+        fromStatus: enrollment.student.status,
+        toStatus: 'WITHDRAWN',
+        reason: reason?.trim() || 'Enrollment withdrawn',
+        changedBy: context.user.id,
+      },
+    });
+  }
+  await recordAdmissionAudit(tx, context, {
+    branchId: enrollment.branchId,
+    action: SECURITY_AUDIT_ACTIONS.enrollmentWithdrawn,
+    entityType: 'StudentEnrollment',
+    entityId: enrollment.id,
+    details: { reason: reason?.trim() || null },
+  });
 }
 
 export async function transferEnrollment(
@@ -549,113 +558,122 @@ export async function transferEnrollment(
 ): Promise<EnrollmentView> {
   requirePermissionForService(context, 'enrollment.transfer');
   try {
-    return await withSqliteRetry(() =>
-      prisma.$transaction(async (tx) => {
-        const source = await tx.studentEnrollment.findFirst({
-          where: { id: enrollmentId, organizationId: context.user.organizationId },
-          include: { student: true, section: true },
-        });
-        if (!source) throw notFound('Enrollment was not found');
-        if (!context.allBranches && !context.branchIds.has(source.branchId)) {
-          throw notFound('Enrollment was not found');
-        }
-        if (source.status !== 'ACTIVE')
-          throw conflict('Only an active enrollment can be transferred');
-        if (source.sectionId === input.targetSectionId) {
-          throw conflict('The target section is the same as the current section');
-        }
-        const target = await loadEnrollableSection(tx, context, input.targetSectionId);
-        if (!context.allBranches && !context.branchIds.has(target.branchId)) {
-          throw forbidden('You do not have access to the target branch');
-        }
-        const transferType =
-          source.branchId !== target.branchId
-            ? 'BRANCH'
-            : source.gradeId !== target.gradeId
-              ? 'GRADE'
-              : 'SECTION';
-        const moved = await tx.studentEnrollment.updateMany({
-          where: { id: source.id, status: 'ACTIVE' },
-          data: { status: 'TRANSFERRED' },
-        });
-        if (moved.count !== 1) {
-          throw conflict('The enrollment changed concurrently; retry the transfer');
-        }
-        await tx.$executeRaw`
-          UPDATE "sections"
-          SET "enrolled_count" = CASE WHEN "enrolled_count" > 0 THEN "enrolled_count" - 1 ELSE 0 END,
-              "updated_at" = CURRENT_TIMESTAMP
-          WHERE "organization_id" = ${context.user.organizationId}
-            AND "id" = ${source.sectionId}
-        `;
-        const created = await tx.studentEnrollment.create({
-          data: {
-            organizationId: context.user.organizationId,
-            branchId: target.branchId,
-            studentId: source.studentId,
-            academicYearId: target.academicYearId,
-            stageId: target.grade.stageId,
-            gradeId: target.gradeId,
-            sectionId: target.id,
-            enrollmentDate: input.effectiveDate,
-            enrollmentType: 'TRANSFER',
-            status: 'ACTIVE',
-            notes: input.reason?.trim() || null,
-            createdBy: context.user.id,
-          },
-          include: enrollmentInclude(),
-        });
-        const seats = await tx.$executeRaw`
-          UPDATE "sections"
-          SET "enrolled_count" = "enrolled_count" + 1,
-              "updated_at" = CURRENT_TIMESTAMP
-          WHERE "organization_id" = ${context.user.organizationId}
-            AND "id" = ${target.id}
-            AND "status" = 'ACTIVE'
-            AND "enrolled_count" < "capacity"
-        `;
-        if (seats !== 1) {
-          throw conflict('The target section is at full capacity', 'section_capacity_reached');
-        }
-        await tx.student.update({
-          where: { id: source.studentId },
-          data: { branchId: target.branchId, status: 'ACTIVE' },
-        });
-        await tx.enrollmentTransfer.create({
-          data: {
-            organizationId: context.user.organizationId,
-            fromEnrollmentId: source.id,
-            toEnrollmentId: created.id,
-            transferType,
-            fromBranchId: source.branchId,
-            toBranchId: target.branchId,
-            fromGradeId: source.gradeId,
-            toGradeId: target.gradeId,
-            fromSectionId: source.sectionId,
-            toSectionId: target.id,
-            effectiveDate: input.effectiveDate,
-            reason: input.reason?.trim() || null,
-            transferredBy: context.user.id,
-          },
-        });
-        await recordAdmissionAudit(tx, context, {
-          branchId: target.branchId,
-          action: SECURITY_AUDIT_ACTIONS.enrollmentTransferred,
-          entityType: 'StudentEnrollment',
-          entityId: created.id,
-          details: {
-            fromEnrollmentId: source.id,
-            transferType,
-            fromSectionId: source.sectionId,
-            toSectionId: target.id,
-          },
-        });
-        return enrollmentView(created);
-      }),
+    const created = await withSqliteRetry(() =>
+      prisma.$transaction((tx) =>
+        transferEnrollmentInTransaction(tx, context, enrollmentId, input),
+      ),
     );
+    return enrollmentView(created);
   } catch (error) {
     handleWriteError(error, 'The transfer could not be completed');
   }
+}
+
+export async function transferEnrollmentInTransaction(
+  tx: TransactionClient,
+  context: AuthContext,
+  enrollmentId: string,
+  input: { targetSectionId: string; effectiveDate: Date; reason?: string },
+): Promise<EnrollmentRecord> {
+  const source = await tx.studentEnrollment.findFirst({
+    where: { id: enrollmentId, organizationId: context.user.organizationId },
+    include: { student: true, section: true },
+  });
+  if (!source) throw notFound('Enrollment was not found');
+  if (!context.allBranches && !context.branchIds.has(source.branchId)) {
+    throw notFound('Enrollment was not found');
+  }
+  if (source.status !== 'ACTIVE') throw conflict('Only an active enrollment can be transferred');
+  if (source.sectionId === input.targetSectionId) {
+    throw conflict('The target section is the same as the current section');
+  }
+  const target = await loadEnrollableSection(tx, context, input.targetSectionId);
+  if (!context.allBranches && !context.branchIds.has(target.branchId)) {
+    throw forbidden('You do not have access to the target branch');
+  }
+  const transferType =
+    source.branchId !== target.branchId
+      ? 'BRANCH'
+      : source.gradeId !== target.gradeId
+        ? 'GRADE'
+        : 'SECTION';
+  const moved = await tx.studentEnrollment.updateMany({
+    where: { id: source.id, status: 'ACTIVE' },
+    data: { status: 'TRANSFERRED' },
+  });
+  if (moved.count !== 1) {
+    throw conflict('The enrollment changed concurrently; retry the transfer');
+  }
+  await tx.$executeRaw`
+    UPDATE "sections"
+    SET "enrolled_count" = CASE WHEN "enrolled_count" > 0 THEN "enrolled_count" - 1 ELSE 0 END,
+        "updated_at" = CURRENT_TIMESTAMP
+    WHERE "organization_id" = ${context.user.organizationId}
+      AND "id" = ${source.sectionId}
+  `;
+  const created = await tx.studentEnrollment.create({
+    data: {
+      organizationId: context.user.organizationId,
+      branchId: target.branchId,
+      studentId: source.studentId,
+      academicYearId: target.academicYearId,
+      stageId: target.grade.stageId,
+      gradeId: target.gradeId,
+      sectionId: target.id,
+      enrollmentDate: input.effectiveDate,
+      enrollmentType: 'TRANSFER',
+      status: 'ACTIVE',
+      notes: input.reason?.trim() || null,
+      createdBy: context.user.id,
+    },
+    include: enrollmentInclude(),
+  });
+  const seats = await tx.$executeRaw`
+    UPDATE "sections"
+    SET "enrolled_count" = "enrolled_count" + 1,
+        "updated_at" = CURRENT_TIMESTAMP
+    WHERE "organization_id" = ${context.user.organizationId}
+      AND "id" = ${target.id}
+      AND "status" = 'ACTIVE'
+      AND "enrolled_count" < "capacity"
+  `;
+  if (seats !== 1) {
+    throw conflict('The target section is at full capacity', 'section_capacity_reached');
+  }
+  await tx.student.update({
+    where: { id: source.studentId },
+    data: { branchId: target.branchId, status: 'ACTIVE' },
+  });
+  await tx.enrollmentTransfer.create({
+    data: {
+      organizationId: context.user.organizationId,
+      fromEnrollmentId: source.id,
+      toEnrollmentId: created.id,
+      transferType,
+      fromBranchId: source.branchId,
+      toBranchId: target.branchId,
+      fromGradeId: source.gradeId,
+      toGradeId: target.gradeId,
+      fromSectionId: source.sectionId,
+      toSectionId: target.id,
+      effectiveDate: input.effectiveDate,
+      reason: input.reason?.trim() || null,
+      transferredBy: context.user.id,
+    },
+  });
+  await recordAdmissionAudit(tx, context, {
+    branchId: target.branchId,
+    action: SECURITY_AUDIT_ACTIONS.enrollmentTransferred,
+    entityType: 'StudentEnrollment',
+    entityId: created.id,
+    details: {
+      fromEnrollmentId: source.id,
+      transferType,
+      fromSectionId: source.sectionId,
+      toSectionId: target.id,
+    },
+  });
+  return created;
 }
 
 export async function listTransfers(

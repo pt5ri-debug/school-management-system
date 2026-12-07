@@ -17,7 +17,15 @@ export async function POST(request: Request, route: RouteContext): Promise<NextR
     const { id } = await route.params;
     const input = studentStatusSchema.parse(await readJson(request));
     return NextResponse.json(
-      { student: await changeStudentStatus(context, id, input.status, input.reason) },
+      {
+        student: await changeStudentStatus(
+          context,
+          id,
+          input.status,
+          input.reason,
+          input.effectiveDate,
+        ),
+      },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {

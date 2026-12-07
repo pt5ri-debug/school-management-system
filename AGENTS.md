@@ -11,7 +11,8 @@ Windows 11 laptop runs a single Next.js application and stores data in a local S
 with browser access from the school LAN.
 
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
-Task 009 academic structure, and Task 010 student admission/enrollment.**
+Task 009 academic structure, Task 010 student admission/enrollment, and Task 011 student affairs
+and records management.**
 Do not implement attendance, examination, grading rules, finance, accounting, HR, payroll, or portal
 business modules without explicit approval. Do not proceed to Phase 3 automatically.
 
@@ -21,6 +22,9 @@ business modules without explicit approval. Do not proceed to Phase 3 automatica
   API.
 - `apps/web/lib/admissions`: admission, student, guardian, document, and enrollment services.
 - `apps/web/components/admissions`: bilingual admission workflow client components.
+- `apps/web/lib/student-affairs`: requests, transfers, withdrawals, clearance, re-admissions,
+  official documents, administrative notes, reports, and settings services.
+- `apps/web/components/student-affairs`: bilingual student affairs forms and action controls.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -108,6 +112,15 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Student approval, guardian creation, and optional enrollment happen in one transaction. A full
   section must roll back the entire approval; never leave a student created without the requested
   enrollment.
+- Student affairs rows are branch-scoped. Requests, transfers, withdrawals, re-admissions,
+  official documents, and administrative notes must resolve branch access from the session and
+  return 404 for cross-organization identifiers.
+- Request, transfer, withdrawal, and re-admission transitions are explicit maps. Do not add ad-hoc
+  status writes; rejection requires a reason and history tables are append-only.
+- Issued official documents are immutable source snapshots. Only status, reprint count, and
+  revocation metadata may change, and every change writes an event.
+- Confidential notes require `student-affairs.confidential.view`; never include them in aggregate
+  reports or CSV exports.
 - Do not add student health data or other special-category personal data. Admission document
   categories are configurable but must remain identity/school records unless a privacy design is
   approved.
@@ -160,7 +173,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Security tests must cover authentication, session rotation/expiry/revocation, CSRF, RBAC escalation,
   organization/branch isolation, upload authorization, and concurrent sessions when changing those
   areas. Task 008 tests are in `apps/web/tests/security/user-management.test.ts`. Task 010 tests are
-  in `apps/web/tests/admissions/admission-enrollment.test.ts`.
+  in `apps/web/tests/admissions/admission-enrollment.test.ts`. Task 011 tests are in
+  `apps/web/tests/student-affairs/student-affairs.test.ts`.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and

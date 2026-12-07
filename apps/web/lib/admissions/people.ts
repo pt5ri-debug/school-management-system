@@ -5,6 +5,10 @@ import { withSqliteRetry } from '../sqlite-retry';
 import type { AuthContext } from '../security/session';
 import { SECURITY_AUDIT_ACTIONS } from '../security/constants';
 import {
+  SIGNIFICANT_STUDENT_STATUSES,
+  STUDENT_STATUS_TRANSITIONS,
+} from '../student-affairs/constants';
+import {
   accessibleBranchIds,
   badRequest,
   conflict,
@@ -453,6 +457,7 @@ export async function changeStudentStatus(
   studentId: string,
   status: string,
   reason?: string,
+  effectiveDate?: Date,
 ): Promise<StudentDetail> {
   requirePermissionForService(context, 'student.profile.archive');
   const existing = await withSqliteRetry(() =>
@@ -466,7 +471,20 @@ export async function changeStudentStatus(
     throw notFound('Student was not found');
   }
   if (status === existing.status) return getStudent(context, existing.id);
-  if (status !== 'ACTIVE') {
+  const allowed = STUDENT_STATUS_TRANSITIONS[existing.status] ?? [];
+  if (!allowed.includes(status)) {
+    throw conflict(
+      `Student status cannot transition from ${existing.status} to ${status}`,
+      'invalid_transition',
+    );
+  }
+  if (SIGNIFICANT_STUDENT_STATUSES.has(status) && !reason?.trim()) {
+    throw conflict('A reason is required for this student status change');
+  }
+  if (['WITHDRAWN', 'TRANSFERRED'].includes(status)) {
+    throw conflict('Use the student affairs withdrawal or transfer workflow for this status');
+  }
+  if (['GRADUATED', 'ARCHIVED'].includes(status)) {
     const active = await withSqliteRetry(() =>
       prisma.studentEnrollment.findFirst({
         where: {
@@ -492,6 +510,7 @@ export async function changeStudentStatus(
             fromStatus: existing.status,
             toStatus: status,
             reason: reason?.trim() || null,
+            effectiveDate: effectiveDate ?? new Date(),
             changedBy: context.user.id,
           },
         });
@@ -500,7 +519,11 @@ export async function changeStudentStatus(
           action: SECURITY_AUDIT_ACTIONS.studentStatusChanged,
           entityType: 'Student',
           entityId: existing.id,
-          details: { fromStatus: existing.status, toStatus: status },
+          details: {
+            fromStatus: existing.status,
+            toStatus: status,
+            effectiveDate: (effectiveDate ?? new Date()).toISOString(),
+          },
         });
       }),
     );

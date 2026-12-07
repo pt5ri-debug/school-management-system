@@ -58,8 +58,10 @@ export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
 export const STUDENT_STATUSES = [
   'ACTIVE',
   'INACTIVE',
+  'SUSPENDED',
   'GRADUATED',
   'WITHDRAWN',
+  'TRANSFERRED',
   'ARCHIVED',
 ] as const;
 export type StudentStatus = (typeof STUDENT_STATUSES)[number];
