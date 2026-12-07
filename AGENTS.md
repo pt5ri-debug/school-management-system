@@ -13,16 +13,17 @@ with browser access from the school LAN.
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
 records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
-Task 014 finance workflows, Task 015 library management, Task 016 transportation management, and
-Task 017 human resources and staff management.**
+Task 014 finance workflows, Task 015 library management, Task 016 transportation management,
+Task 017 human resources and staff management, and Task 018 payroll and employee compensation.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
-library circulation, transportation operations, and HR records, contracts, staff attendance, leave,
-evaluations, training, documents, and HR letters exist. Do not implement period attendance, official
-grading/promotion rules, report cards, transcripts, accounting, tax, payroll, external messaging, or
-general portal business modules without explicit approval. Do not proceed to the next phase
-automatically.
+library circulation, transportation operations, HR records, contracts, staff attendance, leave,
+evaluations, training, documents, HR letters, and payroll calculation, payslips, and payment
+preparation exist. Do not implement period attendance, official grading/promotion rules, report
+cards, transcripts, accounting, tax, payroll payment confirmation, finance-ledger payroll posting,
+external messaging, or general portal business modules without explicit approval. Do not proceed to
+the next phase automatically.
 
 ## Active architecture
 
@@ -54,6 +55,11 @@ automatically.
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/payroll`: payroll settings, components, salary structures, versioned employee
+  salaries, calculation, periods, adjustments, payslips, payment preparation, reports, portal, and
+  page authorization.
+- `apps/web/components/payroll`: bilingual payroll admin shell, panels, and employee self-service
+  portal.
 - `apps/web/lib/hr`: HR settings, employees, contracts, assignments, staff attendance, leave,
   performance, training, requests, letters, teacher data, reports, self-service, and page auth.
 - `apps/web/components/hr`: bilingual HR admin and employee self-service components.
@@ -168,12 +174,34 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   evaluation approvals, letter events, and audit rows are append-only. Preserve prior employment
   details when an employee changes branch, department, title, or contract.
 - Confidential notes and final evaluation detail require dedicated permissions. Salary and
-  compensation are not part of this module. Payroll must be a separately approved task that hands
-  approved charges to finance.
+  compensation live in the payroll module, not in general HR employee records.
 - Employee documents use the existing attachment storage outside `public/`; do not create a second
   document store or expose storage paths.
 - HR pages and routes use the `hr.*` permission codes. Self-service routes are limited to the
   authenticated user's linked employee record.
+
+## Payroll module conventions
+
+- Payroll rows are branch-scoped and carry `organization_id` and `branch_id`. Resolve branch access
+  with `requireBranch`/`accessibleBranchIds`; never trust client organization or branch scope.
+- Salary assignments are versioned. Do not overwrite prior salary, department, branch, or contract
+  history. Closing a prior assignment uses the day before the new effective date.
+- Payroll calculation is deterministic from the effective salary snapshot, approved staff
+  attendance, approved leave, approved adjustments, and branch policy. Missing attendance is not
+  absence. Rounding and rates are configuration, not hard-coded legal rules.
+- Payroll period transitions are explicit. Separation of duties is configurable. Finalization
+  creates payslips and writes period, entry, payslip, and audit rows in one transaction.
+- Payslips are immutable snapshots. Reprints, cancellations, supersessions, adjustments, payments,
+  and audit rows are append-only.
+- Payroll money uses integer minor units and the organization currency configuration. Store an
+  immutable exchange-rate snapshot when payroll currency differs from the base currency.
+- Payment batches are preparation records. Do not mark them paid, create finance ledger rows, or
+  claim payment confirmation without a separately approved finance-posting task. Use the existing
+  finance service boundary for any future posting.
+- Payroll pages and routes use `payroll.*` permissions. Salary, payslip, payment, and report data are
+  confidential. Self-service is limited to the authenticated user's linked employee record.
+- Do not add tax, social insurance, end-of-service benefits, bank integration, or payroll advances
+  without an approved task and documented policy.
 
 ## Data and tenancy rules
 
