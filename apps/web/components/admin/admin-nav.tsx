@@ -17,6 +17,7 @@ export function AdminNav({
   canManageAcademicSettings,
   canViewAdmissions,
   canViewStudents,
+  canRegisterStudent,
   canViewGuardians,
   canViewEnrollments,
   canManageAdmissionSettings,
@@ -54,6 +55,7 @@ export function AdminNav({
   canManageAcademicSettings: boolean;
   canViewAdmissions: boolean;
   canViewStudents: boolean;
+  canRegisterStudent: boolean;
   canViewGuardians: boolean;
   canViewEnrollments: boolean;
   canManageAdmissionSettings: boolean;
@@ -100,6 +102,9 @@ export function AdminNav({
       : []),
     ...(canViewStudents
       ? [{ href: `/${locale}/admin/students`, label: admissionLabels.nav.students }]
+      : []),
+    ...(canRegisterStudent
+      ? [{ href: `/${locale}/admin/students/new`, label: admissionLabels.nav.registerStudent }]
       : []),
     ...(canViewGuardians
       ? [{ href: `/${locale}/admin/guardians`, label: admissionLabels.nav.guardians }]

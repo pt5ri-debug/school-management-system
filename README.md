@@ -128,6 +128,8 @@ health data. The module runs on the school network; it is not an offline-first c
 - Admission applications with draft, submitted, under-review, documents-pending, waitlisted,
   approved, rejected, withdrawn, and enrolled states. Approval creates the student and guardian
   records in one database transaction.
+- Direct student registration that creates the student profile, guardian record, guardian link, and
+  enrollment in one transaction, in addition to the reviewed admission workflow.
 - Student profiles with configurable student numbers, status history, guardian links, documents,
   applications, and enrollment history.
 - Guardian records with primary, emergency, pickup, and communication flags per student link.
@@ -141,7 +143,8 @@ health data. The module runs on the school network; it is not an offline-first c
   `/api/v1/admin/students`, `/api/v1/admin/guardians`, `/api/v1/admin/enrollments`, and
   `/api/v1/admin/admission-settings`, with CSRF and same-origin checks on writes.
 - Bilingual admin UI under `/{locale}/admin`: admissions, application detail, students, student
-  detail, guardians, enrollments, enrollment detail, and admission settings.
+  registration, student detail, guardians, guardian detail with student linking, enrollments,
+  enrollment detail, and admission settings.
 - Integration tests for the full admission/enrollment lifecycle, document requirements, duplicate
   warnings, atomic capacity rollback, concurrent last-seat approval, and cross-branch isolation.
 
@@ -362,29 +365,29 @@ requires `-AllowAuthenticated` plus a trusted private network.
 
 ## HTTP routes
 
-| Route                                         | Purpose                                                                   |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| `/api/health`, `/api/health/live`             | Liveness, no database query.                                              |
-| `/api/health/ready`                           | Readiness; 200 only when SQLite is reachable, otherwise 503.              |
-| `/api/v1/status`                              | Phase, deployment profile, locales, and capabilities.                     |
-| `POST /api/v1/auth/setup`                     | One-time first administrator setup; requires `x-bootstrap-token`.         |
-| `POST /api/v1/auth/login`                     | Email/password login; sets session and CSRF cookies.                      |
-| `POST /api/v1/auth/logout`                    | Authenticated logout; requires CSRF.                                      |
-| `GET /api/v1/auth/me`                         | Current user, roles, permissions, and branch access.                      |
-| `POST /api/v1/auth/password`                  | Authenticated password change; requires CSRF.                             |
-| `POST /api/v1/auth/reset-password`            | Consume a one-time administrator-issued reset token.                      |
-| `/api/v1/admin/*`                             | Permission-checked user, role, branch, session, and audit administration. |
-| `/api/v1/admin/academic/*`                    | Permission-checked academic structure, calendar, and settings routes.     |
-| `/api/v1/admin/admissions/*`                  | Permission-checked application, document, decision, and review routes.    |
-| `/api/v1/admin/students/*`                    | Permission-checked student profiles, status, and guardian-link routes.    |
-| `/api/v1/admin/guardians/*`                   | Permission-checked guardian records.                                      |
-| `/api/v1/admin/enrollments/*`                 | Permission-checked enrollment, transfer, and withdrawal routes.           |
-| `/api/v1/admin/admission-*`                   | Admission settings and document-category administration.                  |
-| `/api/v1/admin/exams/*`                       | Permission-checked exam periods, schedules, registers, makeups, results.  |
-| `/api/v1/admin/students/:id/academic-results` | Permission-checked published result history for one student.              |
-| `/api/v1/me/students/:id/results`             | Linked parent/student read-only published results.                        |
-| `POST /api/v1/attachments`                    | Authenticated multipart upload with optional `branchId` and `file`.       |
-| `GET /api/v1/attachments/:id`                 | Authenticated download with optional `branchId` query parameter.          |
+| Route                                         | Purpose                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `/api/health`, `/api/health/live`             | Liveness, no database query.                                                   |
+| `/api/health/ready`                           | Readiness; 200 only when SQLite is reachable, otherwise 503.                   |
+| `/api/v1/status`                              | Phase, deployment profile, locales, and capabilities.                          |
+| `POST /api/v1/auth/setup`                     | One-time first administrator setup; requires `x-bootstrap-token`.              |
+| `POST /api/v1/auth/login`                     | Email/password login; sets session and CSRF cookies.                           |
+| `POST /api/v1/auth/logout`                    | Authenticated logout; requires CSRF.                                           |
+| `GET /api/v1/auth/me`                         | Current user, roles, permissions, and branch access.                           |
+| `POST /api/v1/auth/password`                  | Authenticated password change; requires CSRF.                                  |
+| `POST /api/v1/auth/reset-password`            | Consume a one-time administrator-issued reset token.                           |
+| `/api/v1/admin/*`                             | Permission-checked user, role, branch, session, and audit administration.      |
+| `/api/v1/admin/academic/*`                    | Permission-checked academic structure, calendar, and settings routes.          |
+| `/api/v1/admin/admissions/*`                  | Permission-checked application, document, decision, and review routes.         |
+| `/api/v1/admin/students/*`                    | Permission-checked student profiles, registration, status, and guardian links. |
+| `/api/v1/admin/guardians/*`                   | Permission-checked guardian records and guardian-to-student links.             |
+| `/api/v1/admin/enrollments/*`                 | Permission-checked enrollment, transfer, and withdrawal routes.                |
+| `/api/v1/admin/admission-*`                   | Admission settings and document-category administration.                       |
+| `/api/v1/admin/exams/*`                       | Permission-checked exam periods, schedules, registers, makeups, results.       |
+| `/api/v1/admin/students/:id/academic-results` | Permission-checked published result history for one student.                   |
+| `/api/v1/me/students/:id/results`             | Linked parent/student read-only published results.                             |
+| `POST /api/v1/attachments`                    | Authenticated multipart upload with optional `branchId` and `file`.            |
+| `GET /api/v1/attachments/:id`                 | Authenticated download with optional `branchId` query parameter.               |
 
 Health/status routes are intentionally public. Every tenant-data route requires a session and the
 appropriate permission. Unsafe cookie-authenticated routes require `x-csrf-token`.

@@ -288,6 +288,7 @@ export const en = {
       nav: {
         applications: 'Admissions',
         students: 'Students',
+        registerStudent: 'Register student',
         guardians: 'Guardians',
         enrollments: 'Enrollments',
         settings: 'Admission settings',
@@ -312,6 +313,9 @@ export const en = {
         'Configure number prefixes, required documents, and the document categories used by the admission workflow.',
       applicationDetailTitle: 'Application',
       studentDetailTitle: 'Student profile',
+      registerStudentTitle: 'Register a student',
+      registerStudentSubtitle:
+        'Create the student profile, guardian record, guardian link, and enrollment in one transaction. Use the admissions workflow when an application must be reviewed first.',
       fields: {
         applicationNumber: 'Application number',
         applicationDate: 'Application date',
@@ -385,6 +389,7 @@ export const en = {
         duplicateAcknowledged: 'I reviewed the duplicate warning',
         existingStudent: 'Link an existing student instead of creating one',
         existingGuardian: 'Link an existing guardian instead of creating one',
+        allStudents: 'All students',
       },
       actions: {
         create: 'Create',
@@ -412,6 +417,10 @@ export const en = {
         changeStatus: 'Change status',
         createGuardian: 'Create guardian',
         createEnrollment: 'Enroll student',
+        registerStudent: 'Register student',
+        linkStudent: 'Link student',
+        backToGuardians: 'Back to guardians',
+        openSections: 'Open sections',
         download: 'Download',
         apply: 'Apply',
         clear: 'Clear',
@@ -471,6 +480,9 @@ export const en = {
         noDocuments: 'No documents have been uploaded.',
         noGuardians: 'No guardians are linked.',
         noEnrollments: 'No enrollment history yet.',
+        noActiveSections: 'No active sections are available for enrollment.',
+        noLinkedStudents: 'No students are linked to this guardian yet.',
+        registered: 'Student registered and enrolled.',
       },
     },
     studentAffairs: {

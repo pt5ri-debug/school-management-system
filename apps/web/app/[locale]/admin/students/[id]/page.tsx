@@ -101,6 +101,7 @@ export default async function StudentDetailPage({ params }: PageProps) {
       </section>
 
       <StudentActions
+        locale={locale}
         student={student}
         csrfToken={await getServerCsrfToken()}
         labels={labels}

@@ -221,6 +221,41 @@ export const createEnrollmentSchema = z
   })
   .strict();
 
+export const registerStudentSchema = z
+  .object({
+    sectionId: idSchema,
+    enrollmentDate: dateSchema,
+    enrollmentType: z.enum(ENROLLMENT_TYPES),
+    nameEn: nameSchema,
+    nameAr: nameSchema,
+    dateOfBirth: pastDateSchema,
+    placeOfBirth: optionalNameSchema,
+    gender: z.enum(APPLICATION_GENDERS),
+    nationality: optionalNameSchema,
+    address: optionalTextSchema,
+    phone: phoneSchema,
+    email: emailSchema,
+    previousSchool: optionalNameSchema,
+    guardianNameEn: nameSchema,
+    guardianNameAr: optionalNameSchema,
+    guardianPhone: z.string().trim().min(3).max(40),
+    guardianEmail: emailSchema,
+    guardianRelationship: optionalNameSchema,
+    notes: optionalTextSchema,
+  })
+  .strict();
+
+export const linkGuardianStudentSchema = z
+  .object({
+    studentId: idSchema,
+    relationship: z.string().trim().max(80).optional(),
+    isPrimary: z.boolean().optional(),
+    isEmergency: z.boolean().optional(),
+    isAuthorizedPickup: z.boolean().optional(),
+    canReceiveCommunications: z.boolean().optional(),
+  })
+  .strict();
+
 export const transferEnrollmentSchema = z
   .object({
     targetSectionId: idSchema,

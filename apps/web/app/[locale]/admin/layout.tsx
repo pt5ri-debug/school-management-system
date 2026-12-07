@@ -78,6 +78,11 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canManageAcademicSettings={hasPermission(context, 'academic.settings.manage')}
         canViewAdmissions={hasPermission(context, 'admission.application.view')}
         canViewStudents={hasPermission(context, 'student.profile.view')}
+        canRegisterStudent={
+          hasPermission(context, 'student.profile.create') &&
+          hasPermission(context, 'enrollment.create') &&
+          hasPermission(context, 'guardian.manage')
+        }
         canViewGuardians={hasPermission(context, 'guardian.view')}
         canViewEnrollments={hasPermission(context, 'enrollment.view')}
         canManageAdmissionSettings={hasPermission(context, 'admission.settings.manage')}

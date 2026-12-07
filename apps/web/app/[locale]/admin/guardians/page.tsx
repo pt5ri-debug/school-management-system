@@ -130,11 +130,18 @@ export default async function GuardiansPage({ params, searchParams }: PageProps)
           <tbody>
             {result.items.map((guardian) => (
               <tr key={guardian.id} className="border-t border-ink/5">
-                <td className="px-4 py-3 font-medium text-brand">{guardian.guardianNumber}</td>
+                <td className="px-4 py-3 font-medium text-brand">
+                  <Link href={`/${locale}/admin/guardians/${guardian.id}`}>
+                    {guardian.guardianNumber}
+                  </Link>
+                </td>
                 <td className="px-4 py-3">
-                  <div className="font-medium text-ink">
+                  <Link
+                    className="font-medium text-ink hover:text-brand"
+                    href={`/${locale}/admin/guardians/${guardian.id}`}
+                  >
                     {locale === 'ar' ? guardian.nameAr : guardian.nameEn}
-                  </div>
+                  </Link>
                   <div className="text-xs text-ink/50">{guardian.email}</div>
                 </td>
                 <td className="px-4 py-3">{guardian.phone ?? '—'}</td>

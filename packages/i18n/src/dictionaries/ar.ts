@@ -287,6 +287,7 @@ export const ar: Dictionary = {
       nav: {
         applications: 'القبول',
         students: 'الطلاب',
+        registerStudent: 'تسجيل طالب',
         guardians: 'أولياء الأمور',
         enrollments: 'التسجيلات',
         settings: 'إعدادات القبول',
@@ -311,6 +312,9 @@ export const ar: Dictionary = {
         'إعداد بادئات الأرقام والمستندات المطلوبة وفئات المستندات المستخدمة في سير القبول.',
       applicationDetailTitle: 'الطلب',
       studentDetailTitle: 'ملف الطالب',
+      registerStudentTitle: 'تسجيل طالب جديد',
+      registerStudentSubtitle:
+        'إنشاء ملف الطالب وولي الأمر وربطهما وتسجيل الطالب في شعبة ضمن معاملة واحدة. استخدم مسار القبول عندما يحتاج الطلب إلى مراجعة أولاً.',
       fields: {
         applicationNumber: 'رقم الطلب',
         applicationDate: 'تاريخ الطلب',
@@ -384,6 +388,7 @@ export const ar: Dictionary = {
         duplicateAcknowledged: 'راجعت تنبيه التكرار',
         existingStudent: 'ربط طالب موجود بدلاً من إنشاء طالب جديد',
         existingGuardian: 'ربط ولي أمر موجود بدلاً من إنشاء ولي أمر جديد',
+        allStudents: 'كل الطلاب',
       },
       actions: {
         create: 'إنشاء',
@@ -411,6 +416,10 @@ export const ar: Dictionary = {
         changeStatus: 'تغيير الحالة',
         createGuardian: 'إنشاء ولي أمر',
         createEnrollment: 'تسجيل الطالب',
+        registerStudent: 'تسجيل طالب',
+        linkStudent: 'ربط طالب',
+        backToGuardians: 'العودة إلى أولياء الأمور',
+        openSections: 'فتح الشعب',
         download: 'تنزيل',
         apply: 'تطبيق',
         clear: 'مسح',
@@ -469,6 +478,9 @@ export const ar: Dictionary = {
         noDocuments: 'لم تُرفع مستندات.',
         noGuardians: 'لا يوجد أولياء أمور مرتبطون.',
         noEnrollments: 'لا يوجد تاريخ تسجيل بعد.',
+        noActiveSections: 'لا توجد شعب نشطة متاحة للتسجيل.',
+        noLinkedStudents: 'لا يوجد طلاب مرتبطون بولي الأمر بعد.',
+        registered: 'تم تسجيل الطالب وإضافته إلى الشعبة.',
       },
     },
     studentAffairs: {
