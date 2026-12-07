@@ -64,6 +64,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         examLabels={dictionary.admin.exams}
         financeLabels={dictionary.admin.finance}
         libraryLabels={dictionary.admin.library}
+        transportationLabels={dictionary.admin.transportation}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -132,6 +133,19 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canViewCashier={hasPermission(context, 'finance.cashier.manage')}
         canViewFinanceReports={hasPermission(context, 'finance.report.view')}
         canViewStudentFinance={hasPermission(context, 'finance.account.view')}
+        canViewTransportation={hasAnyPermission(context, [
+          'transportation.dashboard.view',
+          'transportation.vehicles.view',
+          'transportation.staff.view',
+          'transportation.routes.view',
+          'transportation.subscriptions.view',
+          'transportation.trips.view',
+          'transportation.incidents.view',
+          'transportation.maintenance.view',
+          'transportation.reports.view',
+          'transportation.settings.manage',
+          'transportation.finance.manage',
+        ])}
         canViewLibrary={hasAnyPermission(context, [
           'library.dashboard.view',
           'library.catalog.view',

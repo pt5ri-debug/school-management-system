@@ -7,14 +7,15 @@ Primary, Preparatory, and Secondary stages.
 > Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
 > affairs and records management + Task 012 attendance management + Task 013 organization/currency
 > settings and examination lifecycle + Task 014 financial management + Task 015 library
-> management.**
+> management + Task 016 transportation and bus management.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
 > interface, academic structure configuration, the admission-to-enrollment workflow, daily
 > attendance, organization/currency settings, and the examination lifecycle are implemented.
-> Finance workflows and library management are implemented. Accounting, tax, HR, payroll, official
-> promotion/report-card rules, external messaging, and general portal workflows are not implemented.
+> Finance workflows, library management, and transportation operations are implemented. Accounting,
+> tax, HR, payroll, official promotion/report-card rules, external messaging, and general portal
+> workflows are not implemented.
 > Do not start the next phase without explicit approval.
 
 ## Active architecture
@@ -31,6 +32,37 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 016 delivers
+
+- Branch and academic-year transportation settings for service days, morning/afternoon windows,
+  vehicle capacity, subscription approval, route changes, exceptions, cancellation notice,
+  suspension limits, reconciliation, and the transportation fee currency. Policies are stored data,
+  not hard-coded school rules.
+- Fleet registry with vehicle capacity, registration/insurance/inspection expiry, status history,
+  document links, and maintenance records.
+- Branch-scoped drivers and supervisors with licence metadata and time-bounded vehicle assignments.
+- Routes with ordered stops, operating days, default vehicle/driver/supervisor, and immutable trip
+  stop snapshots.
+- Student subscriptions with eligibility checks, capacity checks, approval, suspension, resumption,
+  cancellation, and append-only history.
+- Trip planning, roster generation, start/complete/interrupt/cancel transitions, boarding,
+  drop-off, absence, not-boarded, and exception movement records, plus reconciliation before
+  completion when configured.
+- Incidents with severity, escalation, investigation, resolution, and append-only history.
+- Transportation fee rules and charges. Approved charges create one idempotent finance invoice
+  through `createTransportationChargeInvoice`; the finance module owns exchange-rate snapshots and
+  rounding.
+- Bilingual admin pages under `/{locale}/admin/transportation` and read-only linked-student pages
+  under `/{locale}/transportation`, with permission checks, branch scoping, and CSV reports.
+- Permission-checked REST routes under `/api/v1/admin/transportation` and
+  `/api/v1/transportation`, with CSRF and same-origin checks on writes.
+- Integration coverage for settings, fleet, staff, routes/stops, subscriptions, trips, movements,
+  reconciliation, incidents, fee rules/charges, and reports.
+
+Task 016 does not implement live GPS tracking, driver mobile apps, parent push notifications,
+automatic route optimisation, barcode/RFID boarding, or offline synchronization. It stores no
+student health data and does not claim synchronization between deployments.
 
 ## What Task 015 delivers
 
@@ -264,8 +296,8 @@ working-days setting is configuration only; timetable generation is not implemen
 
 Task 008's person profiles remain identity-linking records. Task 010 adds the student, guardian,
 admission, document, and enrollment business records. Task 012 adds daily attendance. Task 013 adds
-organization/currency settings and the examination lifecycle. Task 014 adds finance workflows and
-Task 015 adds library management. Still not implemented: staff/HR, period attendance, official
+organization/currency settings and the examination lifecycle. Task 014 adds finance workflows,
+Task 015 adds library management, and Task 016 adds transportation operations. Still not implemented: staff/HR, period attendance, official
 grading/promotion, report cards, transcripts, accounting, tax, general portals, email/SMS, MFA/SSO,
 multi-organization identities, TLS termination, or a dedicated break-glass CLI.
 

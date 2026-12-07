@@ -51,113 +51,132 @@ model Organization {
   markPrecision     Int     @default(2) @map("mark_precision")
   isActive          Boolean @default(true) @map("is_active")
 
-  baseCurrency                         Currency                              @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
-  enabledCurrencies                    OrganizationCurrency[]
-  branches                             Branch[]
-  academicYears                        AcademicYear[]
-  academicTerms                        AcademicTerm[]
-  educationalStages                    EducationalStage[]
-  grades                               Grade[]
-  classrooms                           Classroom[]
-  sections                             Section[]
-  schoolCalendars                      SchoolCalendar[]
-  academicCalendarEvents               AcademicCalendarEvent[]
-  exchangeRates                        ExchangeRate[]
-  attachments                          Attachment[]
-  auditLogs                            AuditLog[]
-  users                                User[]
-  roles                                Role[]
-  userRoles                            UserRole[]
-  userBranchAccess                     UserBranchAccess[]
-  sessions                             Session[]
-  passwordResetTokens                  PasswordResetToken[]
-  profiles                             PersonProfile[]
-  numberSequences                      NumberSequence[]
-  admissionSetting                     AdmissionSetting?
-  documentCategories                   AdmissionDocumentCategory[]
-  students                             Student[]
-  guardians                            Guardian[]
-  admissionApplications                AdmissionApplication[]
-  admissionDecisions                   AdmissionDecision[]
-  admissionEvents                      AdmissionApplicationEvent[]
-  admissionDocuments                   AdmissionApplicationDocument[]
-  studentStatusHistory                 StudentStatusHistory[]
-  studentEnrollments                   StudentEnrollment[]
-  enrollmentTransfers                  EnrollmentTransfer[]
-  studentAffairsRequestTypes           StudentAffairsRequestType[]
-  studentAffairsRequests               StudentAffairsRequest[]
-  studentAffairsRequestHistory         StudentAffairsRequestStatusHistory[]
-  studentAffairsRequestDocuments       StudentAffairsRequestDocument[]
-  studentTransfers                     StudentTransfer[]
-  studentTransferDocuments             StudentTransferDocument[]
-  clearanceRequirements                ClearanceRequirement[]
-  studentWithdrawals                   StudentWithdrawal[]
-  studentClearances                    StudentClearance[]
-  studentClearanceItems                StudentClearanceItem[]
-  studentReAdmissions                  StudentReAdmission[]
-  officialDocumentTemplates            OfficialDocumentTemplate[]
-  officialDocuments                    OfficialDocument[]
-  officialDocumentEvents               OfficialDocumentEvent[]
-  studentAdministrativeNotes           StudentAdministrativeNote[]
-  studentAdministrativeNoteAttachments StudentAdministrativeNoteAttachment[]
-  attendanceConfigurations             AttendanceConfiguration[]
-  attendanceRegisters                  AttendanceRegister[]
-  attendanceRecords                    AttendanceRecord[]
-  attendanceRecordHistory              AttendanceRecordHistory[]
-  attendanceRegisterStatusHistory      AttendanceRegisterStatusHistory[]
-  attendanceExcuses                    AttendanceExcuse[]
-  attendanceExcuseDocuments            AttendanceExcuseDocument[]
-  attendanceExcuseStatusHistory        AttendanceExcuseStatusHistory[]
-  attendanceNotifications              AttendanceNotification[]
-  subjects                             Subject[]
-  gradingScales                        GradingScale[]
-  gradingScaleBands                    GradingScaleBand[]
-  exams                                Exam[]
-  examSubjects                         ExamSubject[]
-  examMarks                            ExamMark[]
-  examMarkHistory                      ExamMarkHistory[]
-  examStatusHistory                    ExamStatusHistory[]
-  financeConfigurations                FinanceConfiguration[]
-  academicYearFinanceConfigurations    AcademicYearFinanceConfiguration[]
-  financeNumberSequences               FinanceNumberSequence[]
-  feeCategories                        FeeCategory[]
-  feeItems                             FeeItem[]
-  paymentMethods                       PaymentMethod[]
-  feeStructures                        FeeStructure[]
-  feeStructureInstallments             FeeStructureInstallment[]
-  studentFeeAssignments                StudentFeeAssignment[]
-  studentFinanceProfiles               StudentFinanceProfile[]
-  studentDiscounts                     StudentDiscount[]
-  invoices                             Invoice[]
-  invoiceLines                         InvoiceLine[]
-  invoiceInstallments                  InvoiceInstallment[]
-  payments                             Payment[]
-  paymentAllocations                   PaymentAllocation[]
-  paymentReversals                     PaymentReversal[]
-  refunds                              Refund[]
-  invoiceAdjustments                   InvoiceAdjustment[]
-  exchangeRateSnapshots                ExchangeRateSnapshot[]
-  financeDocumentEvents                FinanceDocumentEvent[]
-  cashierSessions                      CashierSession[]
-  libraries                            Library[]
-  libraryOpeningHours                  LibraryOpeningHour[]
-  bookAuthors                          BookAuthor[]
-  bookPublishers                       BookPublisher[]
-  bookCategories                       BookCategory[]
-  bookKeywords                         BookKeyword[]
-  bookTitles                           BookTitle[]
-  bookTitleAuthors                     BookTitleAuthor[]
-  bookTitlePublishers                  BookTitlePublisher[]
-  bookTitleCategories                  BookTitleCategory[]
-  bookTitleKeywords                    BookTitleKeyword[]
-  bookCopies                           BookCopy[]
-  bookCopyStatusHistory                BookCopyStatusHistory[]
-  libraryBorrowers                     LibraryBorrower[]
-  libraryLoans                         LibraryLoan[]
-  libraryLoanRenewals                  LibraryLoanRenewal[]
-  libraryReservations                  LibraryReservation[]
-  libraryIncidents                     LibraryIncident[]
-  libraryCharges                       LibraryCharge[]
+  baseCurrency                          Currency                               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  enabledCurrencies                     OrganizationCurrency[]
+  branches                              Branch[]
+  academicYears                         AcademicYear[]
+  academicTerms                         AcademicTerm[]
+  educationalStages                     EducationalStage[]
+  grades                                Grade[]
+  classrooms                            Classroom[]
+  sections                              Section[]
+  schoolCalendars                       SchoolCalendar[]
+  academicCalendarEvents                AcademicCalendarEvent[]
+  exchangeRates                         ExchangeRate[]
+  attachments                           Attachment[]
+  auditLogs                             AuditLog[]
+  users                                 User[]
+  roles                                 Role[]
+  userRoles                             UserRole[]
+  userBranchAccess                      UserBranchAccess[]
+  sessions                              Session[]
+  passwordResetTokens                   PasswordResetToken[]
+  profiles                              PersonProfile[]
+  numberSequences                       NumberSequence[]
+  admissionSetting                      AdmissionSetting?
+  documentCategories                    AdmissionDocumentCategory[]
+  students                              Student[]
+  guardians                             Guardian[]
+  admissionApplications                 AdmissionApplication[]
+  admissionDecisions                    AdmissionDecision[]
+  admissionEvents                       AdmissionApplicationEvent[]
+  admissionDocuments                    AdmissionApplicationDocument[]
+  studentStatusHistory                  StudentStatusHistory[]
+  studentEnrollments                    StudentEnrollment[]
+  enrollmentTransfers                   EnrollmentTransfer[]
+  studentAffairsRequestTypes            StudentAffairsRequestType[]
+  studentAffairsRequests                StudentAffairsRequest[]
+  studentAffairsRequestHistory          StudentAffairsRequestStatusHistory[]
+  studentAffairsRequestDocuments        StudentAffairsRequestDocument[]
+  studentTransfers                      StudentTransfer[]
+  studentTransferDocuments              StudentTransferDocument[]
+  clearanceRequirements                 ClearanceRequirement[]
+  studentWithdrawals                    StudentWithdrawal[]
+  studentClearances                     StudentClearance[]
+  studentClearanceItems                 StudentClearanceItem[]
+  studentReAdmissions                   StudentReAdmission[]
+  officialDocumentTemplates             OfficialDocumentTemplate[]
+  officialDocuments                     OfficialDocument[]
+  officialDocumentEvents                OfficialDocumentEvent[]
+  studentAdministrativeNotes            StudentAdministrativeNote[]
+  studentAdministrativeNoteAttachments  StudentAdministrativeNoteAttachment[]
+  attendanceConfigurations              AttendanceConfiguration[]
+  attendanceRegisters                   AttendanceRegister[]
+  attendanceRecords                     AttendanceRecord[]
+  attendanceRecordHistory               AttendanceRecordHistory[]
+  attendanceRegisterStatusHistory       AttendanceRegisterStatusHistory[]
+  attendanceExcuses                     AttendanceExcuse[]
+  attendanceExcuseDocuments             AttendanceExcuseDocument[]
+  attendanceExcuseStatusHistory         AttendanceExcuseStatusHistory[]
+  attendanceNotifications               AttendanceNotification[]
+  subjects                              Subject[]
+  gradingScales                         GradingScale[]
+  gradingScaleBands                     GradingScaleBand[]
+  exams                                 Exam[]
+  examSubjects                          ExamSubject[]
+  examMarks                             ExamMark[]
+  examMarkHistory                       ExamMarkHistory[]
+  examStatusHistory                     ExamStatusHistory[]
+  financeConfigurations                 FinanceConfiguration[]
+  academicYearFinanceConfigurations     AcademicYearFinanceConfiguration[]
+  financeNumberSequences                FinanceNumberSequence[]
+  feeCategories                         FeeCategory[]
+  feeItems                              FeeItem[]
+  paymentMethods                        PaymentMethod[]
+  feeStructures                         FeeStructure[]
+  feeStructureInstallments              FeeStructureInstallment[]
+  studentFeeAssignments                 StudentFeeAssignment[]
+  studentFinanceProfiles                StudentFinanceProfile[]
+  studentDiscounts                      StudentDiscount[]
+  invoices                              Invoice[]
+  invoiceLines                          InvoiceLine[]
+  invoiceInstallments                   InvoiceInstallment[]
+  payments                              Payment[]
+  paymentAllocations                    PaymentAllocation[]
+  paymentReversals                      PaymentReversal[]
+  refunds                               Refund[]
+  invoiceAdjustments                    InvoiceAdjustment[]
+  exchangeRateSnapshots                 ExchangeRateSnapshot[]
+  financeDocumentEvents                 FinanceDocumentEvent[]
+  cashierSessions                       CashierSession[]
+  libraries                             Library[]
+  libraryOpeningHours                   LibraryOpeningHour[]
+  bookAuthors                           BookAuthor[]
+  bookPublishers                        BookPublisher[]
+  bookCategories                        BookCategory[]
+  bookKeywords                          BookKeyword[]
+  bookTitles                            BookTitle[]
+  bookTitleAuthors                      BookTitleAuthor[]
+  bookTitlePublishers                   BookTitlePublisher[]
+  bookTitleCategories                   BookTitleCategory[]
+  bookTitleKeywords                     BookTitleKeyword[]
+  bookCopies                            BookCopy[]
+  bookCopyStatusHistory                 BookCopyStatusHistory[]
+  libraryBorrowers                      LibraryBorrower[]
+  libraryLoans                          LibraryLoan[]
+  libraryLoanRenewals                   LibraryLoanRenewal[]
+  libraryReservations                   LibraryReservation[]
+  libraryIncidents                      LibraryIncident[]
+  libraryCharges                        LibraryCharge[]
+  transportationSettings                TransportationSetting[]
+  transportationVehicles                TransportationVehicle[]
+  transportationVehicleStatusHistory    TransportationVehicleStatusHistory[]
+  transportationVehicleDocuments        TransportationVehicleDocument[]
+  transportationVehicleMaintenance      TransportationVehicleMaintenance[]
+  transportationStaff                   TransportationStaff[]
+  transportationStaffVehicleAssignments TransportationStaffVehicleAssignment[]
+  transportationRoutes                  TransportationRoute[]
+  transportationStops                   TransportationStop[]
+  transportationSubscriptions           TransportationSubscription[]
+  transportationSubscriptionHistory     TransportationSubscriptionHistory[]
+  transportationTrips                   TransportationTrip[]
+  transportationTripStops               TransportationTripStop[]
+  transportationTripStudents            TransportationTripStudent[]
+  transportationMovementEvents          TransportationMovementEvent[]
+  transportationIncidents               TransportationIncident[]
+  transportationIncidentHistory         TransportationIncidentHistory[]
+  transportationFeeRules                TransportationFeeRule[]
+  transportationCharges                 TransportationCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -197,63 +216,82 @@ model Branch {
   addressAr      String? @map("address_ar")
   isActive       Boolean @default(true) @map("is_active")
 
-  organization                      Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stages                            BranchStage[]
-  classrooms                        Classroom[]
-  sections                          Section[]
-  schoolCalendar                    SchoolCalendar?
-  calendarEvents                    AcademicCalendarEvent[]
-  attachments                       Attachment[]
-  auditLogs                         AuditLog[]
-  userBranchAccess                  UserBranchAccess[]
-  defaultUsers                      User[]                             @relation("DefaultBranch")
-  profiles                          PersonProfile[]
-  students                          Student[]
-  guardians                         Guardian[]
-  admissionApplications             AdmissionApplication[]
-  admissionDocuments                AdmissionApplicationDocument[]
-  studentEnrollments                StudentEnrollment[]
-  transfersFrom                     EnrollmentTransfer[]               @relation("TransferFromBranch")
-  transfersTo                       EnrollmentTransfer[]               @relation("TransferToBranch")
-  studentAffairsRequests            StudentAffairsRequest[]
-  studentAffairsRequestDocuments    StudentAffairsRequestDocument[]
-  studentTransfers                  StudentTransfer[]
-  studentTransfersTo                StudentTransfer[]                  @relation("StudentTransferToBranch")
-  studentTransferDocuments          StudentTransferDocument[]
-  studentWithdrawals                StudentWithdrawal[]
-  studentReAdmissions               StudentReAdmission[]
-  officialDocuments                 OfficialDocument[]
-  studentAdministrativeNotes        StudentAdministrativeNote[]
-  attendanceConfiguration           AttendanceConfiguration?
-  attendanceRegisters               AttendanceRegister[]
-  attendanceRecords                 AttendanceRecord[]
-  attendanceExcuses                 AttendanceExcuse[]
-  attendanceNotifications           AttendanceNotification[]
-  exams                             Exam[]
-  examMarks                         ExamMark[]
-  financeConfigurations             FinanceConfiguration[]
-  academicYearFinanceConfigurations AcademicYearFinanceConfiguration[]
-  financeNumberSequences            FinanceNumberSequence[]
-  feeStructures                     FeeStructure[]
-  studentFeeAssignments             StudentFeeAssignment[]
-  studentFinanceProfiles            StudentFinanceProfile[]
-  studentDiscounts                  StudentDiscount[]
-  invoices                          Invoice[]
-  payments                          Payment[]
-  refunds                           Refund[]
-  invoiceAdjustments                InvoiceAdjustment[]
-  exchangeRateSnapshots             ExchangeRateSnapshot[]
-  financeDocumentEvents             FinanceDocumentEvent[]
-  cashierSessions                   CashierSession[]
-  libraries                         Library[]
-  bookCopies                        BookCopy[]
-  bookCopyStatusHistory             BookCopyStatusHistory[]
-  libraryBorrowers                  LibraryBorrower[]
-  libraryLoans                      LibraryLoan[]
-  libraryLoanRenewals               LibraryLoanRenewal[]
-  libraryReservations               LibraryReservation[]
-  libraryIncidents                  LibraryIncident[]
-  libraryCharges                    LibraryCharge[]
+  organization                          Organization                           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages                                BranchStage[]
+  classrooms                            Classroom[]
+  sections                              Section[]
+  schoolCalendar                        SchoolCalendar?
+  calendarEvents                        AcademicCalendarEvent[]
+  attachments                           Attachment[]
+  auditLogs                             AuditLog[]
+  userBranchAccess                      UserBranchAccess[]
+  defaultUsers                          User[]                                 @relation("DefaultBranch")
+  profiles                              PersonProfile[]
+  students                              Student[]
+  guardians                             Guardian[]
+  admissionApplications                 AdmissionApplication[]
+  admissionDocuments                    AdmissionApplicationDocument[]
+  studentEnrollments                    StudentEnrollment[]
+  transfersFrom                         EnrollmentTransfer[]                   @relation("TransferFromBranch")
+  transfersTo                           EnrollmentTransfer[]                   @relation("TransferToBranch")
+  studentAffairsRequests                StudentAffairsRequest[]
+  studentAffairsRequestDocuments        StudentAffairsRequestDocument[]
+  studentTransfers                      StudentTransfer[]
+  studentTransfersTo                    StudentTransfer[]                      @relation("StudentTransferToBranch")
+  studentTransferDocuments              StudentTransferDocument[]
+  studentWithdrawals                    StudentWithdrawal[]
+  studentReAdmissions                   StudentReAdmission[]
+  officialDocuments                     OfficialDocument[]
+  studentAdministrativeNotes            StudentAdministrativeNote[]
+  attendanceConfiguration               AttendanceConfiguration?
+  attendanceRegisters                   AttendanceRegister[]
+  attendanceRecords                     AttendanceRecord[]
+  attendanceExcuses                     AttendanceExcuse[]
+  attendanceNotifications               AttendanceNotification[]
+  exams                                 Exam[]
+  examMarks                             ExamMark[]
+  financeConfigurations                 FinanceConfiguration[]
+  academicYearFinanceConfigurations     AcademicYearFinanceConfiguration[]
+  financeNumberSequences                FinanceNumberSequence[]
+  feeStructures                         FeeStructure[]
+  studentFeeAssignments                 StudentFeeAssignment[]
+  studentFinanceProfiles                StudentFinanceProfile[]
+  studentDiscounts                      StudentDiscount[]
+  invoices                              Invoice[]
+  payments                              Payment[]
+  refunds                               Refund[]
+  invoiceAdjustments                    InvoiceAdjustment[]
+  exchangeRateSnapshots                 ExchangeRateSnapshot[]
+  financeDocumentEvents                 FinanceDocumentEvent[]
+  cashierSessions                       CashierSession[]
+  libraries                             Library[]
+  bookCopies                            BookCopy[]
+  bookCopyStatusHistory                 BookCopyStatusHistory[]
+  libraryBorrowers                      LibraryBorrower[]
+  libraryLoans                          LibraryLoan[]
+  libraryLoanRenewals                   LibraryLoanRenewal[]
+  libraryReservations                   LibraryReservation[]
+  libraryIncidents                      LibraryIncident[]
+  libraryCharges                        LibraryCharge[]
+  transportationSettings                TransportationSetting[]
+  transportationVehicles                TransportationVehicle[]
+  transportationVehicleStatusHistory    TransportationVehicleStatusHistory[]
+  transportationVehicleDocuments        TransportationVehicleDocument[]
+  transportationVehicleMaintenance      TransportationVehicleMaintenance[]
+  transportationStaff                   TransportationStaff[]
+  transportationStaffVehicleAssignments TransportationStaffVehicleAssignment[]
+  transportationRoutes                  TransportationRoute[]
+  transportationStops                   TransportationStop[]
+  transportationSubscriptions           TransportationSubscription[]
+  transportationSubscriptionHistory     TransportationSubscriptionHistory[]
+  transportationTrips                   TransportationTrip[]
+  transportationTripStops               TransportationTripStop[]
+  transportationTripStudents            TransportationTripStudent[]
+  transportationMovementEvents          TransportationMovementEvent[]
+  transportationIncidents               TransportationIncident[]
+  transportationIncidentHistory         TransportationIncidentHistory[]
+  transportationFeeRules                TransportationFeeRule[]
+  transportationCharges                 TransportationCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -288,18 +326,23 @@ model AcademicYear {
   endsOn         DateTime @map("ends_on")
   isActive       Boolean  @default(false) @map("is_active")
 
-  organization          Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  terms                 AcademicTerm[]
-  sections              Section[]
-  calendarEvents        AcademicCalendarEvent[]
-  admissionApplications AdmissionApplication[]
-  studentEnrollments    StudentEnrollment[]
-  attendanceRegisters   AttendanceRegister[]
-  attendanceRecords     AttendanceRecord[]
-  exams                 Exam[]
-  financeConfigurations AcademicYearFinanceConfiguration[]
-  feeStructures         FeeStructure[]
-  invoices              Invoice[]
+  organization                Organization                       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  terms                       AcademicTerm[]
+  sections                    Section[]
+  calendarEvents              AcademicCalendarEvent[]
+  admissionApplications       AdmissionApplication[]
+  studentEnrollments          StudentEnrollment[]
+  attendanceRegisters         AttendanceRegister[]
+  attendanceRecords           AttendanceRecord[]
+  exams                       Exam[]
+  financeConfigurations       AcademicYearFinanceConfiguration[]
+  feeStructures               FeeStructure[]
+  invoices                    Invoice[]
+  transportationSettings      TransportationSetting[]
+  transportationRoutes        TransportationRoute[]
+  transportationSubscriptions TransportationSubscription[]
+  transportationTrips         TransportationTrip[]
+  transportationFeeRules      TransportationFeeRule[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -617,6 +660,7 @@ model User {
   examsUpdated                    Exam[]                         @relation("ExamUpdatedBy")
   examMarksEntered                ExamMark[]                     @relation("ExamMarkEnteredBy")
   examMarksUpdated                ExamMark[]                     @relation("ExamMarkUpdatedBy")
+  transportationStaff             TransportationStaff[]          @relation("TransportationStaffUser")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -856,6 +900,7 @@ model Attachment {
   studentTransferDocuments             StudentTransferDocument[]
   studentAdministrativeNoteAttachments StudentAdministrativeNoteAttachment[]
   attendanceExcuseDocuments            AttendanceExcuseDocument[]
+  transportationVehicleDocuments       TransportationVehicleDocument[]
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -941,32 +986,35 @@ model Student {
   photoAttachmentId String?  @map("photo_attachment_id")
   createdBy         String   @map("created_by")
 
-  organization            Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch                  Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  personProfile           PersonProfile               @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
-  photoAttachment         Attachment?                 @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
-  createdByUser           User                        @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
-  applications            AdmissionApplication[]
-  statusHistory           StudentStatusHistory[]
-  enrollments             StudentEnrollment[]
-  affairsRequests         StudentAffairsRequest[]
-  affairsTransfers        StudentTransfer[]
-  affairsWithdrawals      StudentWithdrawal[]
-  affairsReAdmissions     StudentReAdmission[]
-  officialDocuments       OfficialDocument[]
-  administrativeNotes     StudentAdministrativeNote[]
-  attendanceRecords       AttendanceRecord[]
-  attendanceExcuses       AttendanceExcuse[]
-  attendanceNotifications AttendanceNotification[]
-  examMarks               ExamMark[]
-  financeProfile          StudentFinanceProfile?
-  feeAssignments          StudentFeeAssignment[]
-  discounts               StudentDiscount[]
-  invoices                Invoice[]
-  payments                Payment[]
-  refunds                 Refund[]
-  invoiceAdjustments      InvoiceAdjustment[]
-  libraryBorrowers        LibraryBorrower[]
+  organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                      Branch                       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  personProfile               PersonProfile                @relation(fields: [organizationId, personProfileId], references: [organizationId, id], onDelete: Restrict)
+  photoAttachment             Attachment?                  @relation("StudentPhoto", fields: [organizationId, photoAttachmentId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser               User                         @relation("StudentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  applications                AdmissionApplication[]
+  statusHistory               StudentStatusHistory[]
+  enrollments                 StudentEnrollment[]
+  affairsRequests             StudentAffairsRequest[]
+  affairsTransfers            StudentTransfer[]
+  affairsWithdrawals          StudentWithdrawal[]
+  affairsReAdmissions         StudentReAdmission[]
+  officialDocuments           OfficialDocument[]
+  administrativeNotes         StudentAdministrativeNote[]
+  attendanceRecords           AttendanceRecord[]
+  attendanceExcuses           AttendanceExcuse[]
+  attendanceNotifications     AttendanceNotification[]
+  examMarks                   ExamMark[]
+  financeProfile              StudentFinanceProfile?
+  feeAssignments              StudentFeeAssignment[]
+  discounts                   StudentDiscount[]
+  invoices                    Invoice[]
+  payments                    Payment[]
+  refunds                     Refund[]
+  invoiceAdjustments          InvoiceAdjustment[]
+  libraryBorrowers            LibraryBorrower[]
+  transportationSubscriptions TransportationSubscription[]
+  transportationTripStudents  TransportationTripStudent[]
+  transportationIncidents     TransportationIncident[]
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -2272,19 +2320,20 @@ model Invoice {
   createdBy              String    @map("created_by")
   version                Int       @default(1)
 
-  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  student              Student               @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  academicYear         AcademicYear          @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
-  currency             Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
-  exchangeRateSnapshot ExchangeRateSnapshot? @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
-  lines                InvoiceLine[]
-  installments         InvoiceInstallment[]
-  allocations          PaymentAllocation[]
-  adjustments          InvoiceAdjustment[]
-  refunds              Refund[]
-  discounts            StudentDiscount[]
-  libraryCharges       LibraryCharge[]
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch                Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student               Student                @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  academicYear          AcademicYear           @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  currency              Currency               @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot  ExchangeRateSnapshot?  @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  lines                 InvoiceLine[]
+  installments          InvoiceInstallment[]
+  allocations           PaymentAllocation[]
+  adjustments           InvoiceAdjustment[]
+  refunds               Refund[]
+  discounts             StudentDiscount[]
+  libraryCharges        LibraryCharge[]
+  transportationCharges TransportationCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -3724,4 +3773,604 @@ model LibraryCharge {
   @@index([organizationId, branchId, status, type])
   @@index([organizationId, borrowerId, status])
   @@map("library_charges")
+}
+
+/// Branch and academic-year transportation policy. Operational rules are configuration, not code.
+model TransportationSetting {
+  id                        String  @id @default(uuid())
+  organizationId            String  @map("organization_id")
+  branchId                  String  @map("branch_id")
+  academicYearId            String  @map("academic_year_id")
+  isEnabled                 Boolean @default(false) @map("is_enabled")
+  serviceDays               String  @default("1,2,3,4,5") @map("service_days")
+  morningEnabled            Boolean @default(true) @map("morning_enabled")
+  afternoonEnabled          Boolean @default(true) @map("afternoon_enabled")
+  morningStart              String? @map("morning_start")
+  morningEnd                String? @map("morning_end")
+  afternoonStart            String? @map("afternoon_start")
+  afternoonEnd              String? @map("afternoon_end")
+  maxPassengersPerVehicle   Int?    @map("max_passengers_per_vehicle")
+  allowStudentSubscriptions Boolean @default(true) @map("allow_student_subscriptions")
+  requireActiveEnrollment   Boolean @default(true) @map("require_active_enrollment")
+  requireApproval           Boolean @default(true) @map("require_approval")
+  allowRouteChanges         Boolean @default(false) @map("allow_route_changes")
+  allowAuthorizedExceptions Boolean @default(true) @map("allow_authorized_exceptions")
+  cancellationNoticeDays    Int     @default(0) @map("cancellation_notice_days")
+  suspensionMaxDays         Int?    @map("suspension_max_days")
+  requireTripReconciliation Boolean @default(true) @map("require_trip_reconciliation")
+  chargeCurrencyCode        String? @map("charge_currency_code")
+  notes                     String?
+  createdBy                 String  @map("created_by")
+  updatedBy                 String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, academicYearId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("transportation_settings")
+}
+
+model TransportationVehicle {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  vehicleNumber      String    @map("vehicle_number")
+  registrationPlate  String    @map("registration_plate")
+  vehicleType        String    @map("vehicle_type")
+  manufacturer       String?
+  model              String?
+  modelYear          Int?      @map("model_year")
+  passengerCapacity  Int       @map("passenger_capacity")
+  status             String    @default("ACTIVE")
+  registrationExpiry DateTime? @map("registration_expiry")
+  insuranceExpiry    DateTime? @map("insurance_expiry")
+  inspectionExpiry   DateTime? @map("inspection_expiry")
+  maintenanceNotes   String?   @map("maintenance_notes")
+  notes              String?
+  createdBy          String    @map("created_by")
+  updatedBy          String?   @map("updated_by")
+
+  organization     Organization                           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch           Branch                                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  statusHistory    TransportationVehicleStatusHistory[]
+  documents        TransportationVehicleDocument[]
+  maintenance      TransportationVehicleMaintenance[]
+  defaultRoutes    TransportationRoute[]                  @relation("RouteDefaultVehicle")
+  staffAssignments TransportationStaffVehicleAssignment[]
+  trips            TransportationTrip[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, vehicleNumber])
+  @@unique([organizationId, registrationPlate])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("transportation_vehicles")
+}
+
+model TransportationVehicleStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  vehicleId      String  @map("vehicle_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  reason         String?
+  changedBy      String  @map("changed_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  vehicle      TransportationVehicle @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, vehicleId, createdAt])
+  @@map("transportation_vehicle_status_history")
+}
+
+model TransportationVehicleDocument {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  vehicleId      String    @map("vehicle_id")
+  attachmentId   String    @map("attachment_id")
+  documentType   String    @map("document_type")
+  expiresAt      DateTime? @map("expires_at")
+  notes          String?
+  uploadedBy     String    @map("uploaded_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  vehicle      TransportationVehicle @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment            @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, vehicleId, attachmentId])
+  @@index([organizationId, vehicleId, documentType])
+  @@map("transportation_vehicle_documents")
+}
+
+model TransportationVehicleMaintenance {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  vehicleId           String    @map("vehicle_id")
+  maintenanceType     String    @map("maintenance_type")
+  status              String    @default("COMPLETED")
+  maintenanceDate     DateTime  @map("maintenance_date")
+  mileage             Int?
+  costMinor           Int?      @map("cost_minor")
+  currencyCode        String?   @map("currency_code")
+  serviceProvider     String?   @map("service_provider")
+  nextMaintenanceDate DateTime? @map("next_maintenance_date")
+  unavailableFrom     DateTime? @map("unavailable_from")
+  unavailableTo       DateTime? @map("unavailable_to")
+  notes               String?
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  vehicle      TransportationVehicle @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId, vehicleId, maintenanceDate])
+  @@index([organizationId, branchId, status])
+  @@map("transportation_vehicle_maintenance")
+}
+
+model TransportationStaff {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  branchId          String    @map("branch_id")
+  userId            String    @map("user_id")
+  staffType         String    @map("staff_type")
+  employeeReference String?   @map("employee_reference")
+  licenseNumber     String?   @map("license_number")
+  licenseClass      String?   @map("license_class")
+  licenseExpiry     DateTime? @map("license_expiry")
+  contactPhone      String?   @map("contact_phone")
+  status            String    @default("ACTIVE")
+  notes             String?
+  createdBy         String    @map("created_by")
+  updatedBy         String?   @map("updated_by")
+
+  organization       Organization                           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch                                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user               User                                   @relation("TransportationStaffUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  vehicleAssignments TransportationStaffVehicleAssignment[]
+  routesAsDriver     TransportationRoute[]                  @relation("RouteDefaultDriver")
+  routesAsSupervisor TransportationRoute[]                  @relation("RouteDefaultSupervisor")
+  tripsAsDriver      TransportationTrip[]                   @relation("TripDriver")
+  tripsAsSupervisor  TransportationTrip[]                   @relation("TripSupervisor")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId, staffType])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, staffType, status])
+  @@map("transportation_staff")
+}
+
+model TransportationStaffVehicleAssignment {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  staffId        String    @map("staff_id")
+  vehicleId      String    @map("vehicle_id")
+  assignedFrom   DateTime  @map("assigned_from")
+  assignedTo     DateTime? @map("assigned_to")
+  reason         String?
+  assignedBy     String    @map("assigned_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  staff        TransportationStaff   @relation(fields: [organizationId, staffId], references: [organizationId, id], onDelete: Restrict)
+  vehicle      TransportationVehicle @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, staffId, assignedFrom])
+  @@index([organizationId, vehicleId, assignedFrom])
+  @@map("transportation_staff_vehicle_assignments")
+}
+
+model TransportationRoute {
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  branchId            String  @map("branch_id")
+  academicYearId      String  @map("academic_year_id")
+  code                String
+  nameEn              String  @map("name_en")
+  nameAr              String  @map("name_ar")
+  direction           String  @default("BOTH")
+  operatingDays       String  @default("1,2,3,4,5") @map("operating_days")
+  status              String  @default("ACTIVE")
+  defaultVehicleId    String? @map("default_vehicle_id")
+  defaultDriverId     String? @map("default_driver_id")
+  defaultSupervisorId String? @map("default_supervisor_id")
+  notes               String?
+  createdBy           String  @map("created_by")
+  updatedBy           String? @map("updated_by")
+
+  organization      Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch                       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear      AcademicYear                 @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  defaultVehicle    TransportationVehicle?       @relation("RouteDefaultVehicle", fields: [organizationId, defaultVehicleId], references: [organizationId, id], onDelete: Restrict)
+  defaultDriver     TransportationStaff?         @relation("RouteDefaultDriver", fields: [organizationId, defaultDriverId], references: [organizationId, id], onDelete: Restrict)
+  defaultSupervisor TransportationStaff?         @relation("RouteDefaultSupervisor", fields: [organizationId, defaultSupervisorId], references: [organizationId, id], onDelete: Restrict)
+  stops             TransportationStop[]
+  subscriptions     TransportationSubscription[]
+  trips             TransportationTrip[]
+  feeRules          TransportationFeeRule[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, academicYearId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("transportation_routes")
+}
+
+model TransportationStop {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  routeId        String  @map("route_id")
+  sequence       Int
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  addressEn      String? @map("address_en")
+  addressAr      String? @map("address_ar")
+  expectedTime   String  @map("expected_time")
+  latitude       String?
+  longitude      String?
+  isActive       Boolean @default(true) @map("is_active")
+  notes          String?
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization         Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  route                TransportationRoute           @relation(fields: [organizationId, routeId], references: [organizationId, id], onDelete: Restrict)
+  pickupSubscriptions  TransportationSubscription[]  @relation("SubscriptionPickupStop")
+  dropoffSubscriptions TransportationSubscription[]  @relation("SubscriptionDropoffStop")
+  tripStops            TransportationTripStop[]
+  pickupTripStudents   TransportationTripStudent[]   @relation("TripStudentPickupStop")
+  dropoffTripStudents  TransportationTripStudent[]   @relation("TripStudentDropoffStop")
+  movementEvents       TransportationMovementEvent[]
+  incidents            TransportationIncident[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, routeId, sequence])
+  @@unique([organizationId, id])
+  @@index([organizationId, routeId, isActive])
+  @@map("transportation_stops")
+}
+
+model TransportationSubscription {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  studentId          String    @map("student_id")
+  academicYearId     String    @map("academic_year_id")
+  routeId            String    @map("route_id")
+  pickupStopId       String    @map("pickup_stop_id")
+  dropoffStopId      String    @map("dropoff_stop_id")
+  servicePeriod      String    @map("service_period")
+  startDate          DateTime  @map("start_date")
+  endDate            DateTime  @map("end_date")
+  status             String    @default("PENDING_APPROVAL")
+  approvedBy         String?   @map("approved_by")
+  approvedAt         DateTime? @map("approved_at")
+  suspensionReason   String?   @map("suspension_reason")
+  cancellationReason String?   @map("cancellation_reason")
+  exceptionReason    String?   @map("exception_reason")
+  notes              String?
+  version            Int       @default(1)
+  createdBy          String    @map("created_by")
+  updatedBy          String?   @map("updated_by")
+
+  organization Organization                        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  student      Student                             @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear                        @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  route        TransportationRoute                 @relation(fields: [organizationId, routeId], references: [organizationId, id], onDelete: Restrict)
+  pickupStop   TransportationStop                  @relation("SubscriptionPickupStop", fields: [organizationId, pickupStopId], references: [organizationId, id], onDelete: Restrict)
+  dropoffStop  TransportationStop                  @relation("SubscriptionDropoffStop", fields: [organizationId, dropoffStopId], references: [organizationId, id], onDelete: Restrict)
+  history      TransportationSubscriptionHistory[]
+  tripStudents TransportationTripStudent[]
+  incidents    TransportationIncident[]
+  charges      TransportationCharge[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, studentId, status])
+  @@index([organizationId, routeId, status, startDate, endDate])
+  @@index([organizationId, academicYearId, status])
+  @@map("transportation_subscriptions")
+}
+
+model TransportationSubscriptionHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  subscriptionId String  @map("subscription_id")
+  action         String
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
+  details        String?
+  changedBy      String  @map("changed_by")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  subscription TransportationSubscription @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, subscriptionId, createdAt])
+  @@map("transportation_subscription_history")
+}
+
+model TransportationTrip {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  routeId            String    @map("route_id")
+  academicYearId     String    @map("academic_year_id")
+  serviceDate        DateTime  @map("service_date")
+  servicePeriod      String    @map("service_period")
+  vehicleId          String    @map("vehicle_id")
+  driverId           String?   @map("driver_id")
+  supervisorId       String?   @map("supervisor_id")
+  scheduledStart     DateTime  @map("scheduled_start")
+  scheduledEnd       DateTime  @map("scheduled_end")
+  actualStart        DateTime? @map("actual_start")
+  actualEnd          DateTime? @map("actual_end")
+  status             String    @default("PLANNED")
+  notes              String?
+  cancellationReason String?   @map("cancellation_reason")
+  version            Int       @default(1)
+  createdBy          String    @map("created_by")
+  updatedBy          String?   @map("updated_by")
+
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  route          TransportationRoute           @relation(fields: [organizationId, routeId], references: [organizationId, id], onDelete: Restrict)
+  academicYear   AcademicYear                  @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  vehicle        TransportationVehicle         @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+  driver         TransportationStaff?          @relation("TripDriver", fields: [organizationId, driverId], references: [organizationId, id], onDelete: Restrict)
+  supervisor     TransportationStaff?          @relation("TripSupervisor", fields: [organizationId, supervisorId], references: [organizationId, id], onDelete: Restrict)
+  stops          TransportationTripStop[]
+  students       TransportationTripStudent[]
+  movementEvents TransportationMovementEvent[]
+  incidents      TransportationIncident[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, routeId, serviceDate, servicePeriod])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, serviceDate, status])
+  @@index([organizationId, vehicleId, serviceDate])
+  @@map("transportation_trips")
+}
+
+model TransportationTripStop {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  tripId         String  @map("trip_id")
+  stopId         String? @map("stop_id")
+  sequence       Int
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  addressEn      String? @map("address_en")
+  addressAr      String? @map("address_ar")
+  expectedTime   String  @map("expected_time")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  trip         TransportationTrip  @relation(fields: [organizationId, tripId], references: [organizationId, id], onDelete: Restrict)
+  stop         TransportationStop? @relation(fields: [organizationId, stopId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, tripId, sequence])
+  @@index([organizationId, tripId])
+  @@map("transportation_trip_stops")
+}
+
+model TransportationTripStudent {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  tripId         String    @map("trip_id")
+  studentId      String    @map("student_id")
+  subscriptionId String    @map("subscription_id")
+  pickupStopId   String?   @map("pickup_stop_id")
+  dropoffStopId  String?   @map("dropoff_stop_id")
+  status         String    @default("EXPECTED")
+  boardedAt      DateTime? @map("boarded_at")
+  droppedOffAt   DateTime? @map("dropped_off_at")
+  notes          String?
+  version        Int       @default(1)
+
+  organization   Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  trip           TransportationTrip            @relation(fields: [organizationId, tripId], references: [organizationId, id], onDelete: Restrict)
+  student        Student                       @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  subscription   TransportationSubscription    @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Restrict)
+  pickupStop     TransportationStop?           @relation("TripStudentPickupStop", fields: [organizationId, pickupStopId], references: [organizationId, id], onDelete: Restrict)
+  dropoffStop    TransportationStop?           @relation("TripStudentDropoffStop", fields: [organizationId, dropoffStopId], references: [organizationId, id], onDelete: Restrict)
+  movementEvents TransportationMovementEvent[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, tripId, studentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, tripId, status])
+  @@index([organizationId, studentId])
+  @@map("transportation_trip_students")
+}
+
+model TransportationMovementEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  tripId         String   @map("trip_id")
+  tripStudentId  String   @map("trip_student_id")
+  eventType      String   @map("event_type")
+  eventAt        DateTime @map("event_at")
+  stopId         String?  @map("stop_id")
+  recordedBy     String   @map("recorded_by")
+  notes          String?
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                    @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  trip         TransportationTrip        @relation(fields: [organizationId, tripId], references: [organizationId, id], onDelete: Restrict)
+  tripStudent  TransportationTripStudent @relation(fields: [organizationId, tripStudentId], references: [organizationId, id], onDelete: Restrict)
+  stop         TransportationStop?       @relation(fields: [organizationId, stopId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, tripId, eventAt])
+  @@index([organizationId, tripStudentId, eventAt])
+  @@map("transportation_movement_events")
+}
+
+model TransportationIncident {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  reference      String
+  tripId         String?   @map("trip_id")
+  studentId      String?   @map("student_id")
+  subscriptionId String?   @map("subscription_id")
+  type           String
+  severity       String    @default("MEDIUM")
+  occurredAt     DateTime  @map("occurred_at")
+  description    String
+  actionTaken    String?   @map("action_taken")
+  status         String    @default("OPEN")
+  resolution     String?
+  reportedBy     String    @map("reported_by")
+  reviewerId     String?   @map("reviewer_id")
+  resolvedAt     DateTime? @map("resolved_at")
+  version        Int       @default(1)
+
+  organization Organization                    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  trip         TransportationTrip?             @relation(fields: [organizationId, tripId], references: [organizationId, id], onDelete: Restrict)
+  student      Student?                        @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  subscription TransportationSubscription?     @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Restrict)
+  history      TransportationIncidentHistory[]
+
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
+  transportationStop   TransportationStop? @relation(fields: [transportationStopId], references: [id])
+  transportationStopId String?
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, occurredAt])
+  @@index([organizationId, tripId])
+  @@index([organizationId, studentId])
+  @@map("transportation_incidents")
+}
+
+model TransportationIncidentHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  incidentId     String  @map("incident_id")
+  action         String
+  details        String?
+  changedBy      String  @map("changed_by")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  incident     TransportationIncident @relation(fields: [organizationId, incidentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, incidentId, createdAt])
+  @@map("transportation_incident_history")
+}
+
+model TransportationFeeRule {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  academicYearId String    @map("academic_year_id")
+  routeId        String?   @map("route_id")
+  servicePeriod  String    @map("service_period")
+  billingCycle   String    @map("billing_cycle")
+  amountMinor    Int       @map("amount_minor")
+  currencyCode   String    @map("currency_code")
+  descriptionEn  String?   @map("description_en")
+  descriptionAr  String?   @map("description_ar")
+  isActive       Boolean   @default(true) @map("is_active")
+  effectiveFrom  DateTime? @map("effective_from")
+  effectiveTo    DateTime? @map("effective_to")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear AcademicYear         @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  route        TransportationRoute? @relation(fields: [organizationId, routeId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId, branchId, academicYearId, isActive])
+  @@map("transportation_fee_rules")
+}
+
+model TransportationCharge {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  subscriptionId  String    @map("subscription_id")
+  periodKey       String    @map("period_key")
+  billingCycle    String    @map("billing_cycle")
+  amountMinor     Int       @map("amount_minor")
+  currencyCode    String    @map("currency_code")
+  status          String    @default("PENDING_APPROVAL")
+  invoiceId       String?   @map("invoice_id")
+  approvedBy      String?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  rejectionReason String?   @map("rejection_reason")
+  createdBy       String    @map("created_by")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  subscription TransportationSubscription @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Restrict)
+  invoice      Invoice?                   @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, subscriptionId, periodKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@map("transportation_charges")
 }

@@ -11,6 +11,7 @@ export function AdminNav({
   examLabels,
   financeLabels,
   libraryLabels,
+  transportationLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -54,6 +55,7 @@ export function AdminNav({
   canViewFinanceReports,
   canViewStudentFinance,
   canViewLibrary,
+  canViewTransportation,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
@@ -64,6 +66,7 @@ export function AdminNav({
   examLabels: Dictionary['admin']['exams'];
   financeLabels: Dictionary['admin']['finance'];
   libraryLabels: Dictionary['admin']['library'];
+  transportationLabels: Dictionary['admin']['transportation'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -107,6 +110,7 @@ export function AdminNav({
   canViewFinanceReports: boolean;
   canViewStudentFinance: boolean;
   canViewLibrary: boolean;
+  canViewTransportation: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -190,6 +194,9 @@ export function AdminNav({
       : []),
     ...(canViewLibrary
       ? [{ href: `/${locale}/admin/library`, label: libraryLabels.nav.overview }]
+      : []),
+    ...(canViewTransportation
+      ? [{ href: `/${locale}/admin/transportation`, label: transportationLabels.nav.dashboard }]
       : []),
     ...(canManageFinanceSettings
       ? [{ href: `/${locale}/admin/finance/settings`, label: financeLabels.nav.settings }]

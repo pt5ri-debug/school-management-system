@@ -1,3 +1,4 @@
+import { transportationEn } from './transportation';
 import { libraryEn } from './library';
 
 export const en = {
@@ -1107,6 +1108,7 @@ export const en = {
       },
     },
     library: libraryEn,
+    transportation: transportationEn,
     attendance: {
       nav: {
         overview: 'Attendance',
