@@ -249,26 +249,37 @@ Explicitly not delivered:
 - Rubrics, competency frameworks, or period/timetable integration.
 - Offline synchronization or automatic cloud mirroring.
 
-## Phase 5 — Finance and accounting foundation
+## Phase 5 — Finance and accounting foundation (Task 014, implemented)
 
-**Goal:** fees, payments, and accounting configuration with exact money handling.
+**Goal:** fees, payments, and currency-safe finance operations with exact money handling.
 
-Candidate scope:
+Implemented:
 
-- Chart of accounts and accounting policy (approved, not invented).
-- Fee structures, invoices, payments, discounts, refunds.
-- Integer minor units or exact decimal strategy; no floating point.
-- Immutable exchange-rate snapshots on every foreign-currency transaction.
-- Currency precision and rounding policy by transaction type.
-- Receipts, statements, reconciliation, and audit.
-- Role separation for cashiers, accountants, and administrators.
+- Fee categories, fee items, payment methods, fee structures, and student fee assignments.
+- Invoices, invoice lines, installments, payments, allocations, advances, and payment reversal.
+- Discounts, refunds, invoice adjustments, and cashier sessions with approval workflows.
+- Branch finance settings, academic-year finance configuration, document numbering, and audit
+  events.
+- Finance reports, CSV export, print templates, and read-only parent/student portal views.
+- Integer minor units, organization base currency, exact exchange-rate snapshots, and deterministic
+  rounding.
+- Append-only database triggers and service-level status-transition validation.
 
-Exit criteria:
+Explicitly not implemented:
 
-- Monetary calculations and rounding are tested with exact expected values.
-- Historical transactions reproduce their original exchange-rate snapshots.
-- Financial audit trail is complete and access-controlled.
-- Accounting/tax rules are approved by the school's accountant/jurisdiction.
+- Chart of accounts, journals, ledgers, trial balance, tax, payroll, or statutory reports.
+- Cross-currency settlement between a payment and an invoice.
+- Automatic exchange-rate feeds, payment gateways, bank reconciliation, or cheque clearing.
+- Accounting, tax, and refund policy rules. These require school/accountant approval.
+- Cloud/local synchronization or offline-first operation.
+
+Exit criteria met for the operational scope:
+
+- Monetary calculations and rounding are covered by unit tests.
+- A finance workflow test covers invoice generation, issue, payment allocation, idempotency,
+  reversal, and duplicate-invoice prevention.
+- Historical transactions retain their exchange-rate snapshot.
+- Financial audit events and access controls are implemented.
 
 ## Phase 6 — Portals and notifications
 

@@ -23,7 +23,7 @@ function migrationSql(name: string): string {
 }
 
 describe('migration safety', () => {
-  it('preserves existing rows while applying the Task 006 migration', async () => {
+  it('preserves existing rows while applying all later migrations', async () => {
     const directory = await fsp.mkdtemp(path.join(os.tmpdir(), 'sms-migration-safety-'));
     tempDirectories.push(directory);
     const databasePath = path.join(directory, 'school.db');
@@ -75,5 +75,5 @@ describe('migration safety', () => {
     expect(db.pragma('foreign_key_check')).toEqual([]);
     expect(db.pragma('integrity_check', { simple: true })).toBe('ok');
     db.close();
-  });
+  }, 15_000);
 });

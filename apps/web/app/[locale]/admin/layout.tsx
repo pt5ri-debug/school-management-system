@@ -62,6 +62,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         affairsLabels={dictionary.admin.studentAffairs}
         attendanceLabels={dictionary.admin.attendance}
         examLabels={dictionary.admin.exams}
+        financeLabels={dictionary.admin.finance}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -109,6 +110,27 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canViewExamResults={hasPermission(context, 'exam.result.view')}
         canViewExamReports={hasPermission(context, 'exam.report.view')}
         canManageExamSettings={hasPermission(context, 'exam.settings.manage')}
+        canViewFinance={hasAnyPermission(context, [
+          'finance.dashboard.view',
+          'finance.invoice.view',
+          'finance.payment.view',
+          'finance.report.view',
+        ])}
+        canManageFinanceSettings={hasPermission(context, 'finance.settings.manage')}
+        canManageFinanceCatalog={hasAnyPermission(context, [
+          'finance.fee_category.manage',
+          'finance.fee_item.manage',
+          'finance.payment_method.manage',
+        ])}
+        canViewFeeStructures={hasPermission(context, 'finance.fee_structure.manage')}
+        canViewInvoices={hasPermission(context, 'finance.invoice.view')}
+        canViewPayments={hasPermission(context, 'finance.payment.view')}
+        canViewDiscounts={hasPermission(context, 'finance.discount.view')}
+        canViewRefunds={hasPermission(context, 'finance.refund.view')}
+        canViewAdjustments={hasPermission(context, 'finance.adjustment.view')}
+        canViewCashier={hasPermission(context, 'finance.cashier.manage')}
+        canViewFinanceReports={hasPermission(context, 'finance.report.view')}
+        canViewStudentFinance={hasPermission(context, 'finance.account.view')}
       />
       {children}
     </section>
