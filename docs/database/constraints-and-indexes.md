@@ -227,6 +227,28 @@ points, zero, and values longer than 40 characters. The application still must:
 - Marks are written only while the exam is `DRAFT`; the service enforces the lifecycle and
   optimistic version check. Cross-branch access is enforced in application code.
 
+## 10.5 Task 013 lifecycle constraints
+
+- `exam_periods` is unique per organization, branch, academic year, and code. A CHECK limits status
+  to `DRAFT`, `PUBLISHED`, or `CANCELLED` and requires a cancel reason when cancelled.
+- `assessment_categories` is unique per organization code/name. It is soft-deactivated, not deleted.
+- `exam_mark_registers` is unique per organization and exam subject. Counts are non-negative and
+  entered count cannot exceed expected count. A CHECK limits status to `DRAFT`, `SUBMITTED`,
+  `APPROVED`, `RETURNED`, or `LOCKED`.
+- `exam_subject_teachers` is unique per exam subject and user. Assignment is optional; when any row
+  exists, non-admin mark entry is limited to assigned teachers in application code.
+- `exam_makeups` has one row per original mark. A makeup mark is unique. The original mark is never
+  overwritten. Status is `REQUESTED`, `APPROVED`, `SCHEDULED`, `COMPLETED`, or `CANCELLED`.
+- `result_batches` is unique per organization, section, academic year, term, and code. Status is
+  `CALCULATED`, `APPROVED`, `PUBLISHED`, `LOCKED`, or `REVOKED`. Supersession links are nullable and
+  point to another batch in the same organization.
+- `result_batch_students` and `result_batch_subjects` are unique per batch/student and
+  batch/student/subject. Totals are integer hundredths; percentages are basis points. Published
+  batches are read-only in application code.
+- Application code enforces register state transitions, approved-only result calculation, weight
+  totals of 10000 basis points, self-approval restrictions, and branch isolation. Database triggers
+  do not implement the permission matrix.
+
 ## 11. What is not enforced
 
 - Cross-branch authorization roles are enforced in application code plus composite foreign keys;

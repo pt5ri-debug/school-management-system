@@ -263,27 +263,38 @@ configuration only; no monetary transaction is stored in Phase 1b.
 
 ## 11.5 Task 013 examination tables
 
-| Table                 | Key columns                                                                                                                                                                                                                   |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `subjects`            | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                              |
-| `grading_scales`      | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                              |
-| `grading_scale_bands` | `organization_id`, `grading_scale_id`, `label_en`, `label_ar`, `min_basis_points`, `max_basis_points`, `display_order`; range 0–10000 and `min <= max`.                                                                       |
-| `exams`               | `organization_id`, `branch_id`, `academic_year_id`, `section_id`, optional `term_id`/`grading_scale_id`, `code`, names, `assessment_type`, `exam_date`, `status`, `version`, actor/timestamp fields, `reopen_reason`.         |
-| `exam_subjects`       | `organization_id`, `exam_id`, `subject_id`, `max_mark_centi`, optional `pass_mark_centi`, `display_order`; unique per exam/subject.                                                                                           |
-| `exam_marks`          | `organization_id`, `branch_id`, `exam_id`, `exam_subject_id`, `student_id`, `enrollment_id`, optional `score_centi`, `is_absent`, optional `remarks`, `version`, `entered_by`, `updated_by`; unique per exam subject/student. |
-| `exam_mark_history`   | `organization_id`, `exam_mark_id`, `change_type`, from/to score, from/to absence, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                   |
-| `exam_status_history` | `organization_id`, `exam_id`, optional `from_status`, `to_status`, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                                  |
+| Table                   | Key columns                                                                                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subjects`              | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                                              |
+| `grading_scales`        | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                                              |
+| `grading_scale_bands`   | `organization_id`, `grading_scale_id`, `label_en`, `label_ar`, `min_basis_points`, `max_basis_points`, `display_order`; range 0–10000 and `min <= max`.                                                                                       |
+| `exams`                 | `organization_id`, `branch_id`, `academic_year_id`, `section_id`, optional `term_id`/`grading_scale_id`, `code`, names, `assessment_type`, `exam_date`, `status`, `version`, actor/timestamp fields, `reopen_reason`.                         |
+| `exam_subjects`         | `organization_id`, `exam_id`, `subject_id`, `max_mark_centi`, optional `pass_mark_centi`, `display_order`; unique per exam/subject.                                                                                                           |
+| `exam_marks`            | `organization_id`, `branch_id`, `exam_id`, `exam_subject_id`, `student_id`, `enrollment_id`, optional `score_centi`, `is_absent`, optional `remarks`, `version`, `entered_by`, `updated_by`; unique per exam subject/student.                 |
+| `exam_mark_history`     | `organization_id`, `exam_mark_id`, `change_type`, from/to score, from/to absence, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                                   |
+| `exam_status_history`   | `organization_id`, `exam_id`, optional `from_status`, `to_status`, optional `reason`, `actor_id`, `created_at`; append-only.                                                                                                                  |
+| `assessment_categories` | `organization_id`, `code`, `name_en`, `name_ar`, `is_active`; unique per organization code/name.                                                                                                                                              |
+| `exam_periods`          | `organization_id`, `branch_id`, `academic_year_id`, optional `term_id`, `code`, names, `starts_on`, `ends_on`, `status`, `version`, actor/timestamp fields, `cancel_reason`; unique per branch/year/code.                                     |
+| `exam_mark_registers`   | `organization_id`, `branch_id`, `exam_id`, `exam_subject_id`, `status`, `version`, expected/entered counts, submit/review/approve/return/lock actors and timestamps, `review_reason`; unique per exam subject.                                |
+| `exam_subject_teachers` | `organization_id`, `exam_subject_id`, `user_id`, `assigned_by`; unique per exam subject/user.                                                                                                                                                 |
+| `exam_makeups`          | `organization_id`, `branch_id`, `original_mark_id`, `student_id`, `exam_id`, `exam_subject_id`, optional makeup exam/mark, `status`, `reason`, `include_in_result`, decision/completion actors and timestamps.                                |
+| `result_batches`        | `organization_id`, `branch_id`, `academic_year_id`, optional `term_id`/`exam_period_id`/`grading_scale_id`, `section_id`, `code`, names, `status`, `version`, `subject_weighting`, lifecycle actors/timestamps, `reason`, supersession links. |
+| `result_batch_students` | `organization_id`, `batch_id`, `student_id`, exact totals, percentage basis points, grade labels, pass/fail, missing/absent counts, `calculation_json`.                                                                                       |
+| `result_batch_subjects` | `organization_id`, `batch_id`, `student_id`, `subject_id`, exact totals, weighted percentage basis points, grade labels, pass/fail, missing/absent counts, `calculation_json`.                                                                |
 
-Marks are integer hundredths (`score_centi`, `max_mark_centi`, `pass_mark_centi`), never floating
+`exams` also carries `period_id`, `assessment_category_id`, `start_time`, `duration_minutes`,
+`room_id`, `term_exception_reason`, `is_cancelled`, and `is_makeup`. `exam_marks` also carries
+`exam_status` and `excuse_id`. Marks are integer hundredths (`score_centi`, `max_mark_centi`, `pass_mark_centi`), never floating
 point. Exam status is `DRAFT`, `PUBLISHED`, or `CLOSED`; bands are percentages in basis points. The
-configured pass mark is a comparison value only. No official pass/fail, promotion, report-card, or
-transcript rule is stored.
+configured pass mark is a comparison value only. Result batches store a calculated pass/fail
+comparison when a grading scale is supplied, but no official promotion, retention, rank, report-card,
+or transcript rule is stored.
 
 ## 12. Deferred data
 
 The following have no production tables yet: invoices, payments, allocations, report-card
 snapshots, transcripts, payroll, and backup logs. Tasks 010–013 provide administrative student,
-guardian, document, enrollment, attendance, examination, and mark records; they do not provide
-parent/student portal access. Official pass/fail, promotion, retention, rank, and transcript rules
-remain deferred decisions. See [schema-overview.md](schema-overview.md) for the deferred list and
+guardian, document, enrollment, attendance, examination, and mark records plus a read-only
+parent/student view of published result batches. They do not provide a general parent/student portal.
+Official pass/fail, promotion, retention, rank, and transcript rules remain deferred decisions. See [schema-overview.md](schema-overview.md) for the deferred list and
 phases.

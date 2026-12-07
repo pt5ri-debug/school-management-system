@@ -96,6 +96,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canViewAttendanceReports={hasPermission(context, 'attendance.report.view')}
         canManageAttendanceSettings={hasPermission(context, 'attendance.settings.manage')}
         canViewExams={hasPermission(context, 'exam.view')}
+        canViewExamPeriods={hasPermission(context, 'exam.view')}
+        canViewExamCategories={hasPermission(context, 'exam.view')}
+        canViewExamSchedules={hasPermission(context, 'exam.view')}
+        canViewExamRegisters={hasPermission(context, 'exam.view')}
+        canViewExamMakeups={hasPermission(context, 'exam.makeup.manage')}
+        canViewExamResults={hasPermission(context, 'exam.result.view')}
+        canViewExamReports={hasPermission(context, 'exam.report.view')}
         canManageExamSettings={hasPermission(context, 'exam.settings.manage')}
       />
       {children}

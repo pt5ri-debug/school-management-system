@@ -13,6 +13,7 @@ export type AcademicFormField = {
   max?: number;
   options?: Array<{ value: string; label: string }>;
   hint?: string;
+  initial?: unknown;
 };
 
 export type AcademicFormLabels = {
@@ -36,7 +37,7 @@ function initialValue(
 
 export function AcademicForm({
   endpoint,
-  method,
+  method = 'POST',
   csrfToken,
   fields,
   initial,
@@ -45,19 +46,22 @@ export function AcademicForm({
   onDoneHref,
 }: {
   endpoint: string;
-  method: 'POST' | 'PATCH' | 'PUT';
+  method?: 'POST' | 'PATCH' | 'PUT';
   csrfToken: string | null;
   fields: AcademicFormField[];
   initial?: Record<string, unknown> | object;
   labels: AcademicFormLabels;
-  submitLabel: string;
+  submitLabel?: string;
   onDoneHref?: string;
 }) {
   const router = useRouter();
   const initialRecord = initial as Record<string, unknown> | undefined;
   const [values, setValues] = useState<Record<string, string | boolean | string[]>>(() =>
     Object.fromEntries(
-      fields.map((field) => [field.name, initialValue(initialRecord?.[field.name], field.type)]),
+      fields.map((field) => [
+        field.name,
+        initialValue(initialRecord?.[field.name] ?? field.initial, field.type),
+      ]),
     ),
   );
   const [message, setMessage] = useState<string | null>(null);

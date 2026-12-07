@@ -38,6 +38,7 @@ model Organization {
   baseCurrencyCode  String  @map("base_currency_code")
   currencyPrecision Int     @default(2) @map("currency_precision")
   roundingMode      String  @default("half_up") @map("rounding_mode")
+  markPrecision     Int     @default(2) @map("mark_precision")
   isActive          Boolean @default(true) @map("is_active")
 
   baseCurrency                         Currency                              @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
@@ -2021,27 +2022,38 @@ model GradingScaleBand {
 
 /// One assessment for one section. Status lifecycle is DRAFT -> PUBLISHED -> CLOSED.
 model Exam {
-  id             String    @id @default(uuid())
-  organizationId String    @map("organization_id")
-  branchId       String    @map("branch_id")
-  academicYearId String    @map("academic_year_id")
-  sectionId      String    @map("section_id")
-  termId         String?   @map("term_id")
-  gradingScaleId String?   @map("grading_scale_id")
-  code           String
-  nameEn         String    @map("name_en")
-  nameAr         String    @map("name_ar")
-  assessmentType String    @map("assessment_type")
-  examDate       DateTime  @map("exam_date")
-  status         String    @default("DRAFT")
-  version        Int       @default(1)
-  createdBy      String    @map("created_by")
-  updatedBy      String?   @map("updated_by")
-  publishedBy    String?   @map("published_by")
-  publishedAt    DateTime? @map("published_at")
-  closedBy       String?   @map("closed_by")
-  closedAt       DateTime? @map("closed_at")
-  reopenReason   String?   @map("reopen_reason")
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  academicYearId       String    @map("academic_year_id")
+  sectionId            String    @map("section_id")
+  termId               String?   @map("term_id")
+  gradingScaleId       String?   @map("grading_scale_id")
+  code                 String
+  nameEn               String    @map("name_en")
+  nameAr               String    @map("name_ar")
+  assessmentType       String    @map("assessment_type")
+  periodId             String?   @map("period_id")
+  assessmentCategoryId String?   @map("assessment_category_id")
+  examDate             DateTime  @map("exam_date")
+  startTime            String?   @map("start_time")
+  durationMinutes      Int?      @map("duration_minutes")
+  roomId               String?   @map("room_id")
+  termExceptionReason  String?   @map("term_exception_reason")
+  isCancelled          Boolean   @default(false) @map("is_cancelled")
+  isMakeup             Boolean   @default(false) @map("is_makeup")
+  cancelledBy          String?   @map("cancelled_by")
+  cancelledAt          DateTime? @map("cancelled_at")
+  cancelReason         String?   @map("cancel_reason")
+  status               String    @default("DRAFT")
+  version              Int       @default(1)
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+  publishedBy          String?   @map("published_by")
+  publishedAt          DateTime? @map("published_at")
+  closedBy             String?   @map("closed_by")
+  closedAt             DateTime? @map("closed_at")
+  reopenReason         String?   @map("reopen_reason")
 
   organization  Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch        Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -2067,13 +2079,14 @@ model Exam {
 
 /// Subject offering inside an exam. Marks are stored as integer hundredths, never floats.
 model ExamSubject {
-  id             String @id @default(uuid())
-  organizationId String @map("organization_id")
-  examId         String @map("exam_id")
-  subjectId      String @map("subject_id")
-  maxMarkCenti   Int    @map("max_mark_centi")
-  passMarkCenti  Int?   @map("pass_mark_centi")
-  displayOrder   Int    @default(0) @map("display_order")
+  id                String @id @default(uuid())
+  organizationId    String @map("organization_id")
+  examId            String @map("exam_id")
+  subjectId         String @map("subject_id")
+  maxMarkCenti      Int    @map("max_mark_centi")
+  passMarkCenti     Int?   @map("pass_mark_centi")
+  weightBasisPoints Int?   @map("weight_basis_points")
+  displayOrder      Int    @default(0) @map("display_order")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   exam         Exam         @relation(fields: [organizationId, examId], references: [organizationId, id], onDelete: Cascade)
@@ -2100,6 +2113,8 @@ model ExamMark {
   enrollmentId   String  @map("enrollment_id")
   scoreCenti     Int?    @map("score_centi")
   isAbsent       Boolean @default(false) @map("is_absent")
+  examStatus     String  @default("NOT_ENTERED") @map("exam_status")
+  excuseId       String? @map("excuse_id")
   remarks        String?
   version        Int     @default(1)
   enteredBy      String  @map("entered_by")
@@ -2135,6 +2150,10 @@ model ExamMarkHistory {
   toScoreCenti   Int?     @map("to_score_centi")
   fromIsAbsent   Boolean? @map("from_is_absent")
   toIsAbsent     Boolean? @map("to_is_absent")
+  fromExamStatus String?  @map("from_exam_status")
+  toExamStatus   String?  @map("to_exam_status")
+  fromExcuseId   String?  @map("from_excuse_id")
+  toExcuseId     String?  @map("to_excuse_id")
   reason         String?
   actorId        String   @map("actor_id")
 
@@ -2164,4 +2183,231 @@ model ExamStatusHistory {
 
   @@index([organizationId, examId, createdAt])
   @@map("exam_status_history")
+}
+
+/// Configurable assessment category such as classwork, homework, midterm, or final.
+model AssessmentCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  isActive       Boolean @default(true) @map("is_active")
+  displayOrder   Int     @default(0) @map("display_order")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, nameEn])
+  @@unique([organizationId, nameAr])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, displayOrder])
+  @@map("assessment_categories")
+}
+
+/// Examination period or assessment window for one branch and academic year.
+model ExamPeriod {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  academicYearId String    @map("academic_year_id")
+  termId         String?   @map("term_id")
+  code           String
+  nameEn         String    @map("name_en")
+  nameAr         String    @map("name_ar")
+  startsOn       DateTime  @map("starts_on")
+  endsOn         DateTime  @map("ends_on")
+  status         String    @default("DRAFT")
+  version        Int       @default(1)
+  publishedBy    String?   @map("published_by")
+  publishedAt    DateTime? @map("published_at")
+  cancelledBy    String?   @map("cancelled_by")
+  cancelledAt    DateTime? @map("cancelled_at")
+  cancelReason   String?   @map("cancel_reason")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, academicYearId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, academicYearId, status])
+  @@index([organizationId, branchId, startsOn, endsOn])
+  @@map("exam_periods")
+}
+
+/// Marks register for one exam subject. It is the submission, review, approval, and locking unit.
+model ExamMarkRegister {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  examId         String    @map("exam_id")
+  examSubjectId  String    @map("exam_subject_id")
+  status         String    @default("DRAFT")
+  version        Int       @default(1)
+  expectedCount  Int       @default(0) @map("expected_count")
+  enteredCount   Int       @default(0) @map("entered_count")
+  submittedBy    String?   @map("submitted_by")
+  submittedAt    DateTime? @map("submitted_at")
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  returnedBy     String?   @map("returned_by")
+  returnedAt     DateTime? @map("returned_at")
+  reviewReason   String?   @map("review_reason")
+  lockedBy       String?   @map("locked_by")
+  lockedAt       DateTime? @map("locked_at")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, examSubjectId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, updatedAt])
+  @@index([organizationId, examId, status])
+  @@map("exam_mark_registers")
+}
+
+/// Optional teacher assignment for one exam subject. When any assignments exist, non-admin
+/// mark entry is limited to assigned teachers.
+model ExamSubjectTeacher {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  examSubjectId  String @map("exam_subject_id")
+  userId         String @map("user_id")
+  assignedBy     String @map("assigned_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, examSubjectId, userId])
+  @@unique([organizationId, id])
+  @@index([organizationId, userId])
+  @@map("exam_subject_teachers")
+}
+
+/// Makeup examination record. The original mark is never overwritten.
+model ExamMakeup {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  originalMarkId  String    @unique @map("original_mark_id")
+  studentId       String    @map("student_id")
+  examId          String    @map("exam_id")
+  examSubjectId   String    @map("exam_subject_id")
+  makeupExamId    String?   @map("makeup_exam_id")
+  makeupMarkId    String?   @unique @map("makeup_mark_id")
+  status          String    @default("REQUESTED")
+  reason          String
+  includeInResult Boolean   @default(false) @map("include_in_result")
+  decidedBy       String?   @map("decided_by")
+  decidedAt       DateTime? @map("decided_at")
+  completedAt     DateTime? @map("completed_at")
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, createdAt])
+  @@index([organizationId, studentId, createdAt])
+  @@map("exam_makeups")
+}
+
+/// Result batch for a section, academic year, and optional term. Published batches are immutable.
+model ResultBatch {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  academicYearId      String    @map("academic_year_id")
+  termId              String?   @map("term_id")
+  sectionId           String    @map("section_id")
+  examPeriodId        String?   @map("exam_period_id")
+  gradingScaleId      String?   @map("grading_scale_id")
+  code                String
+  nameEn              String    @map("name_en")
+  nameAr              String    @map("name_ar")
+  status              String    @default("DRAFT")
+  version             Int       @default(1)
+  subjectWeighting    String    @default("EQUAL") @map("subject_weighting")
+  calculatedBy        String?   @map("calculated_by")
+  calculatedAt        DateTime? @map("calculated_at")
+  approvedBy          String?   @map("approved_by")
+  approvedAt          DateTime? @map("approved_at")
+  publishedBy         String?   @map("published_by")
+  publishedAt         DateTime? @map("published_at")
+  lockedBy            String?   @map("locked_by")
+  lockedAt            DateTime? @map("locked_at")
+  revokedBy           String?   @map("revoked_by")
+  revokedAt           DateTime? @map("revoked_at")
+  reason              String?
+  supersedesBatchId   String?   @map("supersedes_batch_id")
+  supersededByBatchId String?   @map("superseded_by_batch_id")
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, sectionId, academicYearId, termId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, academicYearId, status])
+  @@index([organizationId, sectionId, termId, status])
+  @@map("result_batches")
+}
+
+/// Per-student summary inside a result batch.
+model ResultBatchStudent {
+  id                    String   @id @default(uuid())
+  organizationId        String   @map("organization_id")
+  batchId               String   @map("batch_id")
+  studentId             String   @map("student_id")
+  totalScoreCenti       Int      @default(0) @map("total_score_centi")
+  totalMaxCenti         Int      @default(0) @map("total_max_centi")
+  percentageBasisPoints Int?     @map("percentage_basis_points")
+  gradeLabelEn          String?  @map("grade_label_en")
+  gradeLabelAr          String?  @map("grade_label_ar")
+  isPass                Boolean? @map("is_pass")
+  missingComponentCount Int      @default(0) @map("missing_component_count")
+  absentComponentCount  Int      @default(0) @map("absent_component_count")
+  calculationJson       String   @map("calculation_json")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, batchId, studentId])
+  @@unique([organizationId, id])
+  @@index([organizationId, studentId, batchId])
+  @@map("result_batch_students")
+}
+
+/// Per-subject result inside a result batch.
+model ResultBatchSubject {
+  id                            String   @id @default(uuid())
+  organizationId                String   @map("organization_id")
+  batchId                       String   @map("batch_id")
+  studentId                     String   @map("student_id")
+  subjectId                     String   @map("subject_id")
+  totalScoreCenti               Int      @default(0) @map("total_score_centi")
+  totalMaxCenti                 Int      @default(0) @map("total_max_centi")
+  weightedPercentageBasisPoints Int?     @map("weighted_percentage_basis_points")
+  gradeLabelEn                  String?  @map("grade_label_en")
+  gradeLabelAr                  String?  @map("grade_label_ar")
+  isPass                        Boolean? @map("is_pass")
+  missingComponentCount         Int      @default(0) @map("missing_component_count")
+  absentComponentCount          Int      @default(0) @map("absent_component_count")
+  calculationJson               String   @map("calculation_json")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, batchId, studentId, subjectId])
+  @@unique([organizationId, id])
+  @@index([organizationId, studentId, batchId])
+  @@map("result_batch_subjects")
 }

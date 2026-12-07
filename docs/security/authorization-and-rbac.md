@@ -98,89 +98,111 @@ subset of the actor's permissions.
 
 ## Admin endpoints
 
-| Route                                                      | Permission                                                    |
-| ---------------------------------------------------------- | ------------------------------------------------------------- |
-| `GET/POST /api/v1/admin/users`                             | `security.user.view` / `security.user.create`                 |
-| `GET/PATCH /api/v1/admin/users/:id`                        | `security.user.view` / `security.user.update` plus manage     |
-| `POST /api/v1/admin/users/:id/roles`                       | `security.user.manage`                                        |
-| `POST /api/v1/admin/users/:id/branches`                    | `security.user.manage`                                        |
-| `POST/DELETE /api/v1/admin/users/:id/lock`                 | `security.user.lock`                                          |
-| `GET /api/v1/admin/users/:id/activity`                     | `security.audit.view`                                         |
-| `POST /api/v1/admin/users/:id/password-reset`              | `security.user.manage`                                        |
-| `GET /api/v1/admin/users/:id/sessions`                     | `security.session.manage`                                     |
-| `POST /api/v1/admin/users/:id/sessions/revoke`             | `security.session.manage`                                     |
-| `POST /api/v1/admin/sessions/:id/revoke`                   | `security.session.manage`                                     |
-| `GET /api/v1/admin/sessions`                               | `security.session.manage`                                     |
-| `GET/POST /api/v1/admin/roles`                             | `security.role.manage`                                        |
-| `PATCH /api/v1/admin/roles/:id`                            | `security.role.manage`                                        |
-| `POST /api/v1/admin/roles/:id/copy`                        | `security.role.copy` and `security.role.manage`               |
-| `PATCH /api/v1/admin/roles/:id/status`                     | `security.role.manage`                                        |
-| `GET/POST /api/v1/admin/profiles`                          | `security.user.profile`                                       |
-| `POST/DELETE /api/v1/admin/profiles/:id/students`          | `security.user.profile`                                       |
-| `GET /api/v1/admin/dashboard`                              | `security.user.view`                                          |
-| `GET /api/v1/admin/branches`                               | `branch.view`                                                 |
-| `GET /api/v1/admin/permissions`                            | `security.role.manage`                                        |
-| `GET /api/v1/admin/audit`                                  | `security.audit.view`                                         |
-| `GET/POST /api/v1/admin/academic/years`                    | `academic.year.view` / `academic.year.create`                 |
-| `PATCH /api/v1/admin/academic/years/:id`                   | `academic.year.update`                                        |
-| `POST /api/v1/admin/academic/years/:id/activate`           | `academic.year.activate`                                      |
-| `GET/POST /api/v1/admin/academic/terms`                    | `academic.term.view` / `academic.term.create`                 |
-| `PATCH /api/v1/admin/academic/terms/:id`                   | `academic.term.update`                                        |
-| `POST /api/v1/admin/academic/terms/:id/archive`            | `academic.term.archive`                                       |
-| `GET/POST /api/v1/admin/academic/stages`                   | `academic.stage.view` / `academic.stage.create`               |
-| `PATCH /api/v1/admin/academic/stages/:id`                  | `academic.stage.update`                                       |
-| `GET/POST /api/v1/admin/academic/grades`                   | `academic.grade.view` / `academic.grade.create`               |
-| `PATCH /api/v1/admin/academic/grades/:id`                  | `academic.grade.update`                                       |
-| `GET/POST /api/v1/admin/academic/branches`                 | `branch.view` / `organization.branch.manage`                  |
-| `PATCH /api/v1/admin/academic/branches/:id`                | `organization.branch.manage`                                  |
-| `GET/POST /api/v1/admin/academic/classrooms`               | `academic.classroom.view` / `academic.classroom.create`       |
-| `PATCH /api/v1/admin/academic/classrooms/:id`              | `academic.classroom.update`                                   |
-| `GET/POST /api/v1/admin/academic/sections`                 | `academic.section.view` / `academic.section.create`           |
-| `PATCH /api/v1/admin/academic/sections/:id`                | `academic.section.update`                                     |
-| `POST /api/v1/admin/academic/sections/:id/archive`         | `academic.section.archive`                                    |
-| `GET/POST /api/v1/admin/academic/calendar`                 | `academic.calendar.view` / `academic.calendar.create`         |
-| `PATCH /api/v1/admin/academic/calendar/:id`                | `academic.calendar.update`                                    |
-| `POST /api/v1/admin/academic/calendar/:id/archive`         | `academic.calendar.archive`                                   |
-| `GET/PUT /api/v1/admin/academic/settings`                  | `academic.calendar.view` / `academic.settings.manage`         |
-| `GET/PATCH /api/v1/admin/academic/organization`            | `organization.view` / `organization.manage`                   |
-| `GET/PUT /api/v1/admin/configuration/currencies`           | `organization.view` / `organization.currency.manage`          |
-| `GET/POST /api/v1/admin/exams`                             | `exam.view` / `exam.manage`                                   |
-| `GET/PATCH /api/v1/admin/exams/:id`                        | `exam.view` / `exam.manage`                                   |
-| `POST /api/v1/admin/exams/:id/subjects`                    | `exam.manage`                                                 |
-| `PUT /api/v1/admin/exams/:id/marks`                        | `exam.mark.create` / `exam.mark.update`                       |
-| `POST /api/v1/admin/exams/:id/publish`                     | `exam.publish`                                                |
-| `POST /api/v1/admin/exams/:id/close`                       | `exam.publish`                                                |
-| `POST /api/v1/admin/exams/:id/reopen`                      | `exam.correction`                                             |
-| `GET /api/v1/admin/exams/:id/results`                      | `exam.report.view`                                            |
-| `GET/POST /api/v1/admin/exams/settings/subjects`           | `exam.settings.manage`                                        |
-| `GET/POST /api/v1/admin/exams/settings/grading-scales`     | `exam.settings.manage`                                        |
-| `POST /api/v1/admin/exams/settings/grading-bands`          | `exam.settings.manage`                                        |
-| `GET/POST /api/v1/admin/admissions`                        | `admission.application.view` / `admission.application.create` |
-| `GET/PATCH /api/v1/admin/admissions/:id`                   | `admission.application.view` / `admission.application.update` |
-| `POST /api/v1/admin/admissions/:id/submit`                 | `admission.application.submit`                                |
-| `POST /api/v1/admin/admissions/:id/review`                 | `admission.application.review`                                |
-| `POST /api/v1/admin/admissions/:id/approve`                | `admission.application.approve`                               |
-| `POST /api/v1/admin/admissions/:id/reject`                 | `admission.application.reject`                                |
-| `POST /api/v1/admin/admissions/:id/waitlist`               | `admission.application.review`                                |
-| `POST /api/v1/admin/admissions/:id/withdraw`               | `admission.application.withdraw`                              |
-| `POST /api/v1/admin/admissions/:id/notes`                  | `admission.application.review` or `.update`                   |
-| `POST /api/v1/admin/admissions/:id/documents`              | `student.document.upload`                                     |
-| `PATCH /api/v1/admin/admissions/:id/documents/:doc`        | `student.document.review`                                     |
-| `GET /api/v1/admin/admissions/:id/documents/:doc/download` | `student.document.view`                                       |
-| `GET/POST /api/v1/admin/students`                          | `student.profile.view` / `student.profile.create`             |
-| `GET/PATCH /api/v1/admin/students/:id`                     | `student.profile.view` / `student.profile.update`             |
-| `POST /api/v1/admin/students/:id/status`                   | `student.profile.archive`                                     |
-| `GET/POST /api/v1/admin/students/:id/guardians`            | `guardian.view` / `guardian.manage`                           |
-| `DELETE /api/v1/admin/students/:id/guardians/:gid`         | `guardian.manage`                                             |
-| `GET/POST /api/v1/admin/guardians`                         | `guardian.view` / `guardian.manage`                           |
-| `GET/PATCH /api/v1/admin/guardians/:id`                    | `guardian.view` / `guardian.manage`                           |
-| `GET/POST /api/v1/admin/enrollments`                       | `enrollment.view` / `enrollment.create` or `.readmit`         |
-| `GET /api/v1/admin/enrollments/:id`                        | `enrollment.view`                                             |
-| `POST /api/v1/admin/enrollments/:id/transfer`              | `enrollment.transfer`                                         |
-| `POST /api/v1/admin/enrollments/:id/withdraw`              | `enrollment.withdraw`                                         |
-| `GET/PATCH /api/v1/admin/admission-settings`               | `admission.settings.manage`                                   |
-| `GET/POST /api/v1/admin/admission-document-categories`     | `admission.settings.manage`                                   |
-| `PATCH /api/v1/admin/admission-document-categories/:id`    | `admission.settings.manage`                                   |
+| Route                                                          | Permission                                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET/POST /api/v1/admin/users`                                 | `security.user.view` / `security.user.create`                                           |
+| `GET/PATCH /api/v1/admin/users/:id`                            | `security.user.view` / `security.user.update` plus manage                               |
+| `POST /api/v1/admin/users/:id/roles`                           | `security.user.manage`                                                                  |
+| `POST /api/v1/admin/users/:id/branches`                        | `security.user.manage`                                                                  |
+| `POST/DELETE /api/v1/admin/users/:id/lock`                     | `security.user.lock`                                                                    |
+| `GET /api/v1/admin/users/:id/activity`                         | `security.audit.view`                                                                   |
+| `POST /api/v1/admin/users/:id/password-reset`                  | `security.user.manage`                                                                  |
+| `GET /api/v1/admin/users/:id/sessions`                         | `security.session.manage`                                                               |
+| `POST /api/v1/admin/users/:id/sessions/revoke`                 | `security.session.manage`                                                               |
+| `POST /api/v1/admin/sessions/:id/revoke`                       | `security.session.manage`                                                               |
+| `GET /api/v1/admin/sessions`                                   | `security.session.manage`                                                               |
+| `GET/POST /api/v1/admin/roles`                                 | `security.role.manage`                                                                  |
+| `PATCH /api/v1/admin/roles/:id`                                | `security.role.manage`                                                                  |
+| `POST /api/v1/admin/roles/:id/copy`                            | `security.role.copy` and `security.role.manage`                                         |
+| `PATCH /api/v1/admin/roles/:id/status`                         | `security.role.manage`                                                                  |
+| `GET/POST /api/v1/admin/profiles`                              | `security.user.profile`                                                                 |
+| `POST/DELETE /api/v1/admin/profiles/:id/students`              | `security.user.profile`                                                                 |
+| `GET /api/v1/admin/dashboard`                                  | `security.user.view`                                                                    |
+| `GET /api/v1/admin/branches`                                   | `branch.view`                                                                           |
+| `GET /api/v1/admin/permissions`                                | `security.role.manage`                                                                  |
+| `GET /api/v1/admin/audit`                                      | `security.audit.view`                                                                   |
+| `GET/POST /api/v1/admin/academic/years`                        | `academic.year.view` / `academic.year.create`                                           |
+| `PATCH /api/v1/admin/academic/years/:id`                       | `academic.year.update`                                                                  |
+| `POST /api/v1/admin/academic/years/:id/activate`               | `academic.year.activate`                                                                |
+| `GET/POST /api/v1/admin/academic/terms`                        | `academic.term.view` / `academic.term.create`                                           |
+| `PATCH /api/v1/admin/academic/terms/:id`                       | `academic.term.update`                                                                  |
+| `POST /api/v1/admin/academic/terms/:id/archive`                | `academic.term.archive`                                                                 |
+| `GET/POST /api/v1/admin/academic/stages`                       | `academic.stage.view` / `academic.stage.create`                                         |
+| `PATCH /api/v1/admin/academic/stages/:id`                      | `academic.stage.update`                                                                 |
+| `GET/POST /api/v1/admin/academic/grades`                       | `academic.grade.view` / `academic.grade.create`                                         |
+| `PATCH /api/v1/admin/academic/grades/:id`                      | `academic.grade.update`                                                                 |
+| `GET/POST /api/v1/admin/academic/branches`                     | `branch.view` / `organization.branch.manage`                                            |
+| `PATCH /api/v1/admin/academic/branches/:id`                    | `organization.branch.manage`                                                            |
+| `GET/POST /api/v1/admin/academic/classrooms`                   | `academic.classroom.view` / `academic.classroom.create`                                 |
+| `PATCH /api/v1/admin/academic/classrooms/:id`                  | `academic.classroom.update`                                                             |
+| `GET/POST /api/v1/admin/academic/sections`                     | `academic.section.view` / `academic.section.create`                                     |
+| `PATCH /api/v1/admin/academic/sections/:id`                    | `academic.section.update`                                                               |
+| `POST /api/v1/admin/academic/sections/:id/archive`             | `academic.section.archive`                                                              |
+| `GET/POST /api/v1/admin/academic/calendar`                     | `academic.calendar.view` / `academic.calendar.create`                                   |
+| `PATCH /api/v1/admin/academic/calendar/:id`                    | `academic.calendar.update`                                                              |
+| `POST /api/v1/admin/academic/calendar/:id/archive`             | `academic.calendar.archive`                                                             |
+| `GET/PUT /api/v1/admin/academic/settings`                      | `academic.calendar.view` / `academic.settings.manage`                                   |
+| `GET/PATCH /api/v1/admin/academic/organization`                | `organization.view` / `organization.manage`                                             |
+| `GET/PUT /api/v1/admin/configuration/currencies`               | `organization.view` / `organization.currency.manage`                                    |
+| `GET/POST /api/v1/admin/exams`                                 | `exam.view` / `exam.manage`                                                             |
+| `GET/PATCH /api/v1/admin/exams/:id`                            | `exam.view` / `exam.manage`                                                             |
+| `POST /api/v1/admin/exams/:id/subjects`                        | `exam.manage`                                                                           |
+| `PUT /api/v1/admin/exams/:id/marks`                            | `exam.mark.create` / `exam.mark.update`                                                 |
+| `POST /api/v1/admin/exams/:id/publish`                         | `exam.publish`                                                                          |
+| `POST /api/v1/admin/exams/:id/close`                           | `exam.publish`                                                                          |
+| `POST /api/v1/admin/exams/:id/reopen`                          | `exam.correction`                                                                       |
+| `GET /api/v1/admin/exams/:id/results`                          | `exam.report.view`                                                                      |
+| `GET/POST /api/v1/admin/exams/settings/subjects`               | `exam.settings.manage`                                                                  |
+| `GET/POST /api/v1/admin/exams/settings/grading-scales`         | `exam.settings.manage`                                                                  |
+| `POST /api/v1/admin/exams/settings/grading-bands`              | `exam.settings.manage`                                                                  |
+| `GET/POST /api/v1/admin/exams/periods`                         | `exam.view` / `exam.period.manage`                                                      |
+| `PATCH /api/v1/admin/exams/periods/:id`                        | `exam.period.manage`                                                                    |
+| `POST /api/v1/admin/exams/periods/:id/publish`                 | `exam.schedule.publish`                                                                 |
+| `POST /api/v1/admin/exams/periods/:id/cancel`                  | `exam.schedule.publish`                                                                 |
+| `GET/POST /api/v1/admin/exams/settings/assessment-categories`  | `exam.view` / `exam.category.manage`                                                    |
+| `PATCH /api/v1/admin/exams/settings/assessment-categories/:id` | `exam.category.manage`                                                                  |
+| `GET /api/v1/admin/exams/schedules`                            | `exam.view`                                                                             |
+| `PATCH /api/v1/admin/exams/schedules/:id`                      | `exam.schedule.manage`; `exam.schedule.exception` for term exceptions                   |
+| `POST /api/v1/admin/exams/schedules/:id/cancel`                | `exam.schedule.publish`                                                                 |
+| `GET /api/v1/admin/exams/marks-registers`                      | `exam.view`                                                                             |
+| `GET /api/v1/admin/exams/marks-registers/:id`                  | `exam.view`                                                                             |
+| `POST /api/v1/admin/exams/marks-registers/:id/action`          | `exam.mark.submit`, `.review`, `.approve`, or `.reopen` by action; lock uses `.approve` |
+| `GET/POST /api/v1/admin/exams/makeups`                         | `exam.makeup.manage`                                                                    |
+| `POST /api/v1/admin/exams/makeups/:id/action`                  | `exam.makeup.manage`                                                                    |
+| `GET/POST /api/v1/admin/exams/results`                         | `exam.result.view` / `exam.result.calculate`                                            |
+| `GET /api/v1/admin/exams/results/:id`                          | `exam.result.view`                                                                      |
+| `POST /api/v1/admin/exams/results/:id/action`                  | `exam.result.approve`, `.publish`, or `.revoke` by action                               |
+| `GET /api/v1/admin/exams/results/:id/export`                   | `exam.report.export`                                                                    |
+| `GET /api/v1/admin/exams/reports`                              | `exam.report.view`                                                                      |
+| `GET /api/v1/admin/exams/reports/export`                       | `exam.report.export`                                                                    |
+| `GET /api/v1/admin/students/:id/academic-results`              | `exam.result.view`                                                                      |
+| `GET /api/v1/me/students/:id/results`                          | authenticated linked parent/student; published batches only                             |
+| `GET/POST /api/v1/admin/admissions`                            | `admission.application.view` / `admission.application.create`                           |
+| `GET/PATCH /api/v1/admin/admissions/:id`                       | `admission.application.view` / `admission.application.update`                           |
+| `POST /api/v1/admin/admissions/:id/submit`                     | `admission.application.submit`                                                          |
+| `POST /api/v1/admin/admissions/:id/review`                     | `admission.application.review`                                                          |
+| `POST /api/v1/admin/admissions/:id/approve`                    | `admission.application.approve`                                                         |
+| `POST /api/v1/admin/admissions/:id/reject`                     | `admission.application.reject`                                                          |
+| `POST /api/v1/admin/admissions/:id/waitlist`                   | `admission.application.review`                                                          |
+| `POST /api/v1/admin/admissions/:id/withdraw`                   | `admission.application.withdraw`                                                        |
+| `POST /api/v1/admin/admissions/:id/notes`                      | `admission.application.review` or `.update`                                             |
+| `POST /api/v1/admin/admissions/:id/documents`                  | `student.document.upload`                                                               |
+| `PATCH /api/v1/admin/admissions/:id/documents/:doc`            | `student.document.review`                                                               |
+| `GET /api/v1/admin/admissions/:id/documents/:doc/download`     | `student.document.view`                                                                 |
+| `GET/POST /api/v1/admin/students`                              | `student.profile.view` / `student.profile.create`                                       |
+| `GET/PATCH /api/v1/admin/students/:id`                         | `student.profile.view` / `student.profile.update`                                       |
+| `POST /api/v1/admin/students/:id/status`                       | `student.profile.archive`                                                               |
+| `GET/POST /api/v1/admin/students/:id/guardians`                | `guardian.view` / `guardian.manage`                                                     |
+| `DELETE /api/v1/admin/students/:id/guardians/:gid`             | `guardian.manage`                                                                       |
+| `GET/POST /api/v1/admin/guardians`                             | `guardian.view` / `guardian.manage`                                                     |
+| `GET/PATCH /api/v1/admin/guardians/:id`                        | `guardian.view` / `guardian.manage`                                                     |
+| `GET/POST /api/v1/admin/enrollments`                           | `enrollment.view` / `enrollment.create` or `.readmit`                                   |
+| `GET /api/v1/admin/enrollments/:id`                            | `enrollment.view`                                                                       |
+| `POST /api/v1/admin/enrollments/:id/transfer`                  | `enrollment.transfer`                                                                   |
+| `POST /api/v1/admin/enrollments/:id/withdraw`                  | `enrollment.withdraw`                                                                   |
+| `GET/PATCH /api/v1/admin/admission-settings`                   | `admission.settings.manage`                                                             |
+| `GET/POST /api/v1/admin/admission-document-categories`         | `admission.settings.manage`                                                             |
+| `PATCH /api/v1/admin/admission-document-categories/:id`        | `admission.settings.manage`                                                             |
 
 Every unsafe route additionally requires the CSRF token and a same-origin check.
 

@@ -434,6 +434,71 @@ points. This makes a result reproducible from stored marks and scale bands, but 
 card or transcript. Official report-card layout, promotion rules, and transcript rules remain
 deferred decisions.
 
+## 12.7 Task 013 Phase 1c/1d examination lifecycle
+
+The Phase 1c/1d work extends the Phase 1b exam foundation. It adds no finance or accounting table.
+
+### 12.7.1 Periods, categories, and schedules
+
+`ExamPeriod` is branch-scoped and tied to an academic year with an optional term. Code is unique per
+organization, branch, year, and code. Status is `DRAFT`, `PUBLISHED`, or `CANCELLED`; cancelling
+requires a reason and appends an audit event. `AssessmentCategory` is organization-wide and
+soft-deactivated. `Exam` now carries optional `period_id`, `assessment_category_id`, `start_time`,
+`duration_minutes`, `room_id`, `term_exception_reason`, `is_cancelled`, and `is_makeup`.
+
+A schedule date outside the exam term is rejected unless the actor has `exam.schedule.exception` and
+supplies a reason. Rooms are optional and must belong to the same branch. Start time uses `HH:MM`
+and duration is 1–600 minutes.
+
+### 12.7.2 Marks registers
+
+`ExamMarkRegister` is the submission unit for one exam subject. It stores expected and entered
+counts, a version, and the submitted/reviewed/approved/returned/locked actor and timestamp fields.
+Status is `DRAFT`, `SUBMITTED`, `APPROVED`, `RETURNED`, or `LOCKED`.
+
+Marks can be entered only while the register is `DRAFT` or `RETURNED`. Submission requires every
+expected student to have a non-`NOT_ENTERED` mark. Review can return a register with a reason;
+approval records the actor and time. A user cannot approve a register they submitted unless they hold
+`exam.mark.self_approve`. Locking is available after approval. Reopening an approved or locked
+register requires `exam.mark.reopen` and a reason. Each transition writes an audit event.
+
+`ExamMark` now stores `exam_status` (`NOT_ENTERED`, `PRESENT`, `ABSENT`, `EXCUSED`, `MAKEUP_REQUIRED`, `MAKEUP_COMPLETED`) and an
+optional `excuse_id`. An `EXCUSED` mark requires an approved attendance excuse for the same student
+and date. Absence and score remain mutually exclusive. `ExamSubjectTeacher` is optional; when any
+assignment exists for a subject, non-admin mark entry is limited to assigned teachers.
+
+### 12.7.3 Makeups
+
+`ExamMakeup` links an original mark to an optional makeup exam and an optional makeup mark. Status is
+`REQUESTED`, `APPROVED`, `SCHEDULED`, `COMPLETED`, or `CANCELLED`. The original mark is never
+overwritten. Completion requires a makeup mark on the same subject as the original mark. The
+`include_in_result` flag is an explicit operator decision; it defaults to false.
+
+### 12.7.4 Weighted result batches
+
+`ResultBatch` stores the section, academic year, optional term and exam period, optional grading
+scale, subject weighting (`EQUAL` or `SCORE`), lifecycle status, version, and actor/timestamp fields.
+`ResultBatchStudent` and `ResultBatchSubject` store exact integer-hundredth totals, basis-point
+percentages, grade labels, pass/fail comparison, and missing/absent counts. `calculation_json`
+preserves the inputs used for the calculation.
+
+Calculation reads only marks whose register is `APPROVED` or `LOCKED`. It rejects an unapproved
+register, a missing expected mark, or subject weights that do not total 10000 basis points. Results
+are never calculated from `DRAFT`, `SUBMITTED`, or `RETURNED` marks.
+
+Status is `CALCULATED`, `APPROVED`, `PUBLISHED`, `LOCKED`, or `REVOKED`. A new batch may supersede a
+published or locked batch with a reason; the superseded batch keeps its snapshots and is marked
+`superseded_by_batch_id`. Publication writes immutable snapshots and exposes them to linked
+parent/student readers. Revocation requires a reason. Locking prevents further changes. No official
+promotion, retention, rank, report-card, or transcript rule is invented.
+
+### 12.7.5 Exchange rates and money
+
+Phase 1c/1d still stores no monetary transaction. The existing organization base currency,
+precision, rounding mode, and currency snapshots are unchanged. Future finance tables must store
+amounts as integer minor units or exact decimals and must copy the exchange-rate snapshot onto each
+transaction; no accounting workflow is added here.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).

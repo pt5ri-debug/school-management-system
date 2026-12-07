@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+import { cancelExamPeriod } from '@/lib/exams/management';
+import { examReasonSchema } from '@/lib/exams/schemas';
+import { requirePermission } from '@/lib/security/authorization';
+import { jsonError } from '@/lib/security/errors';
+import { assertCsrf, assertSameOrigin, readJson } from '@/lib/security/http';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<NextResponse> {
+  try {
+    assertSameOrigin(request);
+    const context = await requirePermission(request, 'exam.schedule.publish');
+    assertCsrf(request, context);
+    const { id } = await params;
+    const { reason } = examReasonSchema.parse(await readJson(request));
+    await cancelExamPeriod(context, id, reason);
+    return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

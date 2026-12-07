@@ -253,11 +253,26 @@ Task 013 adds organization-wide and branch-scoped assessment configuration:
   that branch; a branch-scoped actor cannot read or change another branch's exam.
 - The service verifies that the section, academic year, term, and grading scale are in the same
   organization, and that the term belongs to the exam academic year.
-- Marks are branch-scoped and reference an active enrollment. Mark writes require a `DRAFT` exam,
-  the appropriate mark permission, and an expected version for updates.
-- Settings and exam lifecycle changes write audit events. Mark entry and corrections append to
-  append-only history; published or closed exams cannot accept mark changes until an authorized
-  reopening with a reason.
+- Exam periods are branch-scoped and optional for an exam. Assessment categories are
+  organization-wide. A schedule outside the exam term requires `exam.schedule.exception` and a
+  recorded reason. Rooms are optional and must belong to the same branch.
+- Marks are branch-scoped and reference an active enrollment. Each exam subject has a marks
+  register. Writes require a `DRAFT` or `RETURNED` register, the appropriate mark permission, and an
+  expected version for updates.
+- A register moves through `DRAFT`, `SUBMITTED`, `APPROVED`, `RETURNED`, and `LOCKED`. Submission
+  requires all expected marks. A submitter cannot approve their own register without
+  `exam.mark.self_approve`; reopening an approved or locked register requires `exam.mark.reopen`
+  and a reason.
+- Makeup records link an original mark to a makeup exam and mark without overwriting the original.
+  The makeup mark must use the same subject as the original mark.
+- Result batches read only approved or locked registers. They support equal or score weighting,
+  exact totals, basis-point percentages, missing/absent counts, and publication snapshots. A batch
+  moves through `CALCULATED`, `APPROVED`, `PUBLISHED`, `LOCKED`, and `REVOKED`, with authorized
+  supersession.
+- Linked parents/students can read published result batches only. This is a narrow read-only view,
+  not a general portal.
+- Settings and exam lifecycle changes write audit events. Mark entry, corrections, and register
+  transitions append to history or audit records. Published result snapshots are immutable.
 - Official pass/fail, promotion, retention, rank, report-card, and transcript rules are not
   implemented. A configured pass mark is a comparison value only.
 
@@ -319,10 +334,11 @@ mechanism; it is a point-in-time recovery artifact.
 
 - Staff/HR, period attendance, official grading/promotion rules, finance, accounting, payroll, or
   general portal modules. Tasks 010–013 deliver admission/enrollment, student affairs, daily
-  attendance, and the examination/mark foundation.
-- Report cards, transcripts, parent/student result portals, weighted assessments, rubrics, and
-  moderation by a second marker.
-- Parent/student self-service, bulk import/export, and portal notifications.
+  attendance, and the examination lifecycle.
+- Report cards, transcripts, general parent/student portals beyond the read-only published-result
+  view, rubrics, and moderation by a second marker.
+- Parent/student self-service beyond read-only results, bulk import/export, and portal
+  notifications.
 - Timetable generation or automatic section allocation. Working days are configuration only, and
   period attendance is not implemented.
 - Exchange-rate snapshots, invoices, payments, journals, or tax rules.
