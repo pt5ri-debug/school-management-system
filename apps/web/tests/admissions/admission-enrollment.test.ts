@@ -232,6 +232,67 @@ describe('admission and enrollment lifecycle', () => {
     );
   });
 
+  it('registers a student, guardian link, and enrollment in one transaction', async () => {
+    const academic = await import('@/lib/academic/service');
+    const registration = await import('@/lib/admissions/registration');
+    const people = await import('@/lib/admissions/people');
+
+    const section = await academic.createSection(allContext, {
+      branchId: branchAId,
+      academicYearId: yearId,
+      gradeId,
+      code: 'G1-C',
+      nameEn: 'Grade 1 C',
+      nameAr: 'الصف الأول ج',
+      capacity: 3,
+    });
+    const student = await registration.registerStudent(allContext, {
+      sectionId: section.id,
+      enrollmentDate: new Date('2026-09-05T00:00:00.000Z'),
+      enrollmentType: 'NEW',
+      nameEn: 'Registered Student',
+      nameAr: 'طالب مسجل',
+      dateOfBirth: new Date('2018-01-01T00:00:00.000Z'),
+      gender: 'FEMALE',
+      guardianNameEn: 'Registered Guardian',
+      guardianNameAr: 'ولي أمر مسجل',
+      guardianPhone: '+201000000099',
+      guardianEmail: 'registered.guardian@example.test',
+      guardianRelationship: 'Mother',
+    });
+
+    expect(student.studentNumber).toMatch(/^STU-\d{4}-\d{6}$/);
+    expect(student.guardians).toHaveLength(1);
+    expect(student.guardians[0]?.isPrimary).toBe(true);
+    expect(student.enrollments).toHaveLength(1);
+    expect(student.enrollments[0]?.sectionNameEn).toBe('Grade 1 C');
+    expect(
+      (await prisma.section.findUniqueOrThrow({ where: { id: section.id } })).enrolledCount,
+    ).toBe(1);
+
+    const guardian = await people.getGuardian(allContext, student.guardians[0]!.guardianId);
+    expect(guardian.linkedStudents.some((linked) => linked.studentId === student.id)).toBe(true);
+
+    const secondGuardian = await people.createGuardian(allContext, {
+      branchId: branchAId,
+      nameEn: 'Second Guardian',
+      phone: '+201000000098',
+    });
+    const linked = await people.linkGuardianToStudent(allContext, student.id, {
+      guardianId: secondGuardian.id,
+      relationship: 'Father',
+      isPrimary: false,
+    });
+    expect(linked.guardians).toHaveLength(2);
+
+    const unlinked = await people.unlinkGuardianFromStudent(
+      allContext,
+      student.id,
+      secondGuardian.id,
+    );
+    expect(unlinked.guardians).toHaveLength(1);
+  });
+
   it('requires configured documents before approval and enforces document review reasons', async () => {
     const settings = await import('@/lib/admissions/settings');
     const applications = await import('@/lib/admissions/applications');

@@ -234,6 +234,9 @@ Task 010 reuses the same organization and branch boundary:
   the guardian and student are visible to the actor's organization and branch scope.
 - Approval validates the requested branch, academic year, stage, and grade before creating a
   student. A section must belong to the same branch, year, and grade.
+- Direct registration uses the same student, guardian, link, and enrollment primitives in one
+  transaction. It requires create, view, guardian-management, and enrollment permissions. It is an
+  administrative shortcut, not a replacement for the reviewed admission workflow.
 - Section capacity is checked and incremented inside the approval transaction. If the seat is gone,
   the student, guardian link, enrollment, number increment, decision, and audit row all roll back.
 - Cross-organization identifiers return 404. An accessible-organization but unauthorized branch

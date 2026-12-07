@@ -25,8 +25,10 @@ to Phase 5 automatically.
 
 - `apps/web`: Next.js App Router application. Server-side route handlers replace the former NestJS
   API.
-- `apps/web/lib/admissions`: admission, student, guardian, document, and enrollment services.
-- `apps/web/components/admissions`: bilingual admission workflow client components.
+- `apps/web/lib/admissions`: admission, direct student registration, student, guardian, document,
+  and enrollment services.
+- `apps/web/components/admissions`: bilingual admission, registration, guardian-link, and student
+  action components.
 - `apps/web/lib/student-affairs`: requests, transfers, withdrawals, clearance, re-admissions,
   official documents, administrative notes, reports, and settings services.
 - `apps/web/components/student-affairs`: bilingual student affairs forms and action controls.
@@ -219,8 +221,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Phase 0 is foundation plus Task 007 authentication, Task 008 user management, Task 009 academic
   structure, and Task 010 admission/enrollment: monorepo, local app shell, i18n, tenant/currency
   schema, health routes, local documents, audit, backup, tests, local accounts, sessions, RBAC,
-  account categories, academic configuration, student admission, guardians, documents, enrollment,
-  transfers, and branch-scoped administration.
+  account categories, academic configuration, student admission, direct registration, guardians,
+  guardian linking, documents, enrollment, transfers, and branch-scoped administration.
 - Task 013 completes the Phase 1b settings surface and the examination lifecycle: periods,
   categories, schedules, marks registers, makeups, weighted result batches, publication, reports,
   and read-only parent/student result views. Phase 5 (finance and accounting) and later require

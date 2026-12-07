@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Dictionary } from '@sms/i18n';
@@ -9,6 +10,7 @@ import type { StudentDetail } from '@/lib/admissions/people';
 type Labels = Dictionary['admin']['admissions'];
 
 export function StudentActions({
+  locale,
   student,
   csrfToken,
   labels,
@@ -17,6 +19,7 @@ export function StudentActions({
   canArchive,
   canManageGuardians,
 }: {
+  locale: string;
   student: StudentDetail;
   csrfToken: string | null;
   labels: Labels;
@@ -180,6 +183,14 @@ export function StudentActions({
             <p className="text-sm text-ink/55">{labels.messages.noGuardians}</p>
           ) : null}
         </div>
+        {canManageGuardians && student.guardians.length === 0 && guardianOptions.length === 0 ? (
+          <p className="text-sm text-ink/55">
+            {labels.messages.noGuardians}{' '}
+            <Link className="font-semibold text-brand" href={`/${locale}/admin/guardians`}>
+              {labels.actions.createGuardian}
+            </Link>
+          </p>
+        ) : null}
         {canManageGuardians && guardianOptions.length > 0 ? (
           <AcademicForm
             endpoint={`/api/v1/admin/students/${student.id}/guardians`}

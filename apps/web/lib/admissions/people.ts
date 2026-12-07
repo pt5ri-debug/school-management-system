@@ -549,8 +549,10 @@ export async function createStudentRecordInTransaction(
     phone?: string | null;
     email?: string | null;
     previousSchool?: string | null;
+    source?: 'ADMISSION_APPROVAL' | 'DIRECT_REGISTRATION';
   },
 ) {
+  const source = input.source ?? 'ADMISSION_APPROVAL';
   const profile = await tx.personProfile.create({
     data: {
       organizationId: context.user.organizationId,
@@ -586,7 +588,10 @@ export async function createStudentRecordInTransaction(
       studentId: student.id,
       fromStatus: null,
       toStatus: 'ACTIVE',
-      reason: 'Student profile created through admission approval',
+      reason:
+        source === 'DIRECT_REGISTRATION'
+          ? 'Student profile created through direct registration'
+          : 'Student profile created through admission approval',
       changedBy: context.user.id,
     },
   });
@@ -595,7 +600,7 @@ export async function createStudentRecordInTransaction(
     action: SECURITY_AUDIT_ACTIONS.studentCreated,
     entityType: 'Student',
     entityId: student.id,
-    details: { studentNumber: student.studentNumber, profileId: profile.id },
+    details: { studentNumber: student.studentNumber, profileId: profile.id, source },
   });
   return student;
 }

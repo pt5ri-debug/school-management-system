@@ -86,9 +86,21 @@ export default async function EnrollmentsPage({ params, searchParams }: PageProp
   };
   return (
     <div className="space-y-8">
-      <header>
-        <h2 className="text-2xl font-semibold text-ink">{labels.enrollmentsTitle}</h2>
-        <p className="mt-1 max-w-3xl text-sm text-ink/65">{labels.enrollmentsSubtitle}</p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold text-ink">{labels.enrollmentsTitle}</h2>
+          <p className="mt-1 max-w-3xl text-sm text-ink/65">{labels.enrollmentsSubtitle}</p>
+        </div>
+        {hasPermission(context, 'student.profile.create') &&
+        hasPermission(context, 'enrollment.create') &&
+        hasPermission(context, 'guardian.manage') ? (
+          <Link
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
+            href={`/${locale}/admin/students/new`}
+          >
+            {labels.actions.registerStudent}
+          </Link>
+        ) : null}
       </header>
       {hasPermission(context, 'enrollment.create') ||
       hasPermission(context, 'enrollment.readmit') ? (
