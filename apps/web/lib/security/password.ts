@@ -1,16 +1,21 @@
 import 'server-only';
-import { hash, verify } from '@node-rs/argon2';
+import { randomBytes } from 'node:crypto';
+import { argon2id, argon2Verify } from 'hash-wasm';
 import { getEnvironment } from '../env';
 import { SecurityError } from './errors';
 
-const ARGON2_OPTIONS = {
-  // 2 is Argon2id in @node-rs/argon2's exported Algorithm enum.
-  algorithm: 2,
-  memoryCost: 19_456,
-  timeCost: 2,
+const ARGON2_PARAMS = {
+  iterations: 2,
+  memorySize: 19_456,
   parallelism: 1,
-  outputLen: 32,
-};
+  hashLength: 32,
+} as const;
+const ARGON2_MAX_MEMORY_KIB = 262_144;
+const ARGON2_MAX_TIME_COST = 10;
+const ARGON2_MAX_PARALLELISM = 4;
+const ARGON2_MAX_OUTPUT_BYTES = 64;
+const PHC_PATTERN =
+  /^\$argon2id\$v=(\d+)\$m=(\d+),t=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/;
 
 // A valid hash for a random value. It equalizes unknown-account login timing.
 const DUMMY_PASSWORD_HASH =
@@ -95,12 +100,42 @@ export function assertPasswordPolicy(password: string, context: PasswordPolicyCo
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return hash(password, ARGON2_OPTIONS);
+  return argon2id({
+    password,
+    salt: randomBytes(16),
+    ...ARGON2_PARAMS,
+    outputType: 'encoded',
+  });
 }
 
 export async function verifyPassword(passwordHash: string, password: string): Promise<boolean> {
   try {
-    return await verify(passwordHash, password, ARGON2_OPTIONS);
+    const match = PHC_PATTERN.exec(passwordHash);
+    if (!match) return false;
+    const [, version, memory, time, parallelism, saltText, hashText] = match;
+    const m = Number(memory);
+    const t = Number(time);
+    const p = Number(parallelism);
+    if (
+      Number(version) !== 0x13 ||
+      !Number.isSafeInteger(m) ||
+      !Number.isSafeInteger(t) ||
+      !Number.isSafeInteger(p) ||
+      m < 8 ||
+      m > ARGON2_MAX_MEMORY_KIB ||
+      t < 1 ||
+      t > ARGON2_MAX_TIME_COST ||
+      p < 1 ||
+      p > ARGON2_MAX_PARALLELISM
+    ) {
+      return false;
+    }
+    const salt = Buffer.from(saltText!, 'base64');
+    const expected = Buffer.from(hashText!, 'base64');
+    if (salt.length < 8 || expected.length < 16 || expected.length > ARGON2_MAX_OUTPUT_BYTES) {
+      return false;
+    }
+    return await argon2Verify({ password, hash: passwordHash });
   } catch {
     return false;
   }
