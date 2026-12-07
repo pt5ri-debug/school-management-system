@@ -294,12 +294,13 @@ file without sidecars, copies uploads, writes a manifest with a SHA-256 database
 counts, runs `integrity_check`, verifies the copy, and prunes old folders by retention. `--verify` re-checks an existing backup. A backup is not a synchronization
 mechanism; it is a point-in-time recovery artifact.
 
-## 10. Explicit non-goals for Task 010
+## 10. Explicit non-goals for Tasks 010–012
 
-- Staff/HR, attendance, examination, grading rules, finance, accounting, payroll, or portal modules.
-  Task 010 delivers the administrative admission/student/guardian/enrollment workflow.
+- Staff/HR, period attendance, examination, grading rules, finance, accounting, payroll, or general
+  portal modules. Tasks 010–012 deliver admission/enrollment, student affairs, and daily attendance.
 - Parent/student self-service, bulk import/export, and portal notifications.
-- Timetable generation or automatic section allocation. Working days are configuration only.
+- Timetable generation or automatic section allocation. Working days are configuration only, and
+  period attendance is not implemented.
 - Exchange-rate snapshots, invoices, payments, journals, or tax rules.
 - Cloud hosting, Docker, Kubernetes, separate API servers, Redis, queues, or microservices for the
   active local profile.

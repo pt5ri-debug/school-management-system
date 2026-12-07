@@ -5,7 +5,7 @@ Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
 > Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
-> affairs and records management.**
+> affairs and records management + Task 012 attendance management.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
@@ -27,6 +27,33 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 012 delivers
+
+- One daily attendance register per section, academic year, date, and mode, with expected students
+  resolved from active enrollments on that date.
+- Present, absent, late, excused-absence, and early-departure statuses, optimistic version checks,
+  bulk marking, register submission, finalization, and authorized reopening with a reason.
+- Append-only register-status and record-change history. Finalized registers and records are
+  read-only until reopened. Deletes are rejected by SQLite triggers.
+- Absence excuses with submit, review, approve, reject, and return-for-correction transitions.
+  Approval records the excuse without erasing the original absence; reports separate excused and
+  unexcused absences.
+- Branch attendance settings for school hours, late and early-departure thresholds, completeness,
+  reopening, absence thresholds, and internal guardian notifications.
+- Working-day based reports by branch, grade, section, student, month, term, and year, with CSV
+  export. Period attendance is not available because no accepted timetable model exists.
+- Read-only guardian/student attendance pages for linked students only, plus in-app notifications.
+- Permission-checked service layer and REST routes under `/api/v1/admin/attendance` and
+  `/api/v1/attendance`, with CSRF and same-origin checks on writes.
+- Bilingual admin and guardian/student UI with Arabic and English labels.
+- Integration tests for register lifecycle, non-working-day exceptions, record corrections,
+  finalization protection, branch isolation, excuses, reports, notifications, and linked-student
+  visibility.
+
+Task 012 does not implement period attendance, examinations, grading rules, finance, accounting,
+payroll, external messaging, cloud synchronization, or offline-first operation. It stores no
+student health data.
 
 ## What Task 011 delivers
 

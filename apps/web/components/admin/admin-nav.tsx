@@ -7,6 +7,7 @@ export function AdminNav({
   academicLabels,
   admissionLabels,
   affairsLabels,
+  attendanceLabels,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -23,12 +24,17 @@ export function AdminNav({
   canViewAffairsNotes,
   canViewAffairsReports,
   canIssueAffairsDocuments,
+  canViewAttendance,
+  canViewAttendanceExcuses,
+  canViewAttendanceReports,
+  canManageAttendanceSettings,
 }: {
   locale: Locale;
   labels: Dictionary['admin']['userAdmin'];
   academicLabels: Dictionary['admin']['academic'];
   admissionLabels: Dictionary['admin']['admissions'];
   affairsLabels: Dictionary['admin']['studentAffairs'];
+  attendanceLabels: Dictionary['admin']['attendance'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -45,6 +51,10 @@ export function AdminNav({
   canViewAffairsNotes: boolean;
   canViewAffairsReports: boolean;
   canIssueAffairsDocuments: boolean;
+  canViewAttendance: boolean;
+  canViewAttendanceExcuses: boolean;
+  canViewAttendanceReports: boolean;
+  canManageAttendanceSettings: boolean;
 }) {
   const links = [
     { href: `/${locale}/admin`, label: labels.nav.dashboard },
@@ -79,6 +89,21 @@ export function AdminNav({
       : []),
     ...(canManageAdmissionSettings
       ? [{ href: `/${locale}/admin/admission-settings`, label: admissionLabels.nav.settings }]
+      : []),
+    ...(canViewAttendance
+      ? [{ href: `/${locale}/admin/attendance`, label: attendanceLabels.nav.overview }]
+      : []),
+    ...(canViewAttendance
+      ? [{ href: `/${locale}/admin/attendance/registers`, label: attendanceLabels.nav.registers }]
+      : []),
+    ...(canViewAttendanceExcuses
+      ? [{ href: `/${locale}/admin/attendance/excuses`, label: attendanceLabels.nav.excuses }]
+      : []),
+    ...(canViewAttendanceReports
+      ? [{ href: `/${locale}/admin/attendance/reports`, label: attendanceLabels.nav.reports }]
+      : []),
+    ...(canManageAttendanceSettings
+      ? [{ href: `/${locale}/admin/attendance/settings`, label: attendanceLabels.nav.settings }]
       : []),
     ...(canViewAffairsRecords
       ? [

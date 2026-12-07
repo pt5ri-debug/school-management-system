@@ -5,12 +5,13 @@
 Task 006 finalized the **foundation schema**; Task 007 adds the identity and security foundation;
 Task 008 adds account categories, minimal person profiles, and guardian/student profile links;
 Task 009 adds academic structure configuration; Task 010 adds student admission, guardian, document,
-and enrollment records. Task 010 does not create attendance, examination, grading, finance,
-accounting, HR, payroll, or portal tables. Those domains remain deferred to their approved phases.
+and enrollment records; Task 011 adds student-affairs records; Task 012 adds daily attendance,
+absence excuses, and attendance notifications. Examination, grading, finance, accounting, HR,
+payroll, period attendance, and portal tables remain deferred to their approved phases.
 
 The actual schema has the foundation tables, the Task 007 identity/security tables, the Task 008
-profile tables, the Task 009 academic configuration tables, and the Task 010 admission/enrollment
-tables.
+profile tables, the Task 009 academic configuration tables, the Task 010 admission/enrollment
+tables, the Task 011 student-affairs tables, and the Task 012 attendance tables.
 
 ## 2. Actual tables
 
@@ -157,7 +158,7 @@ policy they used. Historical transactions must not be recalculated from a later 
 | `OrganizationSettings`, `BranchSettings`                                                                   | Phase 1             | Current Organization/Branch columns hold approved settings; a key-value settings model needs approved keys and migration policy. |
 | `Subject`, `Timetable`, `TimetableSlot`                                                                    | Phase 2             | Subject and timetable rules require school approval; Task 009 only stores structure.                                             |
 | `Student`/guardian portal accounts and self-service authorization                                          | Phase 6             | Portal identity and consent rules require approval; Task 010 records are administrative.                                         |
-| `AttendanceRecord`, `AttendanceReason`                                                                     | Phase 3             | Attendance policy and calendar rules require school approval.                                                                    |
+| Period attendance (`AttendancePeriodRecord`, timetable/period tables)                                      | Phase 3 follow-up   | Daily attendance exists; period attendance needs an approved timetable/period model.                                             |
 | `Exam`, `ExamSubject`, `GradingScale`, `StudentGrade`, `ReportCard`                                        | Phase 4             | Grading, promotion, and legal rules require school/jurisdiction approval.                                                        |
 | `FeeCategory`, `FeeStructure`, `StudentInvoice`, `InvoiceItem`, `Payment`, `PaymentAllocation`, `Discount` | Phase 5             | Fee, tax, accounting, and allocation rules require approval.                                                                     |
 | `DatabaseBackupLog`                                                                                        | Operations decision | Backup metadata is currently the verified filesystem manifest; a database log is unavailable after database loss.                |
