@@ -1,3 +1,5 @@
+import { libraryEn } from './library';
+
 export const en = {
   meta: {
     localeName: 'English',
@@ -1104,6 +1106,7 @@ export const en = {
         },
       },
     },
+    library: libraryEn,
     attendance: {
       nav: {
         overview: 'Attendance',

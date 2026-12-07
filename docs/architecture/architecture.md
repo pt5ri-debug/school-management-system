@@ -299,6 +299,28 @@ Task 013 adds organization-wide and branch-scoped assessment configuration:
 - Official pass/fail, promotion, retention, rank, report-card, and transcript rules are not
   implemented. A configured pass mark is a comparison value only.
 
+### 5.8 Library scoping
+
+Task 015 adds branch library operations:
+
+- A `Library` is unique by organization, branch, and code. Copies, borrowers, loans,
+  reservations, incidents, and charges carry both organization and branch keys and are read or
+  written only after `requireBranch`/`assertBranchAccess`.
+- Catalog titles, authors, publishers, categories, and keywords are organization-wide. Copies are
+  branch-owned, so the same title can exist in several branch libraries without sharing inventory.
+- Circulation is transactional. Checkout and return change copy status and append status history in
+  the same transaction. Partial unique indexes allow one active loan per copy and one active
+  reservation per borrower/title/library.
+- Loan, renewal, copy-status, incident, and charge rows are append-only. SQLite triggers reject
+  updates or deletes where history must be immutable.
+- Library amounts use integer minor units and an ISO 4217 currency code. Approved charges call the
+  finance service to create one invoice keyed by the library charge id. Finance owns exchange-rate
+  snapshots, base-currency conversion, and rounding.
+- Linked-student library pages are read-only and use the same guardian/student relationship rules as
+  attendance and published results.
+- No barcode scanner, digital content, inter-library loan, acquisition, depreciation, offline, or
+  synchronization feature is implemented.
+
 ## 6. Bilingual design
 
 - Supported locales: `ar` (RTL) and `en` (LTR).
@@ -312,7 +334,9 @@ Task 013 adds organization-wide and branch-scoped assessment configuration:
 
 ## 7. Multi-currency design
 
-Phase 0 stores configuration only; Phase 1b adds the authenticated settings screen:
+The foundation and settings screens define currency configuration; the finance phase adds
+transaction-level exchange-rate snapshots. The library module reuses the finance snapshot path for
+approved charges:
 
 - `Currency`: ISO 4217 alphabetic code, English/Arabic names, minor units, active flag.
 - `Organization.baseCurrencyCode`: must reference an existing currency; precision and rounding mode

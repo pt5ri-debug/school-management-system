@@ -139,6 +139,25 @@ model Organization {
   exchangeRateSnapshots                ExchangeRateSnapshot[]
   financeDocumentEvents                FinanceDocumentEvent[]
   cashierSessions                      CashierSession[]
+  libraries                            Library[]
+  libraryOpeningHours                  LibraryOpeningHour[]
+  bookAuthors                          BookAuthor[]
+  bookPublishers                       BookPublisher[]
+  bookCategories                       BookCategory[]
+  bookKeywords                         BookKeyword[]
+  bookTitles                           BookTitle[]
+  bookTitleAuthors                     BookTitleAuthor[]
+  bookTitlePublishers                  BookTitlePublisher[]
+  bookTitleCategories                  BookTitleCategory[]
+  bookTitleKeywords                    BookTitleKeyword[]
+  bookCopies                           BookCopy[]
+  bookCopyStatusHistory                BookCopyStatusHistory[]
+  libraryBorrowers                     LibraryBorrower[]
+  libraryLoans                         LibraryLoan[]
+  libraryLoanRenewals                  LibraryLoanRenewal[]
+  libraryReservations                  LibraryReservation[]
+  libraryIncidents                     LibraryIncident[]
+  libraryCharges                       LibraryCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -226,6 +245,15 @@ model Branch {
   exchangeRateSnapshots             ExchangeRateSnapshot[]
   financeDocumentEvents             FinanceDocumentEvent[]
   cashierSessions                   CashierSession[]
+  libraries                         Library[]
+  bookCopies                        BookCopy[]
+  bookCopyStatusHistory             BookCopyStatusHistory[]
+  libraryBorrowers                  LibraryBorrower[]
+  libraryLoans                      LibraryLoan[]
+  libraryLoanRenewals               LibraryLoanRenewal[]
+  libraryReservations               LibraryReservation[]
+  libraryIncidents                  LibraryIncident[]
+  libraryCharges                    LibraryCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -938,6 +966,7 @@ model Student {
   payments                Payment[]
   refunds                 Refund[]
   invoiceAdjustments      InvoiceAdjustment[]
+  libraryBorrowers        LibraryBorrower[]
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -2255,6 +2284,7 @@ model Invoice {
   adjustments          InvoiceAdjustment[]
   refunds              Refund[]
   discounts            StudentDiscount[]
+  libraryCharges       LibraryCharge[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -3165,4 +3195,533 @@ model ResultBatchSubject {
   @@unique([organizationId, id])
   @@index([organizationId, studentId, batchId])
   @@map("result_batch_subjects")
+}
+
+/// Branch library configuration. Policies are data, not hard-coded school rules.
+model Library {
+  id                      String  @id @default(uuid())
+  organizationId          String  @map("organization_id")
+  branchId                String  @map("branch_id")
+  code                    String
+  nameEn                  String  @map("name_en")
+  nameAr                  String  @map("name_ar")
+  locationEn              String? @map("location_en")
+  locationAr              String? @map("location_ar")
+  isActive                Boolean @default(true) @map("is_active")
+  maxBorrowingLimit       Int     @default(5) @map("max_borrowing_limit")
+  defaultLoanDays         Int     @default(14) @map("default_loan_days")
+  maxRenewals             Int     @default(1) @map("max_renewals")
+  renewalDays             Int     @default(7) @map("renewal_days")
+  allowReservations       Boolean @default(true) @map("allow_reservations")
+  reservationHoldDays     Int     @default(3) @map("reservation_hold_days")
+  maxActiveReservations   Int     @default(3) @map("max_active_reservations")
+  allowStudents           Boolean @default(true) @map("allow_students")
+  allowStaff              Boolean @default(true) @map("allow_staff")
+  allowOther              Boolean @default(false) @map("allow_other")
+  requireActiveEnrollment Boolean @default(true) @map("require_active_enrollment")
+  blockOnOverdue          Boolean @default(true) @map("block_on_overdue")
+  blockOnLost             Boolean @default(true) @map("block_on_lost")
+  blockOnOpenIncident     Boolean @default(true) @map("block_on_open_incident")
+  overdueGraceDays        Int     @default(0) @map("overdue_grace_days")
+  overdueFinePerDayMinor  Int     @default(0) @map("overdue_fine_per_day_minor")
+  lostChargeMinor         Int?    @map("lost_charge_minor")
+  damagedChargeMinor      Int?    @map("damaged_charge_minor")
+  replacementChargeMinor  Int?    @map("replacement_charge_minor")
+  autoChargeOverdue       Boolean @default(false) @map("auto_charge_overdue")
+  autoChargeLost          Boolean @default(false) @map("auto_charge_lost")
+  autoChargeDamaged       Boolean @default(false) @map("auto_charge_damaged")
+  requireChargeApproval   Boolean @default(true) @map("require_charge_approval")
+  chargeCurrencyCode      String? @map("charge_currency_code")
+  notes                   String?
+  createdBy               String  @map("created_by")
+  updatedBy               String? @map("updated_by")
+
+  organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  openingHours  LibraryOpeningHour[]
+  copies        BookCopy[]
+  statusHistory BookCopyStatusHistory[]
+  borrowers     LibraryBorrower[]
+  loans         LibraryLoan[]
+  renewals      LibraryLoanRenewal[]
+  reservations  LibraryReservation[]
+  incidents     LibraryIncident[]
+  charges       LibraryCharge[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("libraries")
+}
+
+model LibraryOpeningHour {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  libraryId      String  @map("library_id")
+  dayOfWeek      Int     @map("day_of_week")
+  opensAt        String  @map("opens_at")
+  closesAt       String  @map("closes_at")
+  isClosed       Boolean @default(false) @map("is_closed")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  library      Library      @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, libraryId, dayOfWeek])
+  @@index([organizationId, libraryId])
+  @@map("library_opening_hours")
+}
+
+model BookAuthor {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  nameEn         String  @map("name_en")
+  nameAr         String? @map("name_ar")
+  normalizedName String  @map("normalized_name")
+  createdBy      String  @map("created_by")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  titles       BookTitleAuthor[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, normalizedName])
+  @@unique([organizationId, id])
+  @@index([organizationId, nameEn])
+  @@map("book_authors")
+}
+
+model BookPublisher {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  nameEn         String  @map("name_en")
+  nameAr         String? @map("name_ar")
+  normalizedName String  @map("normalized_name")
+  createdBy      String  @map("created_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  titles       BookTitlePublisher[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, normalizedName])
+  @@unique([organizationId, id])
+  @@index([organizationId, nameEn])
+  @@map("book_publishers")
+}
+
+model BookCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  normalizedName String  @map("normalized_name")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  titles       BookTitleCategory[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, normalizedName])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("book_categories")
+}
+
+model BookKeyword {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  keywordEn         String  @map("keyword_en")
+  keywordAr         String? @map("keyword_ar")
+  normalizedKeyword String  @map("normalized_keyword")
+  createdBy         String  @map("created_by")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  titles       BookTitleKeyword[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, normalizedKeyword])
+  @@unique([organizationId, id])
+  @@index([organizationId, keywordEn])
+  @@map("book_keywords")
+}
+
+model BookTitle {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  isbn                 String?
+  titleEn              String    @map("title_en")
+  titleAr              String    @map("title_ar")
+  subtitleEn           String?   @map("subtitle_en")
+  subtitleAr           String?   @map("subtitle_ar")
+  publicationYear      Int?      @map("publication_year")
+  edition              String?
+  languageCode         String?   @map("language_code")
+  descriptionEn        String?   @map("description_en")
+  descriptionAr        String?   @map("description_ar")
+  classificationCode   String?   @map("classification_code")
+  shelfLocation        String?   @map("shelf_location")
+  coverAttachmentId    String?   @map("cover_attachment_id")
+  acquisitionDate      DateTime? @map("acquisition_date")
+  acquisitionSource    String?   @map("acquisition_source")
+  acquisitionCostMinor Int?      @map("acquisition_cost_minor")
+  currencyCode         String?   @map("currency_code")
+  notes                String?
+  isActive             Boolean   @default(true) @map("is_active")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  authors      BookTitleAuthor[]
+  publishers   BookTitlePublisher[]
+  categories   BookTitleCategory[]
+  keywords     BookTitleKeyword[]
+  copies       BookCopy[]
+  reservations LibraryReservation[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, isbn])
+  @@unique([organizationId, id])
+  @@index([organizationId, titleEn])
+  @@index([organizationId, titleAr])
+  @@index([organizationId, isActive])
+  @@map("book_titles")
+}
+
+model BookTitleAuthor {
+  organizationId String  @map("organization_id")
+  titleId        String  @map("title_id")
+  authorId       String  @map("author_id")
+  isPrimary      Boolean @default(false) @map("is_primary")
+  position       Int     @default(0)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title        BookTitle    @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Cascade)
+  author       BookAuthor   @relation(fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([titleId, authorId])
+  @@index([authorId])
+  @@map("book_title_authors")
+}
+
+model BookTitlePublisher {
+  organizationId String @map("organization_id")
+  titleId        String @map("title_id")
+  publisherId    String @map("publisher_id")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title        BookTitle     @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Cascade)
+  publisher    BookPublisher @relation(fields: [organizationId, publisherId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([titleId, publisherId])
+  @@index([publisherId])
+  @@map("book_title_publishers")
+}
+
+model BookTitleCategory {
+  organizationId String @map("organization_id")
+  titleId        String @map("title_id")
+  categoryId     String @map("category_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title        BookTitle    @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Cascade)
+  category     BookCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([titleId, categoryId])
+  @@index([categoryId])
+  @@map("book_title_categories")
+}
+
+model BookTitleKeyword {
+  organizationId String @map("organization_id")
+  titleId        String @map("title_id")
+  keywordId      String @map("keyword_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title        BookTitle    @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Cascade)
+  keyword      BookKeyword  @relation(fields: [organizationId, keywordId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([titleId, keywordId])
+  @@index([keywordId])
+  @@map("book_title_keywords")
+}
+
+model BookCopy {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  libraryId            String    @map("library_id")
+  titleId              String    @map("title_id")
+  copyNumber           String    @map("copy_number")
+  barcode              String
+  shelfLocation        String?   @map("shelf_location")
+  acquisitionDate      DateTime? @map("acquisition_date")
+  acquisitionSource    String?   @map("acquisition_source")
+  acquisitionCostMinor Int?      @map("acquisition_cost_minor")
+  currencyCode         String?   @map("currency_code")
+  status               String    @default("AVAILABLE")
+  condition            String    @default("GOOD")
+  notes                String?
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+  version              Int       @default(1)
+
+  organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library       Library                 @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  title         BookTitle               @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Restrict)
+  statusHistory BookCopyStatusHistory[]
+  loans         LibraryLoan[]
+  incidents     LibraryIncident[]
+  reservations  LibraryReservation[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, barcode])
+  @@unique([organizationId, libraryId, copyNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status])
+  @@index([organizationId, titleId, status])
+  @@map("book_copies")
+}
+
+model BookCopyStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  libraryId      String  @map("library_id")
+  copyId         String  @map("copy_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  condition      String?
+  reason         String?
+  changedBy      String  @map("changed_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library      @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  copy         BookCopy     @relation(fields: [organizationId, copyId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, copyId, createdAt])
+  @@map("book_copy_status_history")
+}
+
+model LibraryBorrower {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  libraryId       String    @map("library_id")
+  borrowerKey     String    @map("borrower_key")
+  borrowerType    String    @map("borrower_type")
+  studentId       String?   @map("student_id")
+  userId          String?   @map("user_id")
+  status          String    @default("ACTIVE")
+  suspendedReason String?   @map("suspended_reason")
+  suspendedAt     DateTime? @map("suspended_at")
+  suspendedBy     String?   @map("suspended_by")
+  notes           String?
+  createdBy       String    @map("created_by")
+  updatedBy       String?   @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library              @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  student      Student?             @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  loans        LibraryLoan[]
+  reservations LibraryReservation[]
+  incidents    LibraryIncident[]
+  charges      LibraryCharge[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, libraryId, borrowerKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, borrowerType, status])
+  @@index([organizationId, studentId])
+  @@index([organizationId, userId])
+  @@map("library_borrowers")
+}
+
+model LibraryLoan {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  libraryId       String    @map("library_id")
+  borrowerId      String    @map("borrower_id")
+  copyId          String    @map("copy_id")
+  loanNumber      String    @map("loan_number")
+  borrowedAt      DateTime  @map("borrowed_at")
+  dueAt           DateTime  @map("due_at")
+  returnedAt      DateTime? @map("returned_at")
+  returnCondition String?   @map("return_condition")
+  renewalCount    Int       @default(0) @map("renewal_count")
+  status          String    @default("ACTIVE")
+  checkoutBy      String    @map("checkout_by")
+  returnedBy      String?   @map("returned_by")
+  notes           String?
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library              @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  borrower     LibraryBorrower      @relation(fields: [organizationId, borrowerId], references: [organizationId, id], onDelete: Restrict)
+  copy         BookCopy             @relation(fields: [organizationId, copyId], references: [organizationId, id], onDelete: Restrict)
+  renewals     LibraryLoanRenewal[]
+  incidents    LibraryIncident[]
+  charges      LibraryCharge[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, loanNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, dueAt])
+  @@index([organizationId, borrowerId, status])
+  @@index([organizationId, copyId, status])
+  @@map("library_loans")
+}
+
+model LibraryLoanRenewal {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  libraryId      String   @map("library_id")
+  loanId         String   @map("loan_id")
+  previousDueAt  DateTime @map("previous_due_at")
+  newDueAt       DateTime @map("new_due_at")
+  renewedBy      String   @map("renewed_by")
+  notes          String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library      @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  loan         LibraryLoan  @relation(fields: [organizationId, loanId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, loanId, createdAt])
+  @@map("library_loan_renewals")
+}
+
+model LibraryReservation {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  libraryId      String    @map("library_id")
+  titleId        String    @map("title_id")
+  borrowerId     String    @map("borrower_id")
+  copyId         String?   @map("copy_id")
+  status         String    @default("WAITING")
+  reservedAt     DateTime  @map("reserved_at")
+  expiresAt      DateTime? @map("expires_at")
+  readyAt        DateTime? @map("ready_at")
+  fulfilledAt    DateTime? @map("fulfilled_at")
+  cancelledAt    DateTime? @map("cancelled_at")
+  cancelledBy    String?   @map("cancelled_by")
+  notes          String?
+  createdBy      String    @map("created_by")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library         @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  title        BookTitle       @relation(fields: [organizationId, titleId], references: [organizationId, id], onDelete: Restrict)
+  borrower     LibraryBorrower @relation(fields: [organizationId, borrowerId], references: [organizationId, id], onDelete: Restrict)
+  copy         BookCopy?       @relation(fields: [organizationId, copyId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, reservedAt])
+  @@index([organizationId, titleId, status, reservedAt])
+  @@index([organizationId, borrowerId, status])
+  @@map("library_reservations")
+}
+
+model LibraryIncident {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  libraryId      String    @map("library_id")
+  copyId         String    @map("copy_id")
+  loanId         String?   @map("loan_id")
+  borrowerId     String?   @map("borrower_id")
+  type           String
+  status         String    @default("OPEN")
+  reportedAt     DateTime  @map("reported_at")
+  reportedBy     String    @map("reported_by")
+  description    String
+  resolution     String?
+  resolvedAt     DateTime? @map("resolved_at")
+  resolvedBy     String?   @map("resolved_by")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library          @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  copy         BookCopy         @relation(fields: [organizationId, copyId], references: [organizationId, id], onDelete: Restrict)
+  loan         LibraryLoan?     @relation(fields: [organizationId, loanId], references: [organizationId, id], onDelete: Restrict)
+  borrower     LibraryBorrower? @relation(fields: [organizationId, borrowerId], references: [organizationId, id], onDelete: Restrict)
+  charges      LibraryCharge[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, type])
+  @@index([organizationId, copyId, status])
+  @@map("library_incidents")
+}
+
+model LibraryCharge {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  libraryId      String    @map("library_id")
+  chargeKey      String    @map("charge_key")
+  incidentId     String?   @map("incident_id")
+  loanId         String?   @map("loan_id")
+  borrowerId     String    @map("borrower_id")
+  type           String
+  amountMinor    Int       @map("amount_minor")
+  currencyCode   String    @map("currency_code")
+  status         String    @default("PENDING_APPROVAL")
+  invoiceId      String?   @map("invoice_id")
+  approvedBy     String?   @map("approved_by")
+  approvedAt     DateTime? @map("approved_at")
+  rejectedReason String?   @map("rejected_reason")
+  createdBy      String    @map("created_by")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  library      Library          @relation(fields: [organizationId, libraryId], references: [organizationId, id], onDelete: Restrict)
+  incident     LibraryIncident? @relation(fields: [organizationId, incidentId], references: [organizationId, id], onDelete: Restrict)
+  loan         LibraryLoan?     @relation(fields: [organizationId, loanId], references: [organizationId, id], onDelete: Restrict)
+  borrower     LibraryBorrower  @relation(fields: [organizationId, borrowerId], references: [organizationId, id], onDelete: Restrict)
+  invoice      Invoice?         @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, chargeKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, type])
+  @@index([organizationId, borrowerId, status])
+  @@map("library_charges")
 }

@@ -5,9 +5,9 @@
 This document defines the foundation and delivered phases of a bilingual school management and
 student affairs system. Phase 0 establishes a safe local-first foundation. Tasks 007–013 add
 authentication, user management, academic structure, admission/enrollment, student affairs, daily
-attendance, organization/currency settings, and the examination/mark foundation. Finance,
-accounting, HR, payroll, official promotion/report-card rules, and portal workflows remain out of
-scope.
+attendance, organization/currency settings, the examination/mark foundation, finance workflows,
+and library management. Accounting, tax, HR, payroll, official promotion/report-card rules, and
+general portal workflows remain out of scope.
 
 The system serves Kindergarten, Primary, Preparatory, and Secondary stages across multiple branches
 of one school organization. Arabic and English are first-class languages from day one.
@@ -161,6 +161,22 @@ of one school organization. Arabic and English are first-class languages from da
 | F-164 | Result publication          | Batches move through calculated, approved, published, locked, revoked, and superseded states. Publication stores immutable student/subject snapshots.                                                                        |
 | F-165 | Examination reports         | Schedule, missing-mark, absence/makeup, subject-statistics, pass/fail, and student-result reports are available with CSV export.                                                                                             |
 | F-166 | Parent/student results      | Linked parents/students can read published result batches only; no general portal or result mutation is provided.                                                                                                            |
+
+### 3.3G Library management (Task 015)
+
+| ID    | Requirement         | Acceptance                                                                                                                                                                               |
+| ----- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-170 | Library settings    | Each branch library stores bilingual names, opening hours, borrowing limit, loan/renewal days, reservation policy, eligibility blocks, and charge policy. Policies are configuration.    |
+| F-171 | Catalog             | Organization-wide titles, authors, publishers, categories, and keywords are bilingual; physical copies are branch-owned with barcode, accession number, condition, and status history.   |
+| F-172 | Borrowers           | Students and staff can be registered as borrowers; eligibility checks enforce active status, branch access, optional enrollment, overdue, lost, and open-incident blocks.                |
+| F-173 | Circulation         | Checkout, return, and renewal change copy status transactionally; one active loan per copy and one active reservation per borrower/title/library are enforced by partial unique indexes. |
+| F-174 | Reservations        | Reservations move through waiting, ready, fulfilled, cancelled, and expired states with queue order and hold policy.                                                                     |
+| F-175 | Incidents           | Lost, damaged, overdue, and other incidents support investigation, resolution, waiver, copy withdrawal/restoration, and optional charge generation.                                      |
+| F-176 | Money and finance   | Library amounts use integer minor units and ISO 4217 codes. Approved charges create one idempotent finance invoice through the finance service, preserving the exchange-rate snapshot.   |
+| F-177 | Reports             | Catalog, availability, borrowed, overdue, reservation, lost, damaged, inventory, history, most-borrowed, unused, activity, and charge-summary reports support CSV export.                |
+| F-178 | Linked visibility   | Guardians/students see only linked students' loans, reservations, history, charges, and incidents; the view is read-only.                                                                |
+| F-179 | Isolation and audit | Every library read/write is organization- and branch-scoped; cross-branch identifiers are rejected; circulation, incidents, and charges write append-only history/audit records.         |
+| F-180 | No invented policy  | No legal lending age, fine, tax, replacement, depreciation, or accounting rule is hard-coded. The module does not implement offline operation or synchronization.                        |
 
 ### 3.4 Currency configuration
 
