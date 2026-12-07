@@ -92,7 +92,8 @@ Not implemented:
 
 The migration seeds these permissions and grants attendance permissions to the system administrator
 role. It grants a narrower set to the system staff role. Custom roles receive only what an
-administrator explicitly assigns.
+administrator explicitly assigns. A role with `attendance.settings.manage` can read and update
+attendance settings without also holding `attendance.register.view`.
 
 The guardian/student self-service routes use a stronger link check instead of a role permission: the
 authenticated account must be a `GUARDIAN` or `STUDENT` profile linked to the requested student.
