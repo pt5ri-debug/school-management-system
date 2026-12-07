@@ -208,7 +208,37 @@ points, zero, and values longer than 40 characters. The application still must:
   events, decisions, student status history, and transfers are history records and are not updated
   in place.
 
-## 10.4 Task 013 examination constraints
+## 10.4 Task 012 attendance constraints
+
+- `attendance_configurations` is unique per organization and branch. Insert and update triggers
+  require `mode` in `DAILY`/`PERIOD`, `HH:MM` times, non-negative late/early thresholds, and
+  repeated/consecutive thresholds of at least 1. The service additionally rejects `PERIOD` and
+  requires the end time to be after the start time.
+- `attendance_registers` is unique per organization, section, attendance date, and mode. Triggers
+  require a known status, non-negative counts with `recorded_count <= expected_count`, and a
+  non-empty exception reason when `is_exception` is true.
+- A delete trigger rejects all `attendance_registers` deletes. An update trigger blocks changes while
+  a register remains `FINALIZED`; reopening first changes the status to `REOPENED`, and every
+  transition is written to `attendance_register_status_history`.
+- `attendance_records` is unique per organization/register/student and per
+  organization/student/date/mode. Triggers require a known status, `HH:MM` arrival and
+  early-departure times, and non-negative minute fields.
+- A delete trigger rejects all `attendance_records` deletes. Update and insert triggers reject
+  changes while the parent register is `FINALIZED`. `version` supports compare-and-swap updates in
+  the service.
+- `attendance_record_history` and `attendance_register_status_history` are append-only; triggers
+  reject updates and deletes.
+- `attendance_excuses` has a partial unique index allowing at most one active
+  (`SUBMITTED`, `UNDER_REVIEW`, or `APPROVED`) excuse per attendance record. Triggers require a
+  known status, `date_from <= date_to`, and a non-empty reason. A delete trigger rejects excuses.
+- `attendance_excuse_documents` is unique per excuse and attachment and rejects deletes.
+  `attendance_excuse_status_history` is append-only.
+- `attendance_notifications` is unique per organization, user, and dedupe key. Triggers require
+  `UNREAD` or `READ`. Notifications are internal rows; no external delivery table exists.
+- Period attendance has no tables. `mode` is a reserved migration path only, and the service rejects
+  `PERIOD` until an approved timetable/period model exists.
+
+## 10.5 Task 013 examination constraints
 
 - `subjects` and `grading_scales` are unique per organization code, English name, and Arabic name.
 - `grading_scale_bands` is unique per scale and minimum basis point. A CHECK enforces
@@ -236,9 +266,10 @@ points, zero, and values longer than 40 characters. The application still must:
 - Payment idempotency and allocation balance: no invoice/payment tables exist yet.
 - Overlapping exchange-rate intervals: no approved business policy yet; application validation and
   tests must be added with the finance module.
-- Admission, student, enrollment, exam, and mark status transitions are enforced in application code,
+- Admission, student, enrollment, attendance, exam, and mark status transitions are enforced in application code,
   not by a database state-machine trigger. Unknown status strings are rejected by validation/CHECK
   constraints.
 - Official pass/fail, promotion, retention, rank, report-card, and transcript rules are not enforced
   because no such rule has been approved.
+- Period attendance tables and timetable rules: not implemented; daily attendance only.
 - Backup encryption: not implemented.

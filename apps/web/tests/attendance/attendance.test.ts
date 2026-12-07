@@ -32,6 +32,7 @@ let adminContext: AuthContext;
 let branchAContext: AuthContext;
 let parentContext: AuthContext;
 let reviewerContext: AuthContext;
+let settingsContext: AuthContext;
 
 const WORKING_DATE = new Date('2026-09-06T00:00:00.000Z');
 const FRIDAY_DATE = new Date('2026-09-11T00:00:00.000Z');
@@ -147,6 +148,15 @@ beforeAll(async () => {
     branchId: branchAId,
     email: 'attendance-reviewer@example.test',
     roleId: reviewerRole.id,
+  });
+  const settingsRole = await createRole(prisma, organizationId, 'attendance-settings-manager', [
+    'attendance.settings.manage',
+  ]);
+  await createTestUser(prisma, {
+    organizationId,
+    branchId: branchAId,
+    email: 'attendance-settings@example.test',
+    roleId: settingsRole.id,
   });
 
   const year = await prisma.academicYear.create({
@@ -294,6 +304,7 @@ beforeAll(async () => {
   branchAContext = await contextFor('attendance-branch@example.test');
   parentContext = await contextFor('attendance-parent@example.test');
   reviewerContext = await contextFor('attendance-reviewer@example.test');
+  settingsContext = await contextFor('attendance-settings@example.test');
 });
 
 afterAll(async () => {
@@ -431,6 +442,12 @@ describe('attendance register lifecycle', () => {
     await notifications.markNotificationRead(parentContext, unread.id);
     const after = await notifications.listMyNotifications(parentContext, { pageSize: 10 });
     expect(after.items.find((item) => item.id === unread.id)?.status).toBe('READ');
+  });
+
+  it('lets a settings-only manager read attendance settings', async () => {
+    const settings = await import('@/lib/attendance/settings');
+    const value = await settings.getAttendanceSettings(settingsContext, branchAId);
+    expect(value.branchId).toBe(branchAId);
   });
 
   it('isolates branch access', async () => {
