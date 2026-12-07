@@ -101,8 +101,9 @@ working-days setting is configuration only; timetable generation is not implemen
 
 - `User`, `Role`, `Permission`, `UserRole`, `RolePermission`, `UserBranchAccess`, `Session`,
   `LoginAttempt`, and `PasswordResetToken` models.
-- Argon2id password hashing (`@node-rs/argon2`), configurable password policy, and a one-time local
-  password-reset token flow.
+- Argon2id password hashing (`hash-wasm`, portable WebAssembly implementation), configurable
+  password policy, and a one-time local password-reset token flow. The WASM build avoids
+  platform-specific native binaries on Windows and Linux.
 - Server-side sessions with hashed tokens, HttpOnly/SameSite cookies, idle and absolute expiry,
   rotation on login, logout, administrator revocation, and revocation on deactivation/password
   change.
@@ -136,7 +137,7 @@ identities, TLS termination, or a dedicated break-glass CLI.
 | ORM             | Prisma Client and Prisma Migrate        | 7.10.1                    |
 | SQLite adapter  | `@prisma/adapter-better-sqlite3`        | 7.10.1                    |
 | Validation      | Zod                                     | 4.6.7                     |
-| Passwords       | `@node-rs/argon2` (Argon2id)            | 2.2.2                     |
+| Passwords       | `hash-wasm` (Argon2id, portable WASM)   | 4.13.0                    |
 | Tests           | Vitest                                  | 5.1.2                     |
 | Lint/format     | ESLint flat config, Prettier            | 10.16.0, 3.10.2           |
 

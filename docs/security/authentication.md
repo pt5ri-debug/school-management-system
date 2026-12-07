@@ -8,8 +8,9 @@ implement cloud identity, email delivery, OAuth, SSO, MFA, or offline client aut
 ## Implemented controls
 
 - Local user accounts are stored in `users` and belong to exactly one organization.
-- Passwords are hashed with Argon2id using `@node-rs/argon2` (19,456 KiB memory, two iterations,
-  parallelism 1, 32-byte output). A unique salt is generated for every hash.
+- Passwords are hashed with Argon2id using `hash-wasm` (19,456 KiB memory, two iterations,
+  parallelism 1, 32-byte output). A unique salt is generated for every hash. The WebAssembly
+  implementation avoids platform-specific native binaries on Windows and Linux deployments.
 - Login is by normalized email and password. The same generic failure response is returned for an
   unknown email, a wrong password, a disabled account, or a temporarily locked account.
 - Unknown-account attempts run a dummy Argon2 verification so the response is not an obvious
