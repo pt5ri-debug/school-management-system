@@ -12,14 +12,14 @@ with browser access from the school LAN.
 
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
-records management, Task 012 attendance management, and Task 013 settings/examination lifecycle.**
+records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
+Task 014 finance workflows, and Task 015 library management.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
-result batches, publication, CSV reports, and read-only parent/student result views exist. Do not
-implement period attendance, official grading/promotion rules, report cards, transcripts, finance,
-accounting, HR, payroll, external messaging, or general portal business modules without explicit
-approval. Do not proceed
-to Phase 5 automatically.
+result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
+and library circulation exist. Do not implement period attendance, official grading/promotion
+rules, report cards, transcripts, accounting, tax, HR, payroll, external messaging, or general
+portal business modules without explicit approval. Do not proceed to the next phase automatically.
 
 ## Active architecture
 
@@ -41,6 +41,12 @@ to Phase 5 automatically.
 - `apps/web/lib/exams`: subjects, grading scales, exam periods, categories, schedules, mark
   registers, makeups, weighted result batches, publication snapshots, reports, and CSV export.
 - `apps/web/components/exams`: bilingual mark-entry, register workflow, and result controls.
+- `apps/web/lib/finance`: fee configuration, invoices, payments, discounts, refunds, adjustments,
+  cashier sessions, reports, and the library-charge invoice bridge.
+- `apps/web/components/finance`: bilingual finance forms, tables, cashier, and report controls.
+- `apps/web/lib/library`: branch library settings, catalog, copies, borrowers, circulation,
+  reservations, incidents, charges, reports, and linked-student visibility services.
+- `apps/web/components/library`: bilingual library forms, action controls, status pills, and tables.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -102,6 +108,24 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Use the shared `@sms/validation` schemas for locale, ISO 4217, UUID, and decimal-string checks.
 - Keep route handlers thin: validate input, call a service, map known errors to safe HTTP responses,
   and never leak stack traces, filesystem paths, or secrets.
+
+## Library module conventions
+
+- A `Library` belongs to exactly one organization and branch. Copies, borrowers, loans, reservations,
+  incidents, and charges carry both `organization_id` and `branch_id`; never trust a client branch
+  id without `requireBranch`/`assertBranchAccess`.
+- Catalog titles, authors, publishers, categories, and keywords are organization-wide. Physical
+  copies are branch-owned. A title can have copies in several branches.
+- Library money uses integer minor units and the configured currency code. Approved library charges
+  are converted into finance invoices only through `createLibraryChargeInvoice`; never write invoice
+  rows directly from the library module. Finance owns exchange-rate snapshots and rounding.
+- Circulation changes copy status and writes status history in one transaction. Loan, renewal,
+  status-history, incident, and charge rows are append-only. Use the partial unique indexes and
+  service checks; do not add a second active loan for the same copy.
+- Do not hard-code borrowing limits, fine amounts, reservation holds, or eligibility rules. They are
+  branch library settings configured by administrators.
+- Library pages and routes use the `library.*` permission codes. Linked-student library views are
+  read-only and limited to the same guardian/student relationship rules as attendance and results.
 
 ## Data and tenancy rules
 

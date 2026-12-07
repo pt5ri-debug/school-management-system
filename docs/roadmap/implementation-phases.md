@@ -281,6 +281,35 @@ Exit criteria met for the operational scope:
 - Historical transactions retain their exchange-rate snapshot.
 - Financial audit events and access controls are implemented.
 
+## Phase 5b — Library management (Task 015, implemented)
+
+**Goal:** integrated branch library operations with catalog, circulation, reservations, incidents,
+and finance-safe charges.
+
+Implemented:
+
+- Branch library settings, bilingual catalog records, physical copies, barcodes, shelf locations,
+  condition/status history, and organization-wide catalog vocabulary.
+- Student and staff borrowers with eligibility checks, borrowing limits, suspension, and optional
+  active-enrollment enforcement.
+- Checkout, return, renewal, and reservation queues with transactional copy status changes and
+  partial unique indexes preventing duplicate active loans and reservations.
+- Lost, damaged, overdue, and other incidents with investigation, resolution, waiver, copy
+  withdrawal/restoration, and configurable charge generation.
+- Charge approval through the finance service layer, creating one idempotent invoice with the finance
+  exchange-rate snapshot.
+- Bilingual admin pages, read-only linked-student pages, permission-checked REST routes, and CSV
+  reports.
+- Integration coverage for configuration, catalog/copy registration, checkout, return, incidents,
+  charges, and invoice creation.
+
+Explicitly not implemented:
+
+- Barcode scanner/RFID integration, digital content, external library protocols, inter-library
+  loans, or acquisition orders.
+- Depreciation, accounting entries, or tax treatment for library assets and charges.
+- Offline operation or cloud/local synchronization.
+
 ## Phase 6 — Portals and notifications
 
 **Goal:** role-specific experiences for parents, students, teachers, and staff.

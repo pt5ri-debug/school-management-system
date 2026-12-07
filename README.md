@@ -6,14 +6,16 @@ Primary, Preparatory, and Secondary stages.
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
 > Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
 > affairs and records management + Task 012 attendance management + Task 013 organization/currency
-> settings and examination lifecycle.**
+> settings and examination lifecycle + Task 014 financial management + Task 015 library
+> management.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
 > interface, academic structure configuration, the admission-to-enrollment workflow, daily
 > attendance, organization/currency settings, and the examination lifecycle are implemented.
-> Finance, accounting, HR, payroll, official promotion/report-card rules, and portal workflows are
-> not implemented. Phase 5 must not start without explicit approval.
+> Finance workflows and library management are implemented. Accounting, tax, HR, payroll, official
+> promotion/report-card rules, external messaging, and general portal workflows are not implemented.
+> Do not start the next phase without explicit approval.
 
 ## Active architecture
 
@@ -29,6 +31,48 @@ not part of the active build. The active local-first profile is:
 
 A local installation is the system of record for that school. It is not an offline-first client and
 does not synchronize with a cloud copy.
+
+## What Task 015 delivers
+
+- Branch library configuration with bilingual names, opening hours, borrowing limits, loan and
+  renewal periods, reservation policy, eligibility blocks, and charge policy. Policies are stored
+  data and are not hard-coded school rules.
+- Catalog titles, authors, publishers, categories, keywords, ISBN, classification, shelf location,
+  and bilingual descriptions. Physical copies have barcodes, accession numbers, condition, status
+  history, acquisition metadata, and branch/library ownership.
+- Student and staff borrowers, active-loan limits, suspension/restoration, eligibility checks for
+  overdue loans, lost copies, and open incidents, and optional active-enrollment enforcement.
+- Checkout, return, renewal, and reservation queues with transactional copy-status changes,
+  partial unique indexes preventing duplicate active loans and reservations, and append-only loan,
+  renewal, status-history, incident, and charge records.
+- Lost, damaged, overdue, and other incidents with investigation, resolution, waiver, copy
+  withdrawal, and optional charge generation. Charge approval creates one idempotent finance
+  invoice through the finance service layer, preserving the finance exchange-rate snapshot.
+- Bilingual admin pages under `/{locale}/admin/library` and read-only linked-student pages under
+  `/{locale}/library`, with permission checks, branch scoping, and CSV reports.
+- Permission-checked REST routes under `/api/v1/admin/library` and `/api/v1/library`, with CSRF and
+  same-origin checks on writes.
+- Integration coverage for library configuration, catalog/copy registration, checkout, return,
+  incidents, charge approval, and finance invoice creation.
+
+Task 015 does not implement a barcode scanner integration, RFID, digital content lending, external
+library protocols, inter-library loans, purchase orders, depreciation accounting, or offline
+operation. It stores no student health data and does not claim synchronization between deployments.
+
+## What Task 014 delivers
+
+- Fee categories, fee items, payment methods, fee structures, and student fee assignments.
+- Invoices, invoice lines, installments, payments, allocations, advances, and payment reversal.
+- Discounts, refunds, invoice adjustments, and cashier sessions with approval workflows.
+- Branch finance settings, academic-year finance configuration, document numbering, and audit
+  events.
+- Finance reports, CSV export, print templates, and read-only parent/student portal views.
+- Integer minor units, organization base currency, exact exchange-rate snapshots, and deterministic
+  rounding.
+
+Task 014 does not implement a chart of accounts, journals, ledgers, trial balance, tax, payroll,
+statutory reports, cross-currency settlement, payment gateways, bank reconciliation, or cheque
+clearing.
 
 ## What Task 013 delivers
 
@@ -220,10 +264,10 @@ working-days setting is configuration only; timetable generation is not implemen
 
 Task 008's person profiles remain identity-linking records. Task 010 adds the student, guardian,
 admission, document, and enrollment business records. Task 012 adds daily attendance. Task 013 adds
-organization/currency settings and the examination lifecycle. Still not implemented:
-staff/HR, period attendance, official grading/promotion, report cards, transcripts,
-finance/accounting, portals, email/SMS, MFA/SSO, multi-organization identities, TLS termination, or
-a dedicated break-glass CLI.
+organization/currency settings and the examination lifecycle. Task 014 adds finance workflows and
+Task 015 adds library management. Still not implemented: staff/HR, period attendance, official
+grading/promotion, report cards, transcripts, accounting, tax, general portals, email/SMS, MFA/SSO,
+multi-organization identities, TLS termination, or a dedicated break-glass CLI.
 
 ## Technology stack
 

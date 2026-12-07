@@ -1,3 +1,4 @@
+import { libraryAr } from './library';
 import type { Dictionary } from './en';
 
 export const ar: Dictionary = {
@@ -1091,6 +1092,7 @@ export const ar: Dictionary = {
         },
       },
     },
+    library: libraryAr,
     attendance: {
       nav: {
         overview: 'الحضور',
