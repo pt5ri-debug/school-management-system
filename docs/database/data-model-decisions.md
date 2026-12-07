@@ -355,6 +355,32 @@ enrollment records.
 - Confidential administrative notes are filtered in the service layer. Reports never include note
   content, and restricted notes require `student-affairs.confidential.view`.
 
+## 12.5 Task 012 attendance model
+
+Attendance is daily-only in Task 012. The schema keeps a `mode` column so an approved future
+timetable design can add period rows without rewriting daily history, but the service layer and UI
+accept only `DAILY`.
+
+- `AttendanceRegister` is unique by organization, section, attendance date, and mode. It is the
+  finalization unit and stores expected/recorded counters, lifecycle actors and timestamps, and an
+  exception reason for authorized non-working days.
+- `AttendanceRecord` is unique by organization, register, and student, with a second unique key on
+  organization, student, date, and mode. A row is created for every expected student, including
+  `NOT_RECORDED`.
+- Records use an integer `version` for compare-and-swap updates. Finalized registers are protected
+  by SQLite triggers, and records cannot be deleted.
+- `AttendanceRecordHistory` and `AttendanceRegisterStatusHistory` are append-only. Correction
+  reasons are required when reopening and when changing records in a reopened register.
+- `AttendanceExcuse` keeps the original record status. Approval records the excuse separately; a
+  partial unique index prevents more than one active excuse for the same record.
+- Attendance settings are branch configuration. The migration seeds defaults for existing branches
+  and grants attendance permissions to the system administrator and a narrower staff set.
+- Notifications are internal `AttendanceNotification` rows with deduplication keys. No external
+  delivery provider is configured.
+- No health data is stored. Excuse reasons are short administrative explanations, not medical
+  records. Period attendance, legal absence rules, and jurisdiction-specific thresholds remain
+  deferred decisions.
+
 ## 13. Deferred decisions
 
 - Exact monetary column representation (integer minor units vs. decimal strings).

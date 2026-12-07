@@ -11,10 +11,11 @@ Windows 11 laptop runs a single Next.js application and stores data in a local S
 with browser access from the school LAN.
 
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
-Task 009 academic structure, Task 010 student admission/enrollment, and Task 011 student affairs
-and records management.**
-Do not implement attendance, examination, grading rules, finance, accounting, HR, payroll, or portal
-business modules without explicit approval. Do not proceed to Phase 3 automatically.
+Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
+records management, and Task 012 attendance management.**
+Daily attendance, absence excuses, and attendance reports exist. Do not implement period attendance,
+examination, grading rules, finance, accounting, HR, payroll, external messaging, or general portal
+business modules without explicit approval. Do not proceed to Phase 4 automatically.
 
 ## Active architecture
 
@@ -25,6 +26,10 @@ business modules without explicit approval. Do not proceed to Phase 3 automatica
 - `apps/web/lib/student-affairs`: requests, transfers, withdrawals, clearance, re-admissions,
   official documents, administrative notes, reports, and settings services.
 - `apps/web/components/student-affairs`: bilingual student affairs forms and action controls.
+- `apps/web/lib/attendance`: daily registers, records, corrections, excuses, settings, reports,
+  notifications, and linked-student visibility services.
+- `apps/web/components/attendance`: bilingual attendance forms, record editor, action buttons, and
+  CSV download control.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -174,7 +179,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   organization/branch isolation, upload authorization, and concurrent sessions when changing those
   areas. Task 008 tests are in `apps/web/tests/security/user-management.test.ts`. Task 010 tests are
   in `apps/web/tests/admissions/admission-enrollment.test.ts`. Task 011 tests are in
-  `apps/web/tests/student-affairs/student-affairs.test.ts`.
+  `apps/web/tests/student-affairs/student-affairs.test.ts`. Task 012 tests are in
+  `apps/web/tests/attendance/attendance.test.ts`.
 - Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
@@ -204,7 +210,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   schema, health routes, local documents, audit, backup, tests, local accounts, sessions, RBAC,
   account categories, academic configuration, student admission, guardians, documents, enrollment,
   transfers, and branch-scoped administration.
-- Phase 3 (attendance) and later require explicit user approval.
+- Phase 4 (examinations and grading) and later require explicit user approval. Period attendance
+  also requires an approved timetable/period design.
 - When a requirement is ambiguous or school-specific, record it as an open decision rather than
   inventing a rule.
 
@@ -212,8 +219,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 
 - Authentication and authorization exist, but one user belongs to one organization; multi-org
   identities, MFA, SSO, email recovery, and a break-glass CLI are not implemented.
-- Student admission, guardian, document, and enrollment modules exist. Staff/HR, attendance,
-  examination, grading, finance, and accounting modules do not.
+- Student admission, guardian, document, enrollment, student-affairs, and daily attendance modules
+  exist. Staff/HR, period attendance, examination, grading, finance, and accounting modules do not.
 - Exchange-rate configuration exists, but transaction-level exchange-rate snapshots and financial
   transactions do not.
 - No cloud deployment, Docker runtime, replication, or synchronization.

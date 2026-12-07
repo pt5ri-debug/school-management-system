@@ -179,22 +179,35 @@ Exit criteria met for the administrative workflow: student/guardian/enrollment d
 branch-scoped, access is permission-checked, and cross-branch attempts are tested. Portal privacy and
 bulk-import policies remain future decisions.
 
-## Phase 3 — Attendance
+## Phase 3 — Attendance (Task 012, complete)
 
 **Goal:** daily attendance with clear policy decisions.
 
-Candidate scope:
+Delivered:
 
-- Attendance policy by stage/branch (school-specific rules must be decided, not invented).
-- Daily/period attendance capture, corrections, and audit trail.
-- Teacher and administrator views; parent-facing summaries only after portal authorization.
-- Reports and absence notifications.
+- Branch attendance settings for school hours, late and early-departure thresholds, register
+  completeness, reopening, absence thresholds, and internal notifications.
+- One daily register per section and date, with expected students resolved from active enrollments.
+- Present, absent, late, excused-absence, and early-departure statuses; bulk marking; submission;
+  finalization; authorized reopening; and append-only correction history.
+- Absence excuses with review, approval, rejection, and return-for-correction transitions. Approval
+  does not erase the original absence.
+- Working-day based reports by branch, grade, section, student, month, term, and year, with CSV
+  export.
+- Read-only linked-student attendance for guardians and students plus in-app notifications.
+- Integration tests for lifecycle, finalization protection, non-working-day exceptions, branch
+  isolation, excuses, reports, notifications, and linked-student visibility.
 
-Exit criteria:
+Explicitly not delivered in Task 012:
 
-- Attendance rules are documented and approved by the school.
-- Corrections preserve an audit trail.
-- Time-zone and academic-calendar behavior is tested.
+- Period or subject attendance. No accepted timetable/period model exists.
+- External email, SMS, or push delivery.
+- Legal absence, promotion, or jurisdiction-specific attendance rules.
+- Offline synchronization or automatic cloud mirroring.
+
+Exit criteria met for daily attendance: policy is branch configuration, corrections preserve
+history, and working-day/calendar behavior is tested. Period attendance remains a future decision
+after an approved timetable model.
 
 ## Phase 4 — Examinations and grading
 

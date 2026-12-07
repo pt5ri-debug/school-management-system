@@ -120,6 +120,21 @@ of one school organization. Arabic and English are first-class languages from da
 | F-128 | Audit                       | Workflow, status, guardian-link, document-review, and enrollment changes write audit/history records with the authenticated actor.                           |
 | F-129 | No later modules            | Task 010 does not implement attendance, examinations, grading, finance, accounting, portals, or health data.                                                 |
 
+### 3.3E Attendance management (Task 012)
+
+| ID    | Requirement         | Acceptance                                                                                                                                                |
+| ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-140 | Daily register      | One register per organization, section, date, and mode; expected students come from active enrollments on that date.                                      |
+| F-141 | Statuses            | Present, absent, late, excused absence, and early departure are recorded; unrecorded rows remain visible until completed.                                 |
+| F-142 | Finalization        | A complete register can be submitted and finalized; finalized records are read-only until an authorized reopening with a reason.                          |
+| F-143 | Corrections         | Record changes use optimistic version checks and append-only history; deletes are rejected.                                                               |
+| F-144 | Working days        | Non-working days require an exception reason and the `attendance.exception.record` permission.                                                            |
+| F-145 | Excuses             | Excuses have submit, review, approve, reject, and return-for-correction transitions; approval does not erase the original absence.                        |
+| F-146 | Reports             | Working-day based branch, grade, section, student, monthly, term, and year reports with CSV export. Period attendance is unavailable.                     |
+| F-147 | Notifications       | Internal in-app notifications only; deduplication prevents repeated events. No external messaging provider is configured.                                 |
+| F-148 | Linked visibility   | Guardians and students see linked students only and cannot change attendance.                                                                             |
+| F-149 | Isolation and audit | Every attendance read/write is organization- and branch-scoped; cross-branch identifiers return 404; lifecycle and correction history identify the actor. |
+
 ### 3.4 Currency configuration
 
 | ID    | Requirement                   | Acceptance                                                                                                                                                                     |
