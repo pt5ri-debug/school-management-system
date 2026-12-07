@@ -6,6 +6,7 @@ import { ChangePasswordForm } from '@/components/admin/change-password-form';
 import { SignOutButton } from '@/components/admin/sign-out-button';
 import { hasAnyPermission, hasPermission } from '@/lib/security/authorization';
 import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
+import { HR_ADMIN_PERMISSIONS, HR_PERMISSIONS } from '@/lib/hr/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,6 +66,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         financeLabels={dictionary.admin.finance}
         libraryLabels={dictionary.admin.library}
         transportationLabels={dictionary.admin.transportation}
+        hrLabels={dictionary.admin.hr}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -146,6 +148,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
           'transportation.settings.manage',
           'transportation.finance.manage',
         ])}
+        canViewHr={hasAnyPermission(context, HR_ADMIN_PERMISSIONS)}
+        canUseHrPortal={hasPermission(context, HR_PERMISSIONS.selfView)}
         canViewLibrary={hasAnyPermission(context, [
           'library.dashboard.view',
           'library.catalog.view',

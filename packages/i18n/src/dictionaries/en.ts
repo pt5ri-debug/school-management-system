@@ -1,5 +1,6 @@
 import { transportationEn } from './transportation';
 import { libraryEn } from './library';
+import { hrEn } from './hr';
 
 export const en = {
   meta: {
@@ -1109,6 +1110,7 @@ export const en = {
     },
     library: libraryEn,
     transportation: transportationEn,
+    hr: hrEn,
     attendance: {
       nav: {
         overview: 'Attendance',

@@ -13,13 +13,16 @@ with browser access from the school LAN.
 **Current phase: Phase 0 foundation plus Task 007 authentication, Task 008 user management,
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
 records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
-Task 014 finance workflows, Task 015 library management, and Task 016 transportation management.**
+Task 014 finance workflows, Task 015 library management, Task 016 transportation management, and
+Task 017 human resources and staff management.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
-library circulation, and transportation operations exist. Do not implement period attendance, official grading/promotion
-rules, report cards, transcripts, accounting, tax, HR, payroll, external messaging, or general
-portal business modules without explicit approval. Do not proceed to the next phase automatically.
+library circulation, transportation operations, and HR records, contracts, staff attendance, leave,
+evaluations, training, documents, and HR letters exist. Do not implement period attendance, official
+grading/promotion rules, report cards, transcripts, accounting, tax, payroll, external messaging, or
+general portal business modules without explicit approval. Do not proceed to the next phase
+automatically.
 
 ## Active architecture
 
@@ -51,6 +54,9 @@ portal business modules without explicit approval. Do not proceed to the next ph
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/hr`: HR settings, employees, contracts, assignments, staff attendance, leave,
+  performance, training, requests, letters, teacher data, reports, self-service, and page auth.
+- `apps/web/components/hr`: bilingual HR admin and employee self-service components.
 - `packages/shared`: domain constants and types (school stages, money helpers, tenant helpers,
   health types).
 - `packages/i18n`: Arabic and English dictionaries, locale detection, direction helpers.
@@ -148,6 +154,26 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   read-only and limited to the same guardian/student relationship rules as attendance and results.
 - Do not add GPS tracking, driver mobile apps, parent push notifications, route optimisation, or
   offline synchronization without an approved design.
+
+## HR module conventions
+
+- HR rows are branch-scoped unless they are organization-wide configuration. Resolve branch access
+  with `requireBranch`/`accessibleBranchIds`; never trust client employee, manager, reviewer, or
+  department identifiers.
+- `User` is authentication. `HrEmployee` is employment. Link them explicitly through `userId`; do
+  not create a second login or duplicate employee record for teachers.
+- Employee numbers, departments, job titles, grades, employment types, statuses, schedules, leave
+  types, and policies are configuration. Do not hard-code school-specific values.
+- Employment assignments, status history, contract events, attendance corrections, leave history,
+  evaluation approvals, letter events, and audit rows are append-only. Preserve prior employment
+  details when an employee changes branch, department, title, or contract.
+- Confidential notes and final evaluation detail require dedicated permissions. Salary and
+  compensation are not part of this module. Payroll must be a separately approved task that hands
+  approved charges to finance.
+- Employee documents use the existing attachment storage outside `public/`; do not create a second
+  document store or expose storage paths.
+- HR pages and routes use the `hr.*` permission codes. Self-service routes are limited to the
+  authenticated user's linked employee record.
 
 ## Data and tenancy rules
 
@@ -330,4 +356,14 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
 - `docs/testing/concurrency-test-results.md` — Task 006 actual results.
+- `docs/hr/hr-management-overview.md` — HR module scope and architecture.
+- `docs/hr/employee-records-and-lifecycle.md` — employee records and lifecycle.
+- `docs/hr/contracts-and-assignments.md` — contracts and organizational assignments.
+- `docs/hr/staff-attendance.md` — staff attendance and corrections.
+- `docs/hr/leave-and-permission-workflows.md` — leave and permission workflows.
+- `docs/hr/performance-and-training.md` — performance and training.
+- `docs/hr/confidentiality-and-permissions.md` — HR permissions and confidential data.
+- `docs/hr/payroll-integration-boundary.md` — payroll boundary and future integration.
+- `docs/hr/hr-test-results.md` — Task 017 test evidence.
+- `docs/hr/known-limitations.md` — HR limitations and local verification.
 - `docs/roadmap/implementation-phases.md` — phased plan.

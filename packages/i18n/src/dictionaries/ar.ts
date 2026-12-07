@@ -1,5 +1,6 @@
 import { transportationAr } from './transportation';
 import { libraryAr } from './library';
+import { hrAr } from './hr';
 import type { Dictionary } from './en';
 
 export const ar: Dictionary = {
@@ -1095,6 +1096,7 @@ export const ar: Dictionary = {
     },
     library: libraryAr,
     transportation: transportationAr,
+    hr: hrAr,
     attendance: {
       nav: {
         overview: 'الحضور',
