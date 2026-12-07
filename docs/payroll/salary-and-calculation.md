@@ -34,18 +34,18 @@ absence deduction. Approved leave suppresses attendance deductions for the same 
 
 All amounts are integer minor units. `dailyRate = round(basic / workingDaysPerMonth)`.
 
-| Line                | Formula                                                                 |
-| ------------------- | ----------------------------------------------------------------------- |
-| Fixed component     | configured amount                                                       |
-| Percent of basic    | `round(basic × rateBasisPoints / 10000)`                                |
-| Per-day component   | `amount × workingDaysPerMonth`                                          |
-| Per-hour component  | `amount × workingDaysPerMonth × workingHoursPerDay`                     |
+| Line                | Formula                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| Fixed component     | configured amount                                                                                      |
+| Percent of basic    | `round(basic × rateBasisPoints / 10000)`                                                               |
+| Per-day component   | `amount × workingDaysPerMonth`                                                                         |
+| Per-hour component  | `amount × workingDaysPerMonth × workingHoursPerDay`                                                    |
 | Overtime            | `round(basic × overtimeMinutes × overtimeRateBasisPoints / (workingDays × workingHours × 60 × 10000))` |
-| Absence             | `round(dailyRate × absenceDays × absenceDeductionBasisPoints / 10000)`  |
-| Unpaid leave        | `round(dailyRate × unpaidDays × unpaidLeaveDeductionBasisPoints / 10000)` |
-| Late arrival        | `lateMinutes × lateDeductionPerMinuteMinor`                             |
-| Early departure     | `earlyMinutes × earlyDeductionPerMinuteMinor`                           |
-| Approved adjustment | adjustment amount, classified as earning or deduction                   |
+| Absence             | `round(dailyRate × absenceDays × absenceDeductionBasisPoints / 10000)`                                 |
+| Unpaid leave        | `round(dailyRate × unpaidDays × unpaidLeaveDeductionBasisPoints / 10000)`                              |
+| Late arrival        | `lateMinutes × lateDeductionPerMinuteMinor`                                                            |
+| Early departure     | `earlyMinutes × earlyDeductionPerMinuteMinor`                                                          |
+| Approved adjustment | adjustment amount, classified as earning or deduction                                                  |
 
 Gross = basic + allowances + overtime + bonus + additions.
 

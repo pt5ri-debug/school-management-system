@@ -2,27 +2,27 @@
 
 ## Permission groups
 
-| Permission                    | Purpose                                                        |
-| ----------------------------- | -------------------------------------------------------------- |
-| `payroll.dashboard.view`      | View branch payroll totals and workflow status.                |
-| `payroll.settings.manage`     | Configure payroll policy.                                      |
-| `payroll.structure.manage`    | Manage payroll components and salary structures.               |
-| `payroll.salary.view`         | View confidential employee salary assignments.                 |
-| `payroll.salary.modify`       | Assign, revise, suspend, resume, and end salary assignments.   |
-| `payroll.process`             | Create periods and calculate payroll.                          |
-| `payroll.review`              | Review calculated entries and exceptions.                      |
-| `payroll.approve`             | Approve or return payroll periods.                             |
-| `payroll.finalize`            | Finalize approved payroll and generate payslips.               |
-| `payroll.reopen`              | Reopen finalized payroll with a reason.                        |
-| `payroll.adjustment.manage`   | Create, submit, and cancel payroll adjustments.                |
-| `payroll.adjustment.approve`  | Approve or reject payroll adjustments.                         |
-| `payroll.payslip.view`        | View authorized payslips.                                      |
-| `payroll.payslip.generate`    | Reprint, cancel, and supersede payslips.                       |
-| `payroll.payment.initiate`    | Prepare payment batches.                                       |
-| `payroll.report.view`         | View confidential payroll reports.                             |
-| `payroll.report.export`       | Export confidential payroll reports to CSV.                    |
-| `payroll.self.view`           | View own payslips and payment references.                      |
-| `payroll.advance.manage`      | Reserved for an approved advances integration; not implemented. |
+| Permission                   | Purpose                                                         |
+| ---------------------------- | --------------------------------------------------------------- |
+| `payroll.dashboard.view`     | View branch payroll totals and workflow status.                 |
+| `payroll.settings.manage`    | Configure payroll policy.                                       |
+| `payroll.structure.manage`   | Manage payroll components and salary structures.                |
+| `payroll.salary.view`        | View confidential employee salary assignments.                  |
+| `payroll.salary.modify`      | Assign, revise, suspend, resume, and end salary assignments.    |
+| `payroll.process`            | Create periods and calculate payroll.                           |
+| `payroll.review`             | Review calculated entries and exceptions.                       |
+| `payroll.approve`            | Approve or return payroll periods.                              |
+| `payroll.finalize`           | Finalize approved payroll and generate payslips.                |
+| `payroll.reopen`             | Reopen finalized payroll with a reason.                         |
+| `payroll.adjustment.manage`  | Create, submit, and cancel payroll adjustments.                 |
+| `payroll.adjustment.approve` | Approve or reject payroll adjustments.                          |
+| `payroll.payslip.view`       | View authorized payslips.                                       |
+| `payroll.payslip.generate`   | Reprint, cancel, and supersede payslips.                        |
+| `payroll.payment.initiate`   | Prepare payment batches.                                        |
+| `payroll.report.view`        | View confidential payroll reports.                              |
+| `payroll.report.export`      | Export confidential payroll reports to CSV.                     |
+| `payroll.self.view`          | View own payslips and payment references.                       |
+| `payroll.advance.manage`     | Reserved for an approved advances integration; not implemented. |
 
 ## Deny-by-default rules
 

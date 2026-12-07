@@ -127,7 +127,12 @@ export const PAYROLL_PERIOD_TRANSITIONS: Record<
   CANCELLED: [],
 };
 
-export const PAYROLL_ENTRY_STATUSES = ['CALCULATED', 'FINALIZED', 'SUPERSEDED', 'EXCLUDED'] as const;
+export const PAYROLL_ENTRY_STATUSES = [
+  'CALCULATED',
+  'FINALIZED',
+  'SUPERSEDED',
+  'EXCLUDED',
+] as const;
 export type PayrollEntryStatus = (typeof PAYROLL_ENTRY_STATUSES)[number];
 
 export const PAYROLL_ADJUSTMENT_TYPES = [

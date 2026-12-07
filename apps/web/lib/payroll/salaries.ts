@@ -89,9 +89,8 @@ async function resolveSalaryComponents(
   currencyCode: string,
   input: SalaryInput,
 ) {
-  const precision = (
-    await getCurrencyMetadata(prisma, context.user.organizationId, currencyCode)
-  ).precision;
+  const precision = (await getCurrencyMetadata(prisma, context.user.organizationId, currencyCode))
+    .precision;
   if (input.components && input.components.length > 0) {
     const codes = input.components.map((component) => component.code);
     if (new Set(codes).size !== codes.length) {

@@ -30,7 +30,10 @@ const decimalSchema = z
   .max(40)
   .regex(/^\d+(?:\.\d+)?$/, 'Amount must be a positive plain decimal string');
 const dateSchema = z.coerce.date();
-const periodKeySchema = z.string().trim().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Period must be YYYY-MM');
+const periodKeySchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Period must be YYYY-MM');
 const idempotencyKeySchema = z.string().trim().min(8).max(120);
 
 export const payrollSettingsUpdateSchema = z

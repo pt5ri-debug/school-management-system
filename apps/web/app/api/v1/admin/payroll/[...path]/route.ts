@@ -49,11 +49,7 @@ import {
   listPayrollAdjustments,
   transitionPayrollAdjustment,
 } from '@/lib/payroll/adjustments';
-import {
-  getPayslip,
-  listPayslips,
-  payslipAction,
-} from '@/lib/payroll/payslips';
+import { getPayslip, listPayslips, payslipAction } from '@/lib/payroll/payslips';
 import {
   cancelPayrollPaymentBatch,
   initiatePayrollPaymentBatch,
@@ -82,10 +78,9 @@ export async function GET(request: Request, routeContext: RouteContext): Promise
       });
     }
     if (key === 'settings') {
-      return NextResponse.json(
-        await getPayrollSettings(auth, queryObject(request)['branchId']),
-        { headers: { 'Cache-Control': 'no-store' } },
-      );
+      return NextResponse.json(await getPayrollSettings(auth, queryObject(request)['branchId']), {
+        headers: { 'Cache-Control': 'no-store' },
+      });
     }
     if (key === 'components') {
       return NextResponse.json(

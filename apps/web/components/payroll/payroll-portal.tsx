@@ -58,16 +58,33 @@ export function PayrollPortal({ dictionary }: { dictionary: Dictionary }) {
       </div>
       <PayrollPanel title={t.common.employee}>
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          <div><span className="text-slate-500">{t.common.employeeNumber}: </span>{text(employee['employeeNumber'])}</div>
-          <div><span className="text-slate-500">{t.common.branch}: </span>{text(child(employee, 'branch')['nameEn'])}</div>
-          <div><span className="text-slate-500">{t.common.department}: </span>{text(child(employee, 'department')['nameEn'])}</div>
-          <div><span className="text-slate-500">{t.common.jobTitle}: </span>{text(child(employee, 'jobTitle')['nameEn'])}</div>
+          <div>
+            <span className="text-slate-500">{t.common.employeeNumber}: </span>
+            {text(employee['employeeNumber'])}
+          </div>
+          <div>
+            <span className="text-slate-500">{t.common.branch}: </span>
+            {text(child(employee, 'branch')['nameEn'])}
+          </div>
+          <div>
+            <span className="text-slate-500">{t.common.department}: </span>
+            {text(child(employee, 'department')['nameEn'])}
+          </div>
+          <div>
+            <span className="text-slate-500">{t.common.jobTitle}: </span>
+            {text(child(employee, 'jobTitle')['nameEn'])}
+          </div>
         </div>
       </PayrollPanel>
       <PayrollPanel title={t.portal.currentSalary}>
         {salary['id'] ? (
           <PayrollTable
-            headers={[t.common.basicSalary, t.common.currency, t.common.effectiveFrom, t.common.status]}
+            headers={[
+              t.common.basicSalary,
+              t.common.currency,
+              t.common.effectiveFrom,
+              t.common.status,
+            ]}
             rows={[
               [
                 money(salary['basicSalaryMinor'], salary['currencyCode']),
@@ -84,7 +101,15 @@ export function PayrollPortal({ dictionary }: { dictionary: Dictionary }) {
       </PayrollPanel>
       <PayrollPanel title={t.portal.payslips}>
         <PayrollTable
-          headers={[t.common.reference, t.common.period, t.common.gross, t.common.deductions, t.common.net, t.common.status, t.payslips.generatedAt]}
+          headers={[
+            t.common.reference,
+            t.common.period,
+            t.common.gross,
+            t.common.deductions,
+            t.common.net,
+            t.common.status,
+            t.payslips.generatedAt,
+          ]}
           rows={payslips.map((item) => {
             const payslip = record(item);
             return [
@@ -102,7 +127,12 @@ export function PayrollPortal({ dictionary }: { dictionary: Dictionary }) {
       </PayrollPanel>
       <PayrollPanel title={t.portal.payments}>
         <PayrollTable
-          headers={[t.payments.batchNumber, t.payments.paymentDate, t.common.amount, t.common.status]}
+          headers={[
+            t.payments.batchNumber,
+            t.payments.paymentDate,
+            t.common.amount,
+            t.common.status,
+          ]}
           rows={payments.map((item) => {
             const payment = record(item);
             const batch = child(payment, 'batch');

@@ -127,7 +127,14 @@ export async function generatePayrollReport(
       );
       const groups = new Map<
         string,
-        { branch: string; currency: string; gross: number; deductions: number; net: number; count: number }
+        {
+          branch: string;
+          currency: string;
+          gross: number;
+          deductions: number;
+          net: number;
+          count: number;
+        }
       >();
       for (const entry of entries) {
         const key = `${entry.branchId}:${entry.currencyCode}`;
