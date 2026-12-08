@@ -5,6 +5,7 @@ import { withSqliteRetry } from '../sqlite-retry';
 import { hasPermission } from '../security/authorization';
 import { SECURITY_AUDIT_ACTIONS } from '../security/constants';
 import type { AuthContext } from '../security/session';
+import { notifyStudentWorkflow } from '../communications/workflow';
 import {
   convertToBaseMinor,
   percentageOfMinor,
@@ -476,6 +477,21 @@ export async function issueInvoice(context: AuthContext, invoiceId: string) {
         fromStatus: invoice.status,
         toStatus: 'ISSUED',
         actorId: context.user.id,
+      });
+      await notifyStudentWorkflow(tx, {
+        organizationId: context.user.organizationId,
+        branchId: invoice.branchId,
+        studentId: invoice.studentId,
+        category: 'FINANCE',
+        priority: 'NORMAL',
+        titleEn: 'Invoice issued',
+        titleAr: 'تم إصدار فاتورة',
+        bodyEn: `Invoice ${invoice.invoiceNumber} is available in the finance portal.`,
+        bodyAr: `الفاتورة ${invoice.invoiceNumber} متاحة في بوابة المالية.`,
+        entityType: 'Invoice',
+        entityId: invoice.id,
+        actionUrl: '/portal/finance',
+        dedupeKeyPrefix: `finance-invoice-issued:${invoice.id}`,
       });
       return updated;
     }),

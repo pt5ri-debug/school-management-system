@@ -10,6 +10,7 @@ import { HR_ADMIN_PERMISSIONS, HR_PERMISSIONS } from '@/lib/hr/constants';
 import { PAYROLL_ADMIN_PERMISSIONS, PAYROLL_PERMISSIONS } from '@/lib/payroll/constants';
 import { PROCUREMENT_ADMIN_PERMISSIONS } from '@/lib/procurement/constants';
 import { FACILITIES_ADMIN_PERMISSIONS } from '@/lib/facilities/constants';
+import { COMMUNICATIONS_PERMISSIONS } from '@/lib/communications/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,6 +74,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         payrollLabels={dictionary.admin.payroll}
         procurementLabels={dictionary.admin.procurement}
         facilitiesLabels={dictionary.admin.facilities}
+        communicationsLabels={dictionary.admin.communications}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -159,6 +161,15 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canViewPayroll={hasAnyPermission(context, PAYROLL_ADMIN_PERMISSIONS)}
         canViewProcurement={hasAnyPermission(context, PROCUREMENT_ADMIN_PERMISSIONS)}
         canViewFacilities={hasAnyPermission(context, FACILITIES_ADMIN_PERMISSIONS)}
+        canViewCommunications={hasAnyPermission(context, [
+          COMMUNICATIONS_PERMISSIONS.dashboardView,
+          COMMUNICATIONS_PERMISSIONS.announcementView,
+          COMMUNICATIONS_PERMISSIONS.requestView,
+          COMMUNICATIONS_PERMISSIONS.eventManage,
+          COMMUNICATIONS_PERMISSIONS.reportView,
+          COMMUNICATIONS_PERMISSIONS.settingsManage,
+          COMMUNICATIONS_PERMISSIONS.templateManage,
+        ])}
         canUsePayrollPortal={hasPermission(context, PAYROLL_PERMISSIONS.selfView)}
         canViewLibrary={hasAnyPermission(context, [
           'library.dashboard.view',

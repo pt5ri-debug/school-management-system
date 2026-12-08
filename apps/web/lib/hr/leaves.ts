@@ -5,6 +5,7 @@ import { prisma } from '../db';
 import { withSqliteRetry } from '../sqlite-retry';
 import { hasPermission } from '../security/authorization';
 import type { AuthContext } from '../security/session';
+import { notifyEmployeeWorkflow } from '../communications/workflow';
 import {
   HR_AUDIT_ACTIONS,
   HR_LEAVE_TRANSITIONS,
@@ -519,6 +520,24 @@ export async function transitionLeaveRequest(context: AuthContext, input: LeaveT
           changedBy: context.user.id,
         },
       });
+      if (['APPROVED', 'REJECTED'].includes(input.status)) {
+        await notifyEmployeeWorkflow(tx, {
+          organizationId: context.user.organizationId,
+          branchId: request.branchId,
+          employeeId: request.employeeId,
+          category: 'HR',
+          priority: input.status === 'REJECTED' ? 'HIGH' : 'NORMAL',
+          titleEn:
+            input.status === 'APPROVED' ? 'Leave request approved' : 'Leave request rejected',
+          titleAr: input.status === 'APPROVED' ? 'تم اعتماد طلب الإجازة' : 'تم رفض طلب الإجازة',
+          bodyEn: `Your leave request was ${input.status.toLowerCase()}.`,
+          bodyAr: `تم ${input.status === 'APPROVED' ? 'اعتماد' : 'رفض'} طلب الإجازة.`,
+          entityType: 'HrLeaveRequest',
+          entityId: request.id,
+          actionUrl: '/hr',
+          dedupeKey: `hr-leave:${request.id}:${input.status}:${context.user.id}`,
+        });
+      }
       await recordHrAudit(tx, {
         context,
         branchId: request.branchId,

@@ -4,6 +4,7 @@ import { hrEn } from './hr';
 import { payrollEn } from './payroll';
 import { procurementEn } from './procurement';
 import { facilitiesEn } from './facilities';
+import { communicationsEn } from './communications';
 
 export const en = {
   meta: {
@@ -27,6 +28,7 @@ export const en = {
     primary: 'Primary navigation',
     signIn: 'Sign in',
     admin: 'Administration',
+    notifications: 'Notifications',
   },
   auth: {
     loginTitle: 'Sign in to the school system',
@@ -1117,6 +1119,7 @@ export const en = {
     payroll: payrollEn,
     procurement: procurementEn,
     facilities: facilitiesEn,
+    communications: communicationsEn,
     attendance: {
       nav: {
         overview: 'Attendance',

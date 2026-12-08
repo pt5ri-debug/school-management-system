@@ -5,6 +5,7 @@ import { payrollAr } from './payroll';
 import { procurementAr } from './procurement';
 import { facilitiesAr } from './facilities';
 import type { Dictionary } from './en';
+import { communicationsAr } from './communications';
 
 export const ar: Dictionary = {
   meta: {
@@ -28,6 +29,7 @@ export const ar: Dictionary = {
     primary: 'التنقل الرئيسي',
     signIn: 'تسجيل الدخول',
     admin: 'الإدارة',
+    notifications: 'الإشعارات',
   },
   auth: {
     loginTitle: 'تسجيل الدخول إلى النظام المدرسي',
@@ -1103,6 +1105,7 @@ export const ar: Dictionary = {
     payroll: payrollAr,
     procurement: procurementAr,
     facilities: facilitiesAr,
+    communications: communicationsAr,
     attendance: {
       nav: {
         overview: 'الحضور',
