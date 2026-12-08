@@ -14,14 +14,15 @@ with browser access from the school LAN.
 Task 009 academic structure, Task 010 student admission/enrollment, Task 011 student affairs and
 records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
 Task 014 finance workflows, Task 015 library management, Task 016 transportation management,
-Task 017 human resources and staff management, Task 018 payroll and employee compensation, and
-Task 019 procurement, inventory, warehouses, and fixed assets.**
+Task 017 human resources and staff management, Task 018 payroll and employee compensation,
+Task 019 procurement, inventory, warehouses, and fixed assets, and Task 020 facilities, maintenance,
+inspections, and work orders.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
 library circulation, transportation operations, HR records, contracts, staff attendance, leave,
 evaluations, training, documents, HR letters, and payroll calculation, payslips, and payment
-preparation, and procurement/inventory/fixed-asset operations exist. Do not implement period attendance, official grading/promotion rules, report
+preparation, procurement/inventory/fixed-asset operations, and facilities/maintenance operations exist. Do not implement period attendance, official grading/promotion rules, report
 cards, transcripts, accounting, tax, payroll payment confirmation, finance-ledger payroll posting,
 external messaging, or general portal business modules without explicit approval. Do not proceed to
 the next phase automatically.
@@ -56,6 +57,9 @@ the next phase automatically.
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/facilities`: facility registry, restrictions, availability, maintenance requests,
+  work orders, preventive plans, inspections, contractors/contracts, costs, reports, and documents.
+- `apps/web/components/facilities`: bilingual facilities/maintenance admin shell and forms.
 - `apps/web/lib/procurement`: branch procurement settings, suppliers, catalog, warehouses, purchasing,
   receiving, stock control, stocktaking, fixed assets, reports, documents, and CSV export.
 - `apps/web/components/procurement`: bilingual procurement/inventory/asset admin tabs and forms.
@@ -166,6 +170,26 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   `inventory.report.export`; asset reports use `assets.report.view` and `assets.report.export`.
 - Do not add supplier portals, barcode hardware, cloud services, offline synchronization, or
   automatic depreciation without an approved design.
+
+## Facilities and maintenance module conventions
+
+- Facilities, restrictions, maintenance requests, work orders, preventive plans, inspections,
+  contracts, teams, and documents are branch-scoped. Resolve access with `requireBranch`; never trust
+  client organization or branch identifiers.
+- Facility restrictions are a safety gate. An active `UNSAFE` restriction blocks direct availability
+  changes. Clearing a restriction needs `facilities.restrictions.clear` and a written reason.
+- Work-order, request, inspection, and contract transitions are explicit maps. Do not add ad-hoc
+  status writes. History and event tables are append-only.
+- Safety-critical work cannot be verified without a passed linked inspection or an authorized
+  exception reason. Keep the verifier separate from the creator when configured.
+- Spare parts go through procurement `createStockIssue`. Maintenance costs use integer minor units
+  and an enabled organization currency. Never write stock, invoice, payment, or exchange-rate rows
+  directly from the facilities module.
+- Suppliers, employees, classrooms, departments, and fixed assets are referenced, never duplicated.
+- All `facilities.*` and `maintenance.*` permission codes must be granted to the system
+  `administrator` role by migration. Other roles are granted explicitly.
+- Do not add IoT sensors, GPS, cloud notifications, predictive maintenance, payroll, or accounting
+  behavior without an approved design.
 
 ## Transportation module conventions
 
@@ -321,7 +345,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   `apps/web/tests/attendance/attendance.test.ts`. Task 013 tests are in
   `apps/web/tests/exams/exams.test.ts`, `apps/web/tests/exams/exam-management.test.ts`, and
   `apps/web/tests/academic/configuration.test.ts`.
-- Never use `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
+- Facilities tests are in `apps/web/tests/facilities/facilities-maintenance.test.ts`. Never use
+  `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
 - Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:concurrency`, and
   `npm run build` before opening a pull request. Run `npm run test:load -- --users 10,15,20
@@ -418,4 +443,7 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/hr/payroll-integration-boundary.md` — payroll boundary and future integration.
 - `docs/hr/hr-test-results.md` — Task 017 test evidence.
 - `docs/hr/known-limitations.md` — HR limitations and local verification.
+- `docs/facilities/*` — facilities registry, requests, work orders, preventive maintenance,
+  inspections, contracts, reports, security, and test results.
+- `docs/maintenance/operations.md` — maintenance operations runbook.
 - `docs/roadmap/implementation-phases.md` — phased plan.

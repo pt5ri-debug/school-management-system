@@ -3,6 +3,7 @@ import { libraryAr } from './library';
 import { hrAr } from './hr';
 import { payrollAr } from './payroll';
 import { procurementAr } from './procurement';
+import { facilitiesAr } from './facilities';
 import type { Dictionary } from './en';
 
 export const ar: Dictionary = {
@@ -1101,6 +1102,7 @@ export const ar: Dictionary = {
     hr: hrAr,
     payroll: payrollAr,
     procurement: procurementAr,
+    facilities: facilitiesAr,
     attendance: {
       nav: {
         overview: 'الحضور',

@@ -9,6 +9,7 @@ import { getServerCsrfToken, getServerSession } from '@/lib/security/server-cont
 import { HR_ADMIN_PERMISSIONS, HR_PERMISSIONS } from '@/lib/hr/constants';
 import { PAYROLL_ADMIN_PERMISSIONS, PAYROLL_PERMISSIONS } from '@/lib/payroll/constants';
 import { PROCUREMENT_ADMIN_PERMISSIONS } from '@/lib/procurement/constants';
+import { FACILITIES_ADMIN_PERMISSIONS } from '@/lib/facilities/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,6 +72,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         hrLabels={dictionary.admin.hr}
         payrollLabels={dictionary.admin.payroll}
         procurementLabels={dictionary.admin.procurement}
+        facilitiesLabels={dictionary.admin.facilities}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -156,6 +158,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canUseHrPortal={hasPermission(context, HR_PERMISSIONS.selfView)}
         canViewPayroll={hasAnyPermission(context, PAYROLL_ADMIN_PERMISSIONS)}
         canViewProcurement={hasAnyPermission(context, PROCUREMENT_ADMIN_PERMISSIONS)}
+        canViewFacilities={hasAnyPermission(context, FACILITIES_ADMIN_PERMISSIONS)}
         canUsePayrollPortal={hasPermission(context, PAYROLL_PERMISSIONS.selfView)}
         canViewLibrary={hasAnyPermission(context, [
           'library.dashboard.view',
