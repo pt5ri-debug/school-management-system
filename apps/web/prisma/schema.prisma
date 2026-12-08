@@ -278,6 +278,34 @@ model Organization {
   warehouseLocations       WarehouseLocation[]
   supplierQuotationLines   SupplierQuotationLine[]
 
+  facilityTypes             FacilityType[]
+  facilities                Facility[]
+  facilityComponents        FacilityComponent[]
+  facilityRestrictions      FacilityRestriction[]
+  facilityDowntime          FacilityDowntime[]
+  maintenanceCategories     MaintenanceCategory[]
+  maintenancePriorities     MaintenancePriority[]
+  maintenanceTeams          MaintenanceTeam[]
+  maintenanceTeamMembers    MaintenanceTeamMember[]
+  maintenanceSettings       MaintenanceSetting[]
+  maintenanceRequests       MaintenanceRequest[]
+  maintenanceRequestHistory MaintenanceRequestHistory[]
+  workOrders                WorkOrder[]
+  workOrderHistory          WorkOrderHistory[]
+  workOrderMaterials        WorkOrderMaterial[]
+  preventivePlans           PreventivePlan[]
+  preventiveOccurrences     PreventiveOccurrence[]
+  maintenanceChecklistTemplates MaintenanceChecklistTemplate[]
+  maintenanceChecklistItems MaintenanceChecklistItem[]
+  maintenanceInspections    MaintenanceInspection[]
+  maintenanceInspectionItems MaintenanceInspectionItem[]
+  maintenanceContracts      MaintenanceContract[]
+  maintenanceContractCoverages MaintenanceContractCoverage[]
+  contractorServices        ContractorService[]
+  maintenanceCosts          MaintenanceCost[]
+  maintenanceDocuments      MaintenanceDocument[]
+  maintenanceEvents         MaintenanceEvent[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -465,6 +493,29 @@ model Branch {
   procurementDocuments     ProcurementDocument[]
   supplierQuotationLines   SupplierQuotationLine[]
 
+  facilities                Facility[]
+  facilityComponents        FacilityComponent[]
+  facilityRestrictions      FacilityRestriction[]
+  facilityDowntime          FacilityDowntime[]
+  maintenanceTeams          MaintenanceTeam[]
+  maintenanceTeamMembers    MaintenanceTeamMember[]
+  maintenanceSettings       MaintenanceSetting[]
+  maintenanceRequests       MaintenanceRequest[]
+  maintenanceRequestHistory MaintenanceRequestHistory[]
+  workOrders                WorkOrder[]
+  workOrderHistory          WorkOrderHistory[]
+  workOrderMaterials        WorkOrderMaterial[]
+  preventivePlans           PreventivePlan[]
+  preventiveOccurrences     PreventiveOccurrence[]
+  maintenanceChecklistTemplates MaintenanceChecklistTemplate[]
+  maintenanceInspections    MaintenanceInspection[]
+  maintenanceContracts      MaintenanceContract[]
+  maintenanceContractCoverages MaintenanceContractCoverage[]
+  contractorServices        ContractorService[]
+  maintenanceCosts          MaintenanceCost[]
+  maintenanceDocuments      MaintenanceDocument[]
+  maintenanceEvents         MaintenanceEvent[]
+
   @@unique([organizationId, code])
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
@@ -638,6 +689,7 @@ model Classroom {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+  facilities                 Facility[]
 
   @@unique([branchId, code])
   @@unique([branchId, nameEn])
@@ -1092,6 +1144,10 @@ model Attachment {
   hrLeaveRequests      HrLeaveRequest[]          @relation("HrLeaveAttachment")
   hrTrainingAttendees  HrTrainingAttendee[]      @relation("HrTrainingAttachment")
   procurementDocuments ProcurementDocument[]
+  maintenanceDocuments MaintenanceDocument[]   @relation("MaintenanceDocumentAttachment")
+  maintenanceContracts MaintenanceContract[]   @relation("MaintenanceContractAttachment")
+  contractorServiceEvidence ContractorService[] @relation("ContractorServiceEvidence")
+  maintenanceInspectionItems MaintenanceInspectionItem[] @relation("MaintenanceInspectionItemAttachment")
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
@@ -4628,6 +4684,7 @@ model HrDepartment {
   fixedAssets          FixedAsset[]
   assetAssignmentsFrom FixedAssetAssignment[]   @relation("AssetAssignmentPreviousDepartment")
   assetAssignmentsTo   FixedAssetAssignment[]   @relation("AssetAssignmentNewDepartment")
+  facilities           Facility[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -5013,6 +5070,12 @@ model HrEmployee {
   fixedAssetsCustodian  FixedAsset[]               @relation("AssetCustodian")
   assetAssignmentsFrom  FixedAssetAssignment[]     @relation("AssetAssignmentPreviousCustodian")
   assetAssignmentsTo    FixedAssetAssignment[]     @relation("AssetAssignmentNewCustodian")
+  responsibleFacilities  Facility[]                  @relation("FacilityResponsibleEmployee")
+  maintenanceRequests    MaintenanceRequest[]        @relation("MaintenanceRequestedBy")
+  assignedWorkOrders     WorkOrder[]                 @relation("WorkOrderAssignee")
+  maintenanceTeamSupervisions MaintenanceTeam[]     @relation("MaintenanceTeamSupervisor")
+  maintenanceTeamMemberships MaintenanceTeamMember[] @relation("MaintenanceTeamMemberEmployee")
+  maintenanceInspections MaintenanceInspection[]    @relation("MaintenanceInspector")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -6510,6 +6573,9 @@ model Supplier {
   quotations     SupplierQuotation[]
   purchaseOrders PurchaseOrder[]
   fixedAssets    FixedAsset[]
+  maintenanceContracts MaintenanceContract[]
+  contractorServices ContractorService[]
+  maintenanceCosts MaintenanceCost[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -6603,6 +6669,7 @@ model InventoryItem {
   transferLines    StockTransferLine[]
   adjustmentLines  StockAdjustmentLine[]
   countLines       StockCountLine[]
+  maintenanceMaterials WorkOrderMaterial[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -7038,6 +7105,7 @@ model StockIssue {
   requestingEmployee HrEmployee       @relation("StockIssueRequester", fields: [organizationId, requestingEmployeeId], references: [organizationId, id], onDelete: Restrict)
   receivingEmployee  HrEmployee?      @relation("StockIssueReceiver", fields: [organizationId, receivingEmployeeId], references: [organizationId, id], onDelete: Restrict)
   lines              StockIssueLine[]
+  maintenanceMaterials WorkOrderMaterial[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -7306,6 +7374,12 @@ model FixedAsset {
   maintenance       FixedAssetMaintenance[]
   auditLines        FixedAssetAuditLine[]
   disposals         FixedAssetDisposal[]
+  facilityComponents FacilityComponent[]
+  maintenanceRequests MaintenanceRequest[]
+  workOrders         WorkOrder[]
+  preventivePlans    PreventivePlan[]
+  inspections        MaintenanceInspection[]
+  contractCoverages  MaintenanceContractCoverage[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -7514,4 +7588,866 @@ model ProcurementDocument {
   @@unique([organizationId, id])
   @@index([organizationId, branchId, entityType, entityId])
   @@map("procurement_documents")
+}
+
+// ---------------------------------------------------------------------------
+// Task 020 – facilities, maintenance, inspections, and work orders.
+// Configuration catalogs are organization-wide; operational rows are branch-scoped.
+// ---------------------------------------------------------------------------
+
+model FacilityType {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  category       String
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  facilities   Facility[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, category])
+  @@map("facility_types")
+}
+
+model Facility {
+  id                    String  @id @default(uuid())
+  organizationId        String  @map("organization_id")
+  branchId              String  @map("branch_id")
+  code                  String
+  nameEn                String  @map("name_en")
+  nameAr                String  @map("name_ar")
+  facilityTypeId        String  @map("facility_type_id")
+  parentId              String? @map("parent_id")
+  classroomId           String? @map("classroom_id")
+  building              String?
+  floor                 String?
+  zone                  String?
+  roomNumber            String? @map("room_number")
+  location              String?
+  capacity              Int?
+  status                String  @default("AVAILABLE")
+  departmentId          String? @map("department_id")
+  responsibleEmployeeId String? @map("responsible_employee_id")
+  description           String?
+  isActive              Boolean @default(true) @map("is_active")
+  createdBy             String  @map("created_by")
+  updatedBy             String? @map("updated_by")
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch              Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facilityType        FacilityType         @relation(fields: [organizationId, facilityTypeId], references: [organizationId, id], onDelete: Restrict)
+  parent              Facility?            @relation("FacilityHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  children            Facility[]           @relation("FacilityHierarchy")
+  classroom           Classroom?           @relation(fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
+  department          HrDepartment?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  responsibleEmployee HrEmployee?          @relation("FacilityResponsibleEmployee", fields: [organizationId, responsibleEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  components          FacilityComponent[]
+  restrictions        FacilityRestriction[]
+  downtime            FacilityDowntime[]
+  maintenanceRequests MaintenanceRequest[]
+  workOrders          WorkOrder[]
+  preventivePlans     PreventivePlan[]
+  inspections         MaintenanceInspection[]
+  contractCoverages   MaintenanceContractCoverage[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, branchId, id])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, isActive])
+  @@index([organizationId, branchId, facilityTypeId])
+  @@index([organizationId, branchId, parentId])
+  @@map("facilities")
+}
+
+model FacilityComponent {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  facilityId             String    @map("facility_id")
+  code                   String
+  nameEn                 String    @map("name_en")
+  nameAr                 String    @map("name_ar")
+  componentType          String    @map("component_type")
+  fixedAssetId           String?   @map("fixed_asset_id")
+  installationDate       DateTime? @map("installation_date")
+  manufacturer           String?
+  model                  String?
+  serialNumber           String?   @map("serial_number")
+  status                 String    @default("OPERATIONAL")
+  inspectionRequirements String?   @map("inspection_requirements")
+  warrantyStart          DateTime? @map("warranty_start")
+  warrantyEnd            DateTime? @map("warranty_end")
+  notes                  String?
+  createdBy              String    @map("created_by")
+  updatedBy              String?   @map("updated_by")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility       @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?    @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  requests     MaintenanceRequest[]
+  workOrders   WorkOrder[]
+  plans        PreventivePlan[]
+  inspections  MaintenanceInspection[]
+  restrictions FacilityRestriction[]
+  coverages    MaintenanceContractCoverage[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, branchId, id])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, facilityId, status])
+  @@index([organizationId, fixedAssetId])
+  @@map("facility_components")
+}
+
+model FacilityRestriction {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  facilityId      String    @map("facility_id")
+  componentId     String?   @map("component_id")
+  restrictionType String    @map("restriction_type")
+  reason          String
+  status          String    @default("ACTIVE")
+  startsAt        DateTime  @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  recordedBy      String    @map("recorded_by")
+  clearedBy       String?   @map("cleared_by")
+  clearedAt       DateTime? @map("cleared_at")
+  clearanceReason String?   @map("clearance_reason")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility           @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component    FacilityComponent? @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, facilityId, status, startsAt])
+  @@map("facility_restrictions")
+}
+
+model FacilityDowntime {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  branchId          String    @map("branch_id")
+  facilityId        String    @map("facility_id")
+  workOrderId       String?   @map("work_order_id")
+  startAt           DateTime  @map("start_at")
+  endAt             DateTime? @map("end_at")
+  reason            String
+  operationalImpact String?   @map("operational_impact")
+  responsibleUserId String    @map("responsible_user_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility     @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  workOrder    WorkOrder?   @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, facilityId, startAt])
+  @@index([organizationId, workOrderId])
+  @@map("facility_downtime")
+}
+
+model MaintenanceCategory {
+  id               String  @id @default(uuid())
+  organizationId   String  @map("organization_id")
+  code             String
+  nameEn           String  @map("name_en")
+  nameAr           String  @map("name_ar")
+  isSafetyCritical Boolean @default(false) @map("is_safety_critical")
+  isActive         Boolean @default(true) @map("is_active")
+  createdBy        String  @map("created_by")
+  updatedBy        String? @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requests     MaintenanceRequest[]
+  workOrders   WorkOrder[]
+  plans        PreventivePlan[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("maintenance_categories")
+}
+
+model MaintenancePriority {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  level          Int
+  color          String?
+  responseHours  Int?    @map("response_hours")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requests     MaintenanceRequest[]
+  workOrders   WorkOrder[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, level])
+  @@map("maintenance_priorities")
+}
+
+model MaintenanceTeam {
+  id                   String  @id @default(uuid())
+  organizationId       String  @map("organization_id")
+  branchId             String  @map("branch_id")
+  code                 String
+  nameEn               String  @map("name_en")
+  nameAr               String  @map("name_ar")
+  supervisorEmployeeId String? @map("supervisor_employee_id")
+  isActive             Boolean @default(true) @map("is_active")
+  createdBy            String  @map("created_by")
+  updatedBy            String? @map("updated_by")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  supervisor   HrEmployee?             @relation("MaintenanceTeamSupervisor", fields: [organizationId, supervisorEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  members      MaintenanceTeamMember[]
+  workOrders   WorkOrder[]
+  plans        PreventivePlan[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, branchId, id])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("maintenance_teams")
+}
+
+model MaintenanceTeamMember {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  teamId         String  @map("team_id")
+  employeeId     String  @map("employee_id")
+  memberRole     String  @default("TECHNICIAN") @map("member_role")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  team         MaintenanceTeam @relation(fields: [organizationId, branchId, teamId], references: [organizationId, branchId, id], onDelete: Cascade)
+  employee     HrEmployee      @relation("MaintenanceTeamMemberEmployee", fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, teamId, employeeId])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, employeeId])
+  @@map("maintenance_team_members")
+}
+
+model MaintenanceSetting {
+  id                         String  @id @default(uuid())
+  organizationId             String  @map("organization_id")
+  branchId                   String  @map("branch_id")
+  currencyCode               String  @map("currency_code")
+  requestPrefix              String  @default("MREQ") @map("request_prefix")
+  workOrderPrefix            String  @default("MWO") @map("work_order_prefix")
+  planPrefix                 String  @default("PMP") @map("plan_prefix")
+  inspectionPrefix           String  @default("INS") @map("inspection_prefix")
+  contractPrefix             String  @default("MCON") @map("contract_prefix")
+  defaultResponseHours       Int     @default(24) @map("default_response_hours")
+  defaultCompletionDays      Int     @default(3) @map("default_completion_days")
+  requireSeparateApprover    Boolean @default(true) @map("require_separate_approver")
+  allowSelfApproval          Boolean @default(false) @map("allow_self_approval")
+  safetyVerificationRequired Boolean @default(true) @map("safety_verification_required")
+  autoGeneratePreventive     Boolean @default(true) @map("auto_generate_preventive")
+  preventiveHorizonDays      Int     @default(7) @map("preventive_horizon_days")
+  notes                      String?
+  createdBy                  String  @map("created_by")
+  updatedBy                  String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@map("maintenance_settings")
+}
+
+model MaintenanceRequest {
+  id                    String    @id @default(uuid())
+  organizationId        String    @map("organization_id")
+  branchId              String    @map("branch_id")
+  requestNumber         String    @map("request_number")
+  facilityId            String    @map("facility_id")
+  componentId           String?   @map("component_id")
+  fixedAssetId          String?   @map("fixed_asset_id")
+  requestedByEmployeeId String    @map("requested_by_employee_id")
+  requestDate           DateTime  @map("request_date")
+  categoryId            String    @map("category_id")
+  description           String
+  location              String?
+  priorityId            String    @map("priority_id")
+  operationalImpact     String?   @map("operational_impact")
+  safetyRisk            Boolean   @default(false) @map("safety_risk")
+  preferredServiceDate  DateTime? @map("preferred_service_date")
+  status                String    @default("DRAFT")
+  submittedAt           DateTime? @map("submitted_at")
+  reviewedBy            String?   @map("reviewed_by")
+  reviewedAt            DateTime? @map("reviewed_at")
+  approvedBy            String?   @map("approved_by")
+  approvedAt            DateTime? @map("approved_at")
+  rejectionReason       String?   @map("rejection_reason")
+  createdBy             String    @map("created_by")
+  updatedBy             String?   @map("updated_by")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility            @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component    FacilityComponent?  @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?         @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  requestedBy  HrEmployee          @relation("MaintenanceRequestedBy", fields: [organizationId, requestedByEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  category     MaintenanceCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  priority     MaintenancePriority @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
+  history      MaintenanceRequestHistory[]
+  workOrders   WorkOrder[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, requestNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, requestDate])
+  @@index([organizationId, branchId, facilityId, status])
+  @@index([organizationId, requestedByEmployeeId, status])
+  @@map("maintenance_requests")
+}
+
+model MaintenanceRequestHistory {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  requestId      String   @map("request_id")
+  fromStatus     String?  @map("from_status")
+  toStatus       String   @map("to_status")
+  action         String
+  reason         String?
+  actorId        String   @map("actor_id")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request      MaintenanceRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, requestId, createdAt])
+  @@map("maintenance_request_history")
+}
+
+model WorkOrder {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String    @map("branch_id")
+  workOrderNumber    String    @map("work_order_number")
+  requestId          String?   @map("request_id")
+  facilityId         String?   @map("facility_id")
+  componentId        String?   @map("component_id")
+  fixedAssetId       String?   @map("fixed_asset_id")
+  categoryId         String    @map("category_id")
+  priorityId         String    @map("priority_id")
+  title              String
+  description        String
+  teamId             String?   @map("team_id")
+  assignedEmployeeId String?   @map("assigned_employee_id")
+  status             String    @default("DRAFT")
+  safetyCritical     Boolean   @default(false) @map("safety_critical")
+  plannedStart       DateTime? @map("planned_start")
+  targetCompletion   DateTime? @map("target_completion")
+  actualStart        DateTime? @map("actual_start")
+  actualCompletion   DateTime? @map("actual_completion")
+  instructions       String?
+  completionNotes    String?   @map("completion_notes")
+  inspectionResult   String?   @map("inspection_result")
+  verifiedBy         String?   @map("verified_by")
+  verifiedAt         DateTime? @map("verified_at")
+  closedBy           String?   @map("closed_by")
+  closedAt           DateTime? @map("closed_at")
+  cancelledReason    String?   @map("cancelled_reason")
+  reopenedCount      Int       @default(0) @map("reopened_count")
+  estimatedCostMinor Int       @default(0) @map("estimated_cost_minor")
+  actualCostMinor    Int       @default(0) @map("actual_cost_minor")
+  currencyCode       String    @map("currency_code")
+  createdBy          String    @map("created_by")
+  updatedBy          String?   @map("updated_by")
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request            MaintenanceRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  facility           Facility?           @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component          FacilityComponent?  @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset         FixedAsset?         @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  category           MaintenanceCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  priority           MaintenancePriority @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
+  team               MaintenanceTeam?    @relation(fields: [organizationId, branchId, teamId], references: [organizationId, branchId, id], onDelete: Restrict)
+  assignedEmployee   HrEmployee?         @relation("WorkOrderAssignee", fields: [organizationId, assignedEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  history            WorkOrderHistory[]
+  materials          WorkOrderMaterial[]
+  costs              MaintenanceCost[]
+  inspections        MaintenanceInspection[]
+  contractorServices ContractorService[]
+  documents          MaintenanceDocument[]
+  downtime           FacilityDowntime[]
+  preventiveOccurrences PreventiveOccurrence[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, workOrderNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, targetCompletion])
+  @@index([organizationId, branchId, assignedEmployeeId, status])
+  @@index([organizationId, facilityId, status])
+  @@index([organizationId, fixedAssetId, status])
+  @@map("work_orders")
+}
+
+model WorkOrderHistory {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  workOrderId    String   @map("work_order_id")
+  fromStatus     String?  @map("from_status")
+  toStatus       String   @map("to_status")
+  action         String
+  reason         String?
+  actorId        String   @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder    @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, workOrderId, createdAt])
+  @@map("work_order_history")
+}
+
+model WorkOrderMaterial {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  branchId          String  @map("branch_id")
+  workOrderId       String  @map("work_order_id")
+  itemId            String  @map("item_id")
+  requestedQuantity Int     @map("requested_quantity")
+  issuedQuantity    Int     @default(0) @map("issued_quantity")
+  returnedQuantity  Int     @default(0) @map("returned_quantity")
+  unitCostMinor     Int     @default(0) @map("unit_cost_minor")
+  currencyCode      String? @map("currency_code")
+  stockIssueId      String? @map("stock_issue_id")
+  status            String  @default("REQUESTED")
+  notes             String?
+  createdBy         String  @map("created_by")
+  updatedBy         String? @map("updated_by")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder     @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  item         InventoryItem @relation(fields: [organizationId, itemId], references: [organizationId, id], onDelete: Restrict)
+  stockIssue   StockIssue?   @relation(fields: [organizationId, stockIssueId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, workOrderId, itemId])
+  @@unique([organizationId, stockIssueId, itemId])
+  @@index([organizationId, branchId, status])
+  @@map("work_order_materials")
+}
+
+model PreventivePlan {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  planNumber             String    @map("plan_number")
+  facilityId             String?   @map("facility_id")
+  componentId            String?   @map("component_id")
+  fixedAssetId           String?   @map("fixed_asset_id")
+  categoryId             String    @map("category_id")
+  title                  String
+  taskDescription        String    @map("task_description")
+  frequency              String
+  intervalDays           Int?      @map("interval_days")
+  lastCompletedDate      DateTime? @map("last_completed_date")
+  nextDueDate            DateTime  @map("next_due_date")
+  teamId                 String?   @map("team_id")
+  checklistTemplateId    String?   @map("checklist_template_id")
+  estimatedMinutes       Int?      @map("estimated_minutes")
+  requiredMaterialsNotes String?   @map("required_materials_notes")
+  approvalRequired       Boolean   @default(false) @map("approval_required")
+  isActive               Boolean   @default(true) @map("is_active")
+  createdBy              String    @map("created_by")
+  updatedBy              String?   @map("updated_by")
+
+  organization      Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility          Facility?                     @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component         FacilityComponent?            @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset        FixedAsset?                   @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  category          MaintenanceCategory           @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  team              MaintenanceTeam?              @relation(fields: [organizationId, branchId, teamId], references: [organizationId, branchId, id], onDelete: Restrict)
+  checklistTemplate MaintenanceChecklistTemplate? @relation(fields: [organizationId, checklistTemplateId], references: [organizationId, id], onDelete: Restrict)
+  occurrences       PreventiveOccurrence[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, planNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive, nextDueDate])
+  @@map("preventive_plans")
+}
+
+model PreventiveOccurrence {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  planId         String   @map("plan_id")
+  dueDate        DateTime @map("due_date")
+  workOrderId    String?  @map("work_order_id")
+  status         String   @default("GENERATED")
+  generatedAt    DateTime @default(now()) @map("generated_at")
+  createdBy      String   @map("created_by")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  plan         PreventivePlan @relation(fields: [organizationId, planId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder?     @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, planId, dueDate])
+  @@index([organizationId, branchId, status, dueDate])
+  @@map("preventive_occurrences")
+}
+
+model MaintenanceChecklistTemplate {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  checklistType  String  @map("checklist_type")
+  description    String?
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  items        MaintenanceChecklistItem[]
+  plans        PreventivePlan[]
+  inspections  MaintenanceInspection[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("maintenance_checklist_templates")
+}
+
+model MaintenanceChecklistItem {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  templateId        String  @map("template_id")
+  sequence          Int
+  itemEn            String  @map("item_en")
+  itemAr            String  @map("item_ar")
+  expectedCondition String? @map("expected_condition")
+  safetyCritical    Boolean @default(false) @map("safety_critical")
+  photoRequired     Boolean @default(false) @map("photo_required")
+  isActive          Boolean @default(true) @map("is_active")
+
+  organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template     MaintenanceChecklistTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, templateId, sequence])
+  @@map("maintenance_checklist_items")
+}
+
+model MaintenanceInspection {
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String    @map("branch_id")
+  inspectionNumber    String    @map("inspection_number")
+  templateId          String?   @map("template_id")
+  facilityId          String?   @map("facility_id")
+  componentId         String?   @map("component_id")
+  fixedAssetId        String?   @map("fixed_asset_id")
+  workOrderId         String?   @map("work_order_id")
+  inspectorEmployeeId String    @map("inspector_employee_id")
+  inspectionDate      DateTime  @map("inspection_date")
+  status              String    @default("DRAFT")
+  overallResult       String?   @map("overall_result")
+  notes               String?
+  completedAt         DateTime? @map("completed_at")
+  createdBy           String    @map("created_by")
+  updatedBy           String?   @map("updated_by")
+
+  organization Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  template     MaintenanceChecklistTemplate? @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility?                     @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component    FacilityComponent?            @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?                   @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder?                    @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  inspector    HrEmployee                    @relation("MaintenanceInspector", fields: [organizationId, inspectorEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  items        MaintenanceInspectionItem[]
+  documents    MaintenanceDocument[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, inspectionNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, inspectionDate])
+  @@index([organizationId, workOrderId])
+  @@map("maintenance_inspections")
+}
+
+model MaintenanceInspectionItem {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  inspectionId      String  @map("inspection_id")
+  sequence          Int
+  itemEn            String  @map("item_en")
+  itemAr            String  @map("item_ar")
+  expectedCondition String? @map("expected_condition")
+  actualCondition   String? @map("actual_condition")
+  result            String
+  safetyCritical    Boolean @default(false) @map("safety_critical")
+  notes             String?
+  attachmentId      String? @map("attachment_id")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  inspection   MaintenanceInspection @relation(fields: [organizationId, inspectionId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment?           @relation("MaintenanceInspectionItemAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, inspectionId, sequence])
+  @@unique([organizationId, id])
+  @@map("maintenance_inspection_items")
+}
+
+model MaintenanceContract {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  contractNumber   String    @map("contract_number")
+  supplierId       String    @map("supplier_id")
+  title            String
+  contractType     String    @map("contract_type")
+  startDate        DateTime  @map("start_date")
+  endDate          DateTime  @map("end_date")
+  coverageDetails  String?   @map("coverage_details")
+  responseHours    Int?      @map("response_hours")
+  serviceFrequency String?   @map("service_frequency")
+  renewalStatus    String    @default("ACTIVE") @map("renewal_status")
+  attachmentId     String?   @map("attachment_id")
+  notes            String?
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
+
+  organization Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  supplier     Supplier                       @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment?                    @relation("MaintenanceContractAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  coverages    MaintenanceContractCoverage[]
+  services     ContractorService[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, contractNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, renewalStatus, endDate])
+  @@index([organizationId, supplierId])
+  @@map("maintenance_contracts")
+}
+
+model MaintenanceContractCoverage {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  contractId     String  @map("contract_id")
+  facilityId     String? @map("facility_id")
+  componentId    String? @map("component_id")
+  fixedAssetId   String? @map("fixed_asset_id")
+  notes          String?
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  contract     MaintenanceContract @relation(fields: [organizationId, contractId], references: [organizationId, id], onDelete: Cascade)
+  facility     Facility?           @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component    FacilityComponent?  @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?         @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, contractId])
+  @@index([organizationId, branchId, fixedAssetId])
+  @@map("maintenance_contract_coverages")
+}
+
+model ContractorService {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  workOrderId          String    @map("work_order_id")
+  supplierId           String    @map("supplier_id")
+  contractId           String?   @map("contract_id")
+  serviceType          String    @map("service_type")
+  serviceDate          DateTime  @map("service_date")
+  quotationMinor       Int?      @map("quotation_minor")
+  actualCostMinor      Int?      @map("actual_cost_minor")
+  currencyCode         String?   @map("currency_code")
+  warrantyUntil        DateTime? @map("warranty_until")
+  evidenceAttachmentId String?   @map("evidence_attachment_id")
+  reviewStatus         String    @default("PENDING") @map("review_status")
+  reviewNotes          String?   @map("review_notes")
+  acceptedBy           String?   @map("accepted_by")
+  acceptedAt           DateTime? @map("accepted_at")
+  createdBy            String    @map("created_by")
+
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch           Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  workOrder        WorkOrder            @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  supplier         Supplier             @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  contract         MaintenanceContract? @relation(fields: [organizationId, contractId], references: [organizationId, id], onDelete: Restrict)
+  evidenceAttachment Attachment?        @relation("ContractorServiceEvidence", fields: [organizationId, evidenceAttachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, workOrderId])
+  @@index([organizationId, supplierId, serviceDate])
+  @@map("contractor_services")
+}
+
+model MaintenanceCost {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  workOrderId    String    @map("work_order_id")
+  costType       String    @map("cost_type")
+  status         String    @default("ESTIMATED")
+  amountMinor    Int       @map("amount_minor")
+  currencyCode   String    @map("currency_code")
+  supplierId     String?   @map("supplier_id")
+  reference      String?
+  notes          String?
+  incurredDate   DateTime? @map("incurred_date")
+  recordedBy     String    @map("recorded_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder    @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  supplier     Supplier?    @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, incurredDate])
+  @@index([organizationId, workOrderId])
+  @@map("maintenance_costs")
+}
+
+model MaintenanceDocument {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  attachmentId   String   @map("attachment_id")
+  documentType   String   @map("document_type")
+  notes          String?
+  uploadedBy     String   @map("uploaded_by")
+  workOrderId    String?  @map("work_order_id")
+  inspectionId   String?  @map("inspection_id")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment             @relation("MaintenanceDocumentAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  workOrder    WorkOrder?             @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  inspection   MaintenanceInspection? @relation(fields: [organizationId, inspectionId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, entityType, entityId, attachmentId])
+  @@index([organizationId, branchId, entityType, entityId])
+  @@map("maintenance_documents")
+}
+
+model MaintenanceEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  action         String
+  fromStatus     String?  @map("from_status")
+  toStatus       String?  @map("to_status")
+  reason         String?
+  actorId        String   @map("actor_id")
+  details        String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, entityType, entityId, createdAt])
+  @@index([organizationId, branchId, createdAt])
+  @@map("maintenance_events")
 }
