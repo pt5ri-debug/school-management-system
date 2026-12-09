@@ -26,6 +26,28 @@ const backupDir = path.resolve(
   process.env.BACKUP_DIR?.trim() || '../../SchoolData/backups',
 );
 const retentionDays = Number(process.env.BACKUP_RETENTION_DAYS ?? 14);
+const statusFile = path.join(backupDir, 'status.json');
+
+async function writeBackupStatus(patch) {
+  await fsp.mkdir(backupDir, { recursive: true });
+  let current = {};
+  try {
+    current = JSON.parse(await fsp.readFile(statusFile, 'utf8'));
+  } catch {
+    current = {};
+  }
+  const next = { ...current, ...patch };
+  await fsp.writeFile(statusFile, `${JSON.stringify(next, null, 2)}\n`);
+}
+
+function safeFailureMessage(error) {
+  const message = error instanceof Error ? error.message : 'Unknown backup failure';
+  return message
+    .replace(/[A-Za-z]:\\[^\s,;]+/g, '[path]')
+    .replace(/\/(?:[A-Za-z0-9._-]+\/){2,}[A-Za-z0-9._-]+/g, '[path]')
+    .slice(0, 1000);
+}
+
 const timestamp = new Date()
   .toISOString()
   .replace(/[-:]/g, '')
@@ -112,6 +134,8 @@ function checkpointBackup(filePath) {
 }
 
 async function createBackup() {
+  const startedAt = new Date();
+  await writeBackupStatus({ lastStartedAt: startedAt.toISOString() });
   if (!fs.existsSync(databasePath)) {
     throw new Error(`Database not found: ${databasePath}`);
   }
@@ -159,6 +183,12 @@ async function createBackup() {
   verifyDatabase(backupDatabasePath);
   await verifyBackup(destination);
   await pruneOldBackups();
+  await writeBackupStatus({
+    lastCompletedAt: new Date().toISOString(),
+    lastSuccessBackupId: path.basename(destination),
+    lastFailureMessage: null,
+    durationMs: Date.now() - startedAt.getTime(),
+  });
   return { destination, manifest };
 }
 
@@ -216,6 +246,11 @@ async function main() {
       }
     }
     const manifest = await verifyBackup(directory);
+    await writeBackupStatus({
+      lastVerifiedAt: new Date().toISOString(),
+      lastVerificationStatus: 'HEALTHY',
+      lastVerificationMessage: 'Backup verified',
+    });
     console.log(`Backup verified: ${directory}`);
     console.log(`Created: ${manifest.createdAt}`);
     console.log(`Database SHA-256: ${manifest.databaseSha256}`);
@@ -228,7 +263,11 @@ async function main() {
   console.log(`Uploads: ${manifest.uploadFiles} files, ${manifest.uploadBytes} bytes`);
 }
 
-main().catch((error) => {
+main().catch(async (error) => {
+  await writeBackupStatus({
+    lastFailedAt: new Date().toISOString(),
+    lastFailureMessage: safeFailureMessage(error),
+  }).catch(() => undefined);
   console.error(`Backup failed: ${error instanceof Error ? error.message : 'unknown error'}`);
   process.exitCode = 1;
 });

@@ -75,14 +75,14 @@ The helper enforces the profile and subnet. It is not run by the start script.
 On the laptop:
 
 ```powershell
-Invoke-WebRequest http://127.0.0.1:3000/api/health/ready
+Invoke-WebRequest http://127.0.0.1:3000/api/health # liveness; /api/health/ready requires an authenticated monitoring session
 ```
 
 On a second private-LAN computer:
 
 ```powershell
 Test-NetConnection <laptop-private-ip> -Port 3000
-Invoke-WebRequest http://<laptop-private-ip>:3000/api/health/ready
+Invoke-WebRequest http://<laptop-private-ip>:3000/api/health # liveness; readiness requires an authenticated monitoring session
 ```
 
 Then verify that a public interface cannot reach the port and that no router forwarding exists.

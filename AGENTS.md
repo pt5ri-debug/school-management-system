@@ -18,7 +18,8 @@ Task 017 human resources and staff management, Task 018 payroll and employee com
 Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 facilities, maintenance,
 inspections, and work orders, Task 021 school communications, announcements, and notification
 management, Task 022 reporting, analytics, and executive dashboards, Task 023 document management,
-and Task 024 system settings and localization.**
+Task 024 system settings and localization, and Task 025 system monitoring, audit, and operational
+health.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
@@ -64,6 +65,9 @@ the next phase automatically.
 - `apps/web/components/library`: bilingual library forms, action controls, status pills, and tables.
 - `apps/web/lib/transportation`: branch transportation settings, fleet, staff assignments, routes/stops,
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
+- `apps/web/lib/monitoring`: health checks, database/storage/backup diagnostics, sanitized errors,
+  performance aggregates, operational alerts, maintenance mode, audit review, and diagnostics.
+- `apps/web/components/monitoring`: bilingual monitoring dashboard and operational controls.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
 - `apps/web/lib/reporting`: permission-filtered report catalog, custom data sources, saved
@@ -474,6 +478,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
 - `docs/testing/concurrency-test-results.md` — Task 006 actual results.
+- `docs/monitoring/*` — monitoring overview, audit integrity, operational health, backups and
+  storage, alerts and maintenance, confidentiality, test results, and known limitations.
 - `docs/documents/*` — Task 023 document management overview, lifecycle, categories, storage,
   retention, access, routes, backup, tests, and limitations.
 - `docs/hr/hr-management-overview.md` — HR module scope and architecture.

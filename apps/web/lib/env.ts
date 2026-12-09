@@ -25,6 +25,7 @@ const envSchema = z.object({
     .max(100 * 1024 * 1024)
     .default(10 * 1024 * 1024),
   BACKUP_DIR: z.string().min(1).default('../../SchoolData/backups'),
+  LOG_DIR: z.string().min(1).default('../../SchoolData/logs'),
   BACKUP_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(14),
   APP_ORIGIN: z.preprocess(
     optionalString,

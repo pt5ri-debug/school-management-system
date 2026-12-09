@@ -54,7 +54,7 @@ Do not use these commands against a real school database without a verified back
 4. Apply migrations:
    `npm run prisma:migrate:deploy`.
 5. Confirm the status is up to date.
-6. Start the application and check `/api/health/ready`.
+6. Start the application and check authenticated `/api/health/ready` or unauthenticated `/api/health`.
 7. Check `/api/v1/status` and a small read-only screen.
 8. Keep the pre-migration backup until the school signs off.
 
