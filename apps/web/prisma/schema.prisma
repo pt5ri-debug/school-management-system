@@ -322,6 +322,10 @@ model Organization {
   communicationEventAttachments CommunicationEventAttachment[]
   communicationRequestAttachments CommunicationRequestAttachment[]
   notificationPreferences   CommunicationNotificationPreference[]
+  reportingSavedReports     ReportingSavedReport[]
+  reportingPreferences      ReportingDashboardPreference[]
+  reportingSchedules        ReportingSchedule[]
+  reportingRuns             ReportingRun[]
 
   @@index([baseCurrencyCode])
   @@map("organizations")
@@ -928,6 +932,10 @@ model User {
   communicationEventsOrganized CommunicationEvent[] @relation("CommunicationEventOrganizer")
   announcementRecipients AnnouncementRecipient[]
   notificationPreferences CommunicationNotificationPreference[]
+  reportingSavedReports ReportingSavedReport[] @relation("ReportingSavedReportOwner")
+  reportingPreferences ReportingDashboardPreference?
+  reportingSchedules ReportingSchedule[] @relation("ReportingScheduleOwner")
+  reportingRuns ReportingRun[] @relation("ReportingRunGenerator")
 
   @@unique([organizationId, id])
   @@unique([organizationId, employeeNumber])
@@ -8881,4 +8889,131 @@ model CommunicationNotificationPreference {
   @@unique([organizationId, userId, category])
   @@index([organizationId, userId])
   @@map("communication_notification_preferences")
+}
+
+
+/// Saved, validated custom-report definition. Columns and filters are JSON text;
+/// every field is revalidated against the server-side catalog on execution.
+model ReportingSavedReport {
+  id                  String   @id @default(uuid())
+  organizationId      String   @map("organization_id")
+  ownerUserId         String   @map("owner_user_id")
+  nameEn              String   @map("name_en")
+  nameAr              String   @map("name_ar")
+  descriptionEn       String?  @map("description_en")
+  descriptionAr       String?  @map("description_ar")
+  category            String
+  dataSource          String   @map("data_source")
+  columnsJson         String   @default("[]") @map("columns_json")
+  filtersJson         String   @default("{}") @map("filters_json")
+  groupBy             String?  @map("group_by")
+  aggregationsJson    String   @default("[]") @map("aggregations_json")
+  sortBy              String?  @map("sort_by")
+  sortDirection       String   @default("asc") @map("sort_direction")
+  isShared            Boolean  @default(false) @map("is_shared")
+  sharedRoleCodesJson String   @default("[]") @map("shared_role_codes_json")
+  isActive            Boolean  @default(true) @map("is_active")
+  createdBy           String   @map("created_by")
+  updatedBy           String?  @map("updated_by")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User              @relation("ReportingSavedReportOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
+  schedules    ReportingSchedule[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, ownerUserId, nameEn])
+  @@unique([organizationId, id])
+  @@index([organizationId, category, isActive])
+  @@index([organizationId, ownerUserId, isActive])
+  @@map("reporting_saved_reports")
+}
+
+/// Per-user executive dashboard layout and defaults.
+model ReportingDashboardPreference {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  userId           String   @map("user_id")
+  visibleKpisJson  String   @default("[]") @map("visible_kpis_json")
+  widgetOrderJson  String   @default("[]") @map("widget_order_json")
+  defaultBranchId  String?  @map("default_branch_id")
+  defaultRangeDays Int      @default(30) @map("default_range_days")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId])
+  @@map("reporting_dashboard_preferences")
+}
+
+/// Local report schedule. A dispatcher endpoint claims due rows before running
+/// them, so two concurrent dispatchers cannot generate the same occurrence.
+model ReportingSchedule {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String?   @map("branch_id")
+  ownerUserId    String    @map("owner_user_id")
+  savedReportId  String?   @map("saved_report_id")
+  reportKey      String    @map("report_key")
+  nameEn         String    @map("name_en")
+  nameAr         String    @map("name_ar")
+  frequency      String    @default("MONTHLY")
+  format         String    @default("CSV")
+  filtersJson    String    @default("{}") @map("filters_json")
+  nextRunAt      DateTime  @map("next_run_at")
+  lastRunAt      DateTime? @map("last_run_at")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User                 @relation("ReportingScheduleOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
+  savedReport  ReportingSavedReport? @relation(fields: [organizationId, savedReportId], references: [organizationId, id], onDelete: Restrict)
+  runs         ReportingRun[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, nextRunAt])
+  @@index([organizationId, ownerUserId])
+  @@map("reporting_schedules")
+}
+
+/// Report generation/export history. Files live under UPLOAD_DIR/reports and
+/// are only served through an authorized route; the stored path is never exposed.
+model ReportingRun {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String?   @map("branch_id")
+  scheduleId     String?   @map("schedule_id")
+  savedReportId  String?   @map("saved_report_id")
+  reportKey      String    @map("report_key")
+  reportNameEn   String    @map("report_name_en")
+  reportNameAr   String    @map("report_name_ar")
+  format         String
+  status         String    @default("RUNNING")
+  dataScopeJson  String    @default("{}") @map("data_scope_json")
+  filtersJson    String    @default("{}") @map("filters_json")
+  rowCount       Int       @default(0) @map("row_count")
+  fileName       String?   @map("file_name")
+  storagePath    String?   @map("storage_path")
+  errorMessage   String?   @map("error_message")
+  generatedBy    String    @map("generated_by")
+  startedAt      DateTime  @default(now()) @map("started_at")
+  completedAt    DateTime? @map("completed_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  schedule     ReportingSchedule? @relation(fields: [organizationId, scheduleId], references: [organizationId, id], onDelete: Restrict)
+  generatedByUser User           @relation("ReportingRunGenerator", fields: [organizationId, generatedBy], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, reportKey, startedAt])
+  @@index([organizationId, scheduleId, startedAt])
+  @@index([organizationId, generatedBy, startedAt])
+  @@map("reporting_runs")
 }

@@ -6,6 +6,7 @@ import { procurementAr } from './procurement';
 import { facilitiesAr } from './facilities';
 import type { Dictionary } from './en';
 import { communicationsAr } from './communications';
+import { reportingAr } from './reporting';
 
 export const ar: Dictionary = {
   meta: {
@@ -1106,6 +1107,7 @@ export const ar: Dictionary = {
     procurement: procurementAr,
     facilities: facilitiesAr,
     communications: communicationsAr,
+    reporting: reportingAr,
     attendance: {
       nav: {
         overview: 'الحضور',
