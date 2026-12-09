@@ -6,6 +6,7 @@ import { procurementEn } from './procurement';
 import { facilitiesEn } from './facilities';
 import { communicationsEn } from './communications';
 import { reportingEn } from './reporting';
+import { documentsEn } from './documents';
 
 export const en = {
   meta: {
@@ -1122,6 +1123,7 @@ export const en = {
     facilities: facilitiesEn,
     communications: communicationsEn,
     reporting: reportingEn,
+    documents: documentsEn,
     attendance: {
       nav: {
         overview: 'Attendance',

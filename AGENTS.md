@@ -261,6 +261,28 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - Do not add tax, social insurance, end-of-service benefits, bank integration, or payroll advances
   without an approved task and documented policy.
 
+## Document management conventions
+
+- `DocumentCategory` is organization-wide. `Document`, `DocumentVersion`, `DocumentTag`,
+  `DocumentAssociation`, `DocumentApproval`, `DocumentRetentionEvent`, and `DocumentAccessLog` are
+  tenant-owned; documents may be organization-wide or branch-scoped.
+- Files use the existing `Attachment` and `lib/storage.ts` pipeline. Never store document bytes in
+  the database, under `public/`, or outside `UPLOAD_DIR`.
+- A document is visible only through branch access plus one of: document-management authority,
+  `documents.confidential.view` for confidential/sensitive categories, or at least one accessible
+  associated business record. Cross-organization identifiers return 404.
+- Versions are immutable. Restoring an old version creates a new version; never overwrite or delete
+  an existing version through ordinary workflows.
+- Lifecycle transitions use the explicit map in `lib/documents/constants.ts`. Approval respects the
+  configured separation of duties. Disposal requires a reason, no legal hold, and the dedicated
+  permission; it preserves metadata and audit history.
+- Document money or financial data must stay in the finance module. Documents only link to finance
+  records through `DocumentAssociation`.
+- Document routes use `documents.*` permissions. Mutations require `assertSameOrigin` and
+  `assertCsrf`. Downloads and previews write both an access log and an audit event.
+- Do not add OCR, cloud storage, external sharing links, automatic disposal, or a second letter
+  generation engine without an approved design.
+
 ## Data and tenancy rules
 
 - Every tenant-owned row must be reachable from exactly one `Organization`.
@@ -443,6 +465,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
 - `docs/testing/concurrency-test-results.md` — Task 006 actual results.
+- `docs/documents/*` — Task 023 document management overview, lifecycle, categories, storage,
+  retention, access, routes, backup, tests, and limitations.
 - `docs/hr/hr-management-overview.md` — HR module scope and architecture.
 - `docs/hr/employee-records-and-lifecycle.md` — employee records and lifecycle.
 - `docs/hr/contracts-and-assignments.md` — contracts and organizational assignments.

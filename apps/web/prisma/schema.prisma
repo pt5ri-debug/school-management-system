@@ -278,54 +278,65 @@ model Organization {
   warehouseLocations       WarehouseLocation[]
   supplierQuotationLines   SupplierQuotationLine[]
 
-  facilityTypes             FacilityType[]
-  facilities                Facility[]
-  facilityComponents        FacilityComponent[]
-  facilityRestrictions      FacilityRestriction[]
-  facilityDowntime          FacilityDowntime[]
-  maintenanceCategories     MaintenanceCategory[]
-  maintenancePriorities     MaintenancePriority[]
-  maintenanceTeams          MaintenanceTeam[]
-  maintenanceTeamMembers    MaintenanceTeamMember[]
-  maintenanceSettings       MaintenanceSetting[]
-  maintenanceRequests       MaintenanceRequest[]
-  maintenanceRequestHistory MaintenanceRequestHistory[]
-  workOrders                WorkOrder[]
-  workOrderHistory          WorkOrderHistory[]
-  workOrderMaterials        WorkOrderMaterial[]
-  preventivePlans           PreventivePlan[]
-  preventiveOccurrences     PreventiveOccurrence[]
+  facilityTypes                 FacilityType[]
+  facilities                    Facility[]
+  facilityComponents            FacilityComponent[]
+  facilityRestrictions          FacilityRestriction[]
+  facilityDowntime              FacilityDowntime[]
+  maintenanceCategories         MaintenanceCategory[]
+  maintenancePriorities         MaintenancePriority[]
+  maintenanceTeams              MaintenanceTeam[]
+  maintenanceTeamMembers        MaintenanceTeamMember[]
+  maintenanceSettings           MaintenanceSetting[]
+  maintenanceRequests           MaintenanceRequest[]
+  maintenanceRequestHistory     MaintenanceRequestHistory[]
+  workOrders                    WorkOrder[]
+  workOrderHistory              WorkOrderHistory[]
+  workOrderMaterials            WorkOrderMaterial[]
+  preventivePlans               PreventivePlan[]
+  preventiveOccurrences         PreventiveOccurrence[]
   maintenanceChecklistTemplates MaintenanceChecklistTemplate[]
-  maintenanceChecklistItems MaintenanceChecklistItem[]
-  maintenanceInspections    MaintenanceInspection[]
-  maintenanceInspectionItems MaintenanceInspectionItem[]
-  maintenanceContracts      MaintenanceContract[]
-  maintenanceContractCoverages MaintenanceContractCoverage[]
-  contractorServices        ContractorService[]
-  maintenanceCosts          MaintenanceCost[]
-  maintenanceDocuments      MaintenanceDocument[]
-  maintenanceEvents         MaintenanceEvent[]
+  maintenanceChecklistItems     MaintenanceChecklistItem[]
+  maintenanceInspections        MaintenanceInspection[]
+  maintenanceInspectionItems    MaintenanceInspectionItem[]
+  maintenanceContracts          MaintenanceContract[]
+  maintenanceContractCoverages  MaintenanceContractCoverage[]
+  contractorServices            ContractorService[]
+  maintenanceCosts              MaintenanceCost[]
+  maintenanceDocuments          MaintenanceDocument[]
+  maintenanceEvents             MaintenanceEvent[]
 
-  communicationSettings     CommunicationSetting[]
-  announcements             Announcement[]
-  announcementAudiences     AnnouncementAudience[]
-  announcementRevisions     AnnouncementRevision[]
-  announcementStatusHistory AnnouncementStatusHistory[]
-  announcementRecipients    AnnouncementRecipient[]
-  communicationTemplates    CommunicationTemplate[]
-  communicationEvents       CommunicationEvent[]
-  communicationEventAudiences CommunicationEventAudience[]
-  communicationRequests     CommunicationRequest[]
-  communicationRequestMessages CommunicationRequestMessage[]
+  communicationSettings             CommunicationSetting[]
+  announcements                     Announcement[]
+  announcementAudiences             AnnouncementAudience[]
+  announcementRevisions             AnnouncementRevision[]
+  announcementStatusHistory         AnnouncementStatusHistory[]
+  announcementRecipients            AnnouncementRecipient[]
+  communicationTemplates            CommunicationTemplate[]
+  communicationEvents               CommunicationEvent[]
+  communicationEventAudiences       CommunicationEventAudience[]
+  communicationRequests             CommunicationRequest[]
+  communicationRequestMessages      CommunicationRequestMessage[]
   communicationRequestStatusHistory CommunicationRequestStatusHistory[]
-  announcementAttachments   AnnouncementAttachment[]
-  communicationEventAttachments CommunicationEventAttachment[]
-  communicationRequestAttachments CommunicationRequestAttachment[]
-  notificationPreferences   CommunicationNotificationPreference[]
-  reportingSavedReports     ReportingSavedReport[]
-  reportingPreferences      ReportingDashboardPreference[]
-  reportingSchedules        ReportingSchedule[]
-  reportingRuns             ReportingRun[]
+  announcementAttachments           AnnouncementAttachment[]
+  communicationEventAttachments     CommunicationEventAttachment[]
+  communicationRequestAttachments   CommunicationRequestAttachment[]
+  notificationPreferences           CommunicationNotificationPreference[]
+  reportingSavedReports             ReportingSavedReport[]
+  reportingPreferences              ReportingDashboardPreference[]
+  reportingSchedules                ReportingSchedule[]
+  reportingRuns                     ReportingRun[]
+
+  dmsDocumentCategories     DocumentCategory[]
+  documents                 Document[]
+  documentVersions          DocumentVersion[]
+  documentTags              DocumentTag[]
+  documentAssociations      DocumentAssociation[]
+  documentApprovals         DocumentApproval[]
+  documentRetentionPolicies DocumentRetentionPolicy[]
+  documentRetentionEvents   DocumentRetentionEvent[]
+  documentAccessLogs        DocumentAccessLog[]
+  documentSettings          DocumentSetting[]
 
   @@index([baseCurrencyCode])
   @@map("organizations")
@@ -514,33 +525,38 @@ model Branch {
   procurementDocuments     ProcurementDocument[]
   supplierQuotationLines   SupplierQuotationLine[]
 
-  facilities                Facility[]
-  facilityComponents        FacilityComponent[]
-  facilityRestrictions      FacilityRestriction[]
-  facilityDowntime          FacilityDowntime[]
-  maintenanceTeams          MaintenanceTeam[]
-  maintenanceTeamMembers    MaintenanceTeamMember[]
-  maintenanceSettings       MaintenanceSetting[]
-  maintenanceRequests       MaintenanceRequest[]
-  maintenanceRequestHistory MaintenanceRequestHistory[]
-  workOrders                WorkOrder[]
-  workOrderHistory          WorkOrderHistory[]
-  workOrderMaterials        WorkOrderMaterial[]
-  preventivePlans           PreventivePlan[]
-  preventiveOccurrences     PreventiveOccurrence[]
+  facilities                    Facility[]
+  facilityComponents            FacilityComponent[]
+  facilityRestrictions          FacilityRestriction[]
+  facilityDowntime              FacilityDowntime[]
+  maintenanceTeams              MaintenanceTeam[]
+  maintenanceTeamMembers        MaintenanceTeamMember[]
+  maintenanceSettings           MaintenanceSetting[]
+  maintenanceRequests           MaintenanceRequest[]
+  maintenanceRequestHistory     MaintenanceRequestHistory[]
+  workOrders                    WorkOrder[]
+  workOrderHistory              WorkOrderHistory[]
+  workOrderMaterials            WorkOrderMaterial[]
+  preventivePlans               PreventivePlan[]
+  preventiveOccurrences         PreventiveOccurrence[]
   maintenanceChecklistTemplates MaintenanceChecklistTemplate[]
-  maintenanceInspections    MaintenanceInspection[]
-  maintenanceContracts      MaintenanceContract[]
-  maintenanceContractCoverages MaintenanceContractCoverage[]
-  contractorServices        ContractorService[]
-  maintenanceCosts          MaintenanceCost[]
-  maintenanceDocuments      MaintenanceDocument[]
-  maintenanceEvents         MaintenanceEvent[]
+  maintenanceInspections        MaintenanceInspection[]
+  maintenanceContracts          MaintenanceContract[]
+  maintenanceContractCoverages  MaintenanceContractCoverage[]
+  contractorServices            ContractorService[]
+  maintenanceCosts              MaintenanceCost[]
+  maintenanceDocuments          MaintenanceDocument[]
+  maintenanceEvents             MaintenanceEvent[]
 
-  communicationSettings     CommunicationSetting[]
-  announcements             Announcement[]
-  communicationEvents       CommunicationEvent[]
-  communicationRequests     CommunicationRequest[]
+  communicationSettings CommunicationSetting[]
+  announcements         Announcement[]
+  communicationEvents   CommunicationEvent[]
+  communicationRequests CommunicationRequest[]
+
+  documents            Document[]
+  documentAssociations DocumentAssociation[]
+  documentAccessLogs   DocumentAccessLog[]
+  documentSettings     DocumentSetting[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, id])
@@ -715,7 +731,7 @@ model Classroom {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   hrTeacherClassAssignments HrTeacherClassAssignment[]
-  facilities                 Facility[]
+  facilities                Facility[]
 
   @@unique([branchId, code])
   @@unique([branchId, nameEn])
@@ -820,9 +836,9 @@ model AcademicCalendarEvent {
   endsOn         DateTime @map("ends_on")
   isActive       Boolean  @default(true) @map("is_active")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch?       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
-  academicYear AcademicYear? @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch             Branch?             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  academicYear       AcademicYear?       @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
   communicationEvent CommunicationEvent?
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -924,18 +940,35 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  hrEmployee HrEmployee? @relation("HrEmployeeUser")
-  announcementsAuthored Announcement[] @relation("AnnouncementAuthor")
-  announcementsApproved Announcement[] @relation("AnnouncementApprover")
-  communicationRequestsRequested CommunicationRequest[] @relation("CommunicationRequestRequester")
-  communicationRequestsAssigned CommunicationRequest[] @relation("CommunicationRequestAssignee")
-  communicationEventsOrganized CommunicationEvent[] @relation("CommunicationEventOrganizer")
-  announcementRecipients AnnouncementRecipient[]
-  notificationPreferences CommunicationNotificationPreference[]
-  reportingSavedReports ReportingSavedReport[] @relation("ReportingSavedReportOwner")
-  reportingPreferences ReportingDashboardPreference?
-  reportingSchedules ReportingSchedule[] @relation("ReportingScheduleOwner")
-  reportingRuns ReportingRun[] @relation("ReportingRunGenerator")
+  hrEmployee                     HrEmployee?                           @relation("HrEmployeeUser")
+  announcementsAuthored          Announcement[]                        @relation("AnnouncementAuthor")
+  announcementsApproved          Announcement[]                        @relation("AnnouncementApprover")
+  communicationRequestsRequested CommunicationRequest[]                @relation("CommunicationRequestRequester")
+  communicationRequestsAssigned  CommunicationRequest[]                @relation("CommunicationRequestAssignee")
+  communicationEventsOrganized   CommunicationEvent[]                  @relation("CommunicationEventOrganizer")
+  announcementRecipients         AnnouncementRecipient[]
+  notificationPreferences        CommunicationNotificationPreference[]
+  reportingSavedReports          ReportingSavedReport[]                @relation("ReportingSavedReportOwner")
+  reportingPreferences           ReportingDashboardPreference?
+  reportingSchedules             ReportingSchedule[]                   @relation("ReportingScheduleOwner")
+  reportingRuns                  ReportingRun[]                        @relation("ReportingRunGenerator")
+
+  documentsOwned                   Document[]                @relation("DocumentOwner")
+  documentsCreated                 Document[]                @relation("DocumentCreatedBy")
+  documentsUpdated                 Document[]                @relation("DocumentUpdatedBy")
+  documentsArchived                Document[]                @relation("DocumentArchivedBy")
+  documentsDisposed                Document[]                @relation("DocumentDisposedBy")
+  documentsDisposalApproved        Document[]                @relation("DocumentDisposalApprovedBy")
+  documentVersionsUploaded         DocumentVersion[]         @relation("DocumentVersionUploadedBy")
+  documentApprovals                DocumentApproval[]        @relation("DocumentApprovalActor")
+  documentRetentionEvents          DocumentRetentionEvent[]  @relation("DocumentRetentionActor")
+  documentAccessLogs               DocumentAccessLog[]       @relation("DocumentAccessUser")
+  documentCategoriesCreated        DocumentCategory[]        @relation("DocumentCategoryCreatedBy")
+  documentCategoriesUpdated        DocumentCategory[]        @relation("DocumentCategoryUpdatedBy")
+  documentRetentionPoliciesCreated DocumentRetentionPolicy[] @relation("DocumentRetentionPolicyCreatedBy")
+  documentRetentionPoliciesUpdated DocumentRetentionPolicy[] @relation("DocumentRetentionPolicyUpdatedBy")
+  documentSettingsUpdated          DocumentSetting[]         @relation("DocumentSettingUpdatedBy")
+  documentAssociationsCreated      DocumentAssociation[]     @relation("DocumentAssociationCreatedBy")
 
   @@unique([organizationId, id])
   @@unique([organizationId, employeeNumber])
@@ -1176,26 +1209,317 @@ model Attachment {
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  hrEmployeeDocuments  HrEmployeeDocument[]      @relation("HrEmployeeDocumentAttachment")
-  hrContractDocuments  HrContractDocument[]      @relation("HrContractAttachment")
-  hrQualifications     HrEmployeeQualification[] @relation("HrQualificationAttachment")
-  hrCertifications     HrEmployeeCertification[] @relation("HrCertificationAttachment")
-  hrLeaveRequests      HrLeaveRequest[]          @relation("HrLeaveAttachment")
-  hrTrainingAttendees  HrTrainingAttendee[]      @relation("HrTrainingAttachment")
-  procurementDocuments ProcurementDocument[]
-  maintenanceDocuments MaintenanceDocument[]   @relation("MaintenanceDocumentAttachment")
-  maintenanceContracts MaintenanceContract[]   @relation("MaintenanceContractAttachment")
-  contractorServiceEvidence ContractorService[] @relation("ContractorServiceEvidence")
-  maintenanceInspectionItems MaintenanceInspectionItem[] @relation("MaintenanceInspectionItemAttachment")
-  announcementAttachments AnnouncementAttachment[]
-  communicationEventAttachments CommunicationEventAttachment[]
+  hrEmployeeDocuments             HrEmployeeDocument[]             @relation("HrEmployeeDocumentAttachment")
+  hrContractDocuments             HrContractDocument[]             @relation("HrContractAttachment")
+  hrQualifications                HrEmployeeQualification[]        @relation("HrQualificationAttachment")
+  hrCertifications                HrEmployeeCertification[]        @relation("HrCertificationAttachment")
+  hrLeaveRequests                 HrLeaveRequest[]                 @relation("HrLeaveAttachment")
+  hrTrainingAttendees             HrTrainingAttendee[]             @relation("HrTrainingAttachment")
+  procurementDocuments            ProcurementDocument[]
+  maintenanceDocuments            MaintenanceDocument[]            @relation("MaintenanceDocumentAttachment")
+  maintenanceContracts            MaintenanceContract[]            @relation("MaintenanceContractAttachment")
+  contractorServiceEvidence       ContractorService[]              @relation("ContractorServiceEvidence")
+  maintenanceInspectionItems      MaintenanceInspectionItem[]      @relation("MaintenanceInspectionItemAttachment")
+  announcementAttachments         AnnouncementAttachment[]
+  communicationEventAttachments   CommunicationEventAttachment[]
   communicationRequestAttachments CommunicationRequestAttachment[]
+  documentVersions                DocumentVersion[]                @relation("DocumentVersionAttachment")
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
   @@index([branchId, createdAt])
   @@index([organizationId, branchId, createdAt])
   @@map("attachments")
+}
+
+/// Configurable document classification. Sensitive categories require the
+/// confidential-document permission and may restrict access to named roles.
+model DocumentCategory {
+  id                     String  @id @default(uuid())
+  organizationId         String  @map("organization_id")
+  code                   String
+  nameEn                 String  @map("name_en")
+  nameAr                 String  @map("name_ar")
+  descriptionEn          String? @map("description_en")
+  descriptionAr          String? @map("description_ar")
+  defaultConfidentiality String  @default("INTERNAL") @map("default_confidentiality")
+  isSensitive            Boolean @default(false) @map("is_sensitive")
+  requiresApproval       Boolean @default(false) @map("requires_approval")
+  allowedMimeTypesJson   String  @default("[]") @map("allowed_mime_types_json")
+  customFieldsJson       String  @default("[]") @map("custom_fields_json")
+  accessRoleCodesJson    String  @default("[]") @map("access_role_codes_json")
+  isActive               Boolean @default(true) @map("is_active")
+  sortOrder              Int     @default(0) @map("sort_order")
+  createdBy              String  @map("created_by")
+  updatedBy              String? @map("updated_by")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdByUser User         @relation("DocumentCategoryCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?        @relation("DocumentCategoryUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  documents     Document[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, sortOrder])
+  @@map("document_categories")
+}
+
+/// Organization or branch document configuration. Null branchId is the organization default.
+model DocumentSetting {
+  id                   String  @id @default(uuid())
+  organizationId       String  @map("organization_id")
+  branchId             String? @map("branch_id")
+  referencePrefix      String  @default("DOC") @map("reference_prefix")
+  maxUploadBytes       Int?    @map("max_upload_bytes")
+  allowedMimeTypesJson String  @default("[]") @map("allowed_mime_types_json")
+  requireApproval      Boolean @default(false) @map("require_approval")
+  separationOfDuties   Boolean @default(true) @map("separation_of_duties")
+  retentionReviewDays  Int?    @default(90) @map("retention_review_days")
+  isActive             Boolean @default(true) @map("is_active")
+  updatedBy            String  @map("updated_by")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User         @relation("DocumentSettingUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@index([organizationId, isActive])
+  @@map("document_settings")
+}
+
+/// Central document metadata. Physical bytes live in the existing Attachment table
+/// and local UPLOAD_DIR; this table never stores file contents.
+model Document {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String?   @map("branch_id")
+  reference            String
+  titleEn              String    @map("title_en")
+  titleAr              String    @map("title_ar")
+  description          String?
+  categoryId           String    @map("category_id")
+  documentType         String?   @map("document_type")
+  documentDate         DateTime? @map("document_date")
+  registrationDate     DateTime  @default(now()) @map("registration_date")
+  effectiveDate        DateTime? @map("effective_date")
+  expiryDate           DateTime? @map("expiry_date")
+  issuingAuthority     String?   @map("issuing_authority")
+  referenceNumber      String?   @map("reference_number")
+  language             String    @default("ar")
+  confidentiality      String    @default("INTERNAL")
+  status               String    @default("DRAFT")
+  ownerDepartment      String?   @map("owner_department")
+  ownerUserId          String?   @map("owner_user_id")
+  currentVersionNumber Int       @default(1) @map("current_version_number")
+  isArchived           Boolean   @default(false) @map("is_archived")
+  archivedAt           DateTime? @map("archived_at")
+  archivedBy           String?   @map("archived_by")
+  retentionPolicyId    String?   @map("retention_policy_id")
+  retentionStartDate   DateTime? @map("retention_start_date")
+  reviewDate           DateTime? @map("review_date")
+  legalHold            Boolean   @default(false) @map("legal_hold")
+  disposalApprovedAt   DateTime? @map("disposal_approved_at")
+  disposalApprovedBy   String?   @map("disposal_approved_by")
+  disposedAt           DateTime? @map("disposed_at")
+  disposedBy           String?   @map("disposed_by")
+  accessRoleCodesJson  String    @default("[]") @map("access_role_codes_json")
+  customFieldsJson     String    @default("{}") @map("custom_fields_json")
+  notes                String?
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization           Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch                 Branch?                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category               DocumentCategory         @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  owner                  User?                    @relation("DocumentOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser          User                     @relation("DocumentCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser          User?                    @relation("DocumentUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  archivedByUser         User?                    @relation("DocumentArchivedBy", fields: [organizationId, archivedBy], references: [organizationId, id], onDelete: Restrict)
+  disposalApprovedByUser User?                    @relation("DocumentDisposalApprovedBy", fields: [organizationId, disposalApprovedBy], references: [organizationId, id], onDelete: Restrict)
+  disposedByUser         User?                    @relation("DocumentDisposedBy", fields: [organizationId, disposedBy], references: [organizationId, id], onDelete: Restrict)
+  retentionPolicy        DocumentRetentionPolicy? @relation(fields: [organizationId, retentionPolicyId], references: [organizationId, id], onDelete: Restrict)
+  versions               DocumentVersion[]
+  tags                   DocumentTag[]
+  associations           DocumentAssociation[]
+  approvals              DocumentApproval[]
+  retentionEvents        DocumentRetentionEvent[]
+  accessLogs             DocumentAccessLog[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, id])
+  @@index([organizationId, categoryId, status])
+  @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, status, expiryDate])
+  @@index([organizationId, isArchived, createdAt])
+  @@index([organizationId, referenceNumber])
+  @@map("documents")
+}
+
+/// Immutable file version. Previous versions are preserved; currentVersionNumber on
+/// Document identifies the active row without deleting history.
+model DocumentVersion {
+  id                  String   @id @default(uuid())
+  organizationId      String   @map("organization_id")
+  documentId          String   @map("document_id")
+  versionNumber       Int      @map("version_number")
+  attachmentId        String   @map("attachment_id")
+  revisionDescription String?  @map("revision_description")
+  uploadedBy          String   @map("uploaded_by")
+  isCurrent           Boolean  @default(false) @map("is_current")
+  status              String   @default("ACTIVE")
+  originalName        String   @map("original_name")
+  mimeType            String   @map("mime_type")
+  sizeBytes           Int      @map("size_bytes")
+  sha256              String
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document       Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  attachment     Attachment   @relation("DocumentVersionAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  uploadedByUser User         @relation("DocumentVersionUploadedBy", fields: [organizationId, uploadedBy], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, documentId, versionNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, documentId, isCurrent])
+  @@map("document_versions")
+}
+
+model DocumentTag {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  documentId     String @map("document_id")
+  tag            String
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, documentId, tag])
+  @@index([organizationId, tag])
+  @@map("document_tags")
+}
+
+/// Generic link to an existing business record. Target rows are validated against an
+/// allow-list in the service layer; this table never duplicates the target entity.
+model DocumentAssociation {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String?   @map("branch_id")
+  documentId     String    @map("document_id")
+  entityType     String    @map("entity_type")
+  entityId       String    @map("entity_id")
+  label          String?
+  isActive       Boolean   @default(true) @map("is_active")
+  removedAt      DateTime? @map("removed_at")
+  removedBy      String?   @map("removed_by")
+  createdBy      String    @map("created_by")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  document      Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  createdByUser User         @relation("DocumentAssociationCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, documentId, entityType, entityId])
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, branchId])
+  @@map("document_associations")
+}
+
+/// Append-only approval and review history.
+model DocumentApproval {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  documentId     String   @map("document_id")
+  versionNumber  Int      @map("version_number")
+  action         String
+  actorRole      String   @map("actor_role")
+  actorId        String   @map("actor_id")
+  comments       String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  actor        User         @relation("DocumentApprovalActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, documentId, createdAt])
+  @@map("document_approvals")
+}
+
+model DocumentRetentionPolicy {
+  id                       String   @id @default(uuid())
+  organizationId           String   @map("organization_id")
+  code                     String
+  nameEn                   String   @map("name_en")
+  nameAr                   String   @map("name_ar")
+  retentionMonths          Int?     @map("retention_months")
+  reviewMonths             Int?     @map("review_months")
+  disposalRequiresApproval Boolean  @default(true) @map("disposal_requires_approval")
+  isActive                 Boolean  @default(true) @map("is_active")
+  createdBy                String   @map("created_by")
+  updatedBy                String?  @map("updated_by")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdByUser User         @relation("DocumentRetentionPolicyCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?        @relation("DocumentRetentionPolicyUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  documents     Document[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("document_retention_policies")
+}
+
+model DocumentRetentionEvent {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  documentId     String   @map("document_id")
+  eventType      String   @map("event_type")
+  previousStatus String?  @map("previous_status")
+  newStatus      String?  @map("new_status")
+  reason         String?
+  actorId        String   @map("actor_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  actor        User         @relation("DocumentRetentionActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, documentId, createdAt])
+  @@map("document_retention_events")
+}
+
+/// Append-only access log for downloads, previews, and confidential reads.
+model DocumentAccessLog {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  documentId     String   @map("document_id")
+  versionId      String?  @map("version_id")
+  userId         String   @map("user_id")
+  action         String
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  document     Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  user         User         @relation("DocumentAccessUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, documentId, createdAt])
+  @@index([organizationId, userId, createdAt])
+  @@map("document_access_logs")
 }
 
 /// Atomic number source for application, student, and guardian numbers. Incrementing and reading
@@ -3020,37 +3344,37 @@ model AttendanceExcuseStatusHistory {
 
 /// Internal in-app notification. No external delivery provider is used.
 model AttendanceNotification {
-  id             String    @id @default(uuid())
-  organizationId String    @map("organization_id")
-  branchId       String?   @map("branch_id")
-  userId         String    @map("user_id")
-  studentId      String?   @map("student_id")
-  type           String
-  titleEn        String    @map("title_en")
-  titleAr        String    @map("title_ar")
-  bodyEn         String    @map("body_en")
-  bodyAr         String    @map("body_ar")
-  entityType     String?   @map("entity_type")
-  entityId       String?   @map("entity_id")
-  dedupeKey      String    @map("dedupe_key")
-  status         String    @default("UNREAD")
-  readAt         DateTime? @map("read_at")
-  category       String    @default("GENERAL")
-  priority       String    @default("NORMAL")
-  sourceModule   String?   @map("source_module")
-  actionUrl      String?   @map("action_url")
-  expiresAt      DateTime? @map("expires_at")
-  archivedAt     DateTime? @map("archived_at")
-  externalState  String    @default("NOT_ATTEMPTED") @map("external_state")
+  id                  String    @id @default(uuid())
+  organizationId      String    @map("organization_id")
+  branchId            String?   @map("branch_id")
+  userId              String    @map("user_id")
+  studentId           String?   @map("student_id")
+  type                String
+  titleEn             String    @map("title_en")
+  titleAr             String    @map("title_ar")
+  bodyEn              String    @map("body_en")
+  bodyAr              String    @map("body_ar")
+  entityType          String?   @map("entity_type")
+  entityId            String?   @map("entity_id")
+  dedupeKey           String    @map("dedupe_key")
+  status              String    @default("UNREAD")
+  readAt              DateTime? @map("read_at")
+  category            String    @default("GENERAL")
+  priority            String    @default("NORMAL")
+  sourceModule        String?   @map("source_module")
+  actionUrl           String?   @map("action_url")
+  expiresAt           DateTime? @map("expires_at")
+  archivedAt          DateTime? @map("archived_at")
+  externalState       String    @default("NOT_ATTEMPTED") @map("external_state")
   externalAttemptedAt DateTime? @map("external_attempted_at")
   externalConfirmedAt DateTime? @map("external_confirmed_at")
-  externalFailedAt DateTime? @map("external_failed_at")
-  externalError  String?   @map("external_error")
+  externalFailedAt    DateTime? @map("external_failed_at")
+  externalError       String?   @map("external_error")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
-  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
-  student      Student?     @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch                 Branch?                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+  user                   User                    @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+  student                Student?                @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
   announcementRecipients AnnouncementRecipient[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -4729,19 +5053,19 @@ model HrDepartment {
   createdBy         String  @map("created_by")
   updatedBy         String? @map("updated_by")
 
-  organization         Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch               Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  parent               HrDepartment?            @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  children             HrDepartment[]           @relation("HrDepartmentHierarchy")
-  employees            HrEmployee[]
-  contracts            HrContract[]
-  assignments          HrEmploymentAssignment[]
-  purchaseRequisitions PurchaseRequisition[]
-  stockIssues          StockIssue[]
-  fixedAssets          FixedAsset[]
-  assetAssignmentsFrom FixedAssetAssignment[]   @relation("AssetAssignmentPreviousDepartment")
-  assetAssignmentsTo   FixedAssetAssignment[]   @relation("AssetAssignmentNewDepartment")
-  facilities           Facility[]
+  organization          Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                Branch                   @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  parent                HrDepartment?            @relation("HrDepartmentHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  children              HrDepartment[]           @relation("HrDepartmentHierarchy")
+  employees             HrEmployee[]
+  contracts             HrContract[]
+  assignments           HrEmploymentAssignment[]
+  purchaseRequisitions  PurchaseRequisition[]
+  stockIssues           StockIssue[]
+  fixedAssets           FixedAsset[]
+  assetAssignmentsFrom  FixedAssetAssignment[]   @relation("AssetAssignmentPreviousDepartment")
+  assetAssignmentsTo    FixedAssetAssignment[]   @relation("AssetAssignmentNewDepartment")
+  facilities            Facility[]
   communicationRequests CommunicationRequest[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -5083,57 +5407,57 @@ model HrEmployee {
   createdBy                String    @map("created_by")
   updatedBy                String?   @map("updated_by")
 
-  organization          Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch                Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  user                  User?                      @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
-  department            HrDepartment?              @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  jobTitle              HrJobTitle?                @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
-  jobGrade              HrJobGrade?                @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
-  employmentType        HrEmploymentType?          @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
-  employmentStatus      HrEmploymentStatus         @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
-  workSchedule          HrWorkSchedule?            @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
-  reportingManager      HrEmployee?                @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
-  directReports         HrEmployee[]               @relation("HrEmployeeManager")
-  statusHistory         HrEmployeeStatusHistory[]
-  assignments           HrEmploymentAssignment[]
-  contracts             HrContract[]
-  documents             HrEmployeeDocument[]
-  qualifications        HrEmployeeQualification[]
-  certifications        HrEmployeeCertification[]
-  employeeSkills        HrEmployeeSkill[]
-  notes                 HrEmployeeNote[]
-  attendance            HrStaffAttendance[]
-  corrections           HrAttendanceCorrection[]
-  leaveBalances         HrLeaveBalance[]
-  leaveRequests         HrLeaveRequest[]
-  permissionRequests    HrPermissionRequest[]
-  evaluations           HrEvaluation[]
-  trainingAttendees     HrTrainingAttendee[]
-  trainingPlans         HrTrainingPlan[]
-  requests              HrEmployeeRequest[]
-  letters               HrHrLetter[]
-  teacherSubjects       HrTeacherSubject[]
-  teacherStages         HrTeacherStage[]
-  teacherAssignments    HrTeacherClassAssignment[]
-  documentAccessLogs    HrDocumentAccessLog[]
-  employeeSalaries      EmployeeSalary[]
-  employeeSalaryEvents  EmployeeSalaryEvent[]
-  payrollEntries        PayrollEntry[]
-  payrollAdjustments    PayrollAdjustment[]
-  payslips              Payslip[]
-  warehousesResponsible Warehouse[]                @relation("WarehouseResponsible")
-  purchaseRequisitions  PurchaseRequisition[]      @relation("RequisitionRequester")
-  stockIssuesRequested  StockIssue[]               @relation("StockIssueRequester")
-  stockIssuesReceived   StockIssue[]               @relation("StockIssueReceiver")
-  fixedAssetsCustodian  FixedAsset[]               @relation("AssetCustodian")
-  assetAssignmentsFrom  FixedAssetAssignment[]     @relation("AssetAssignmentPreviousCustodian")
-  assetAssignmentsTo    FixedAssetAssignment[]     @relation("AssetAssignmentNewCustodian")
-  responsibleFacilities  Facility[]                  @relation("FacilityResponsibleEmployee")
-  maintenanceRequests    MaintenanceRequest[]        @relation("MaintenanceRequestedBy")
-  assignedWorkOrders     WorkOrder[]                 @relation("WorkOrderAssignee")
-  maintenanceTeamSupervisions MaintenanceTeam[]     @relation("MaintenanceTeamSupervisor")
-  maintenanceTeamMemberships MaintenanceTeamMember[] @relation("MaintenanceTeamMemberEmployee")
-  maintenanceInspections MaintenanceInspection[]    @relation("MaintenanceInspector")
+  organization                Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                      Branch                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  user                        User?                      @relation("HrEmployeeUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  department                  HrDepartment?              @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  jobTitle                    HrJobTitle?                @relation(fields: [organizationId, jobTitleId], references: [organizationId, id], onDelete: Restrict)
+  jobGrade                    HrJobGrade?                @relation(fields: [organizationId, jobGradeId], references: [organizationId, id], onDelete: Restrict)
+  employmentType              HrEmploymentType?          @relation(fields: [organizationId, employmentTypeId], references: [organizationId, id], onDelete: Restrict)
+  employmentStatus            HrEmploymentStatus         @relation(fields: [organizationId, employmentStatusId], references: [organizationId, id], onDelete: Restrict)
+  workSchedule                HrWorkSchedule?            @relation(fields: [organizationId, workScheduleId], references: [organizationId, id], onDelete: Restrict)
+  reportingManager            HrEmployee?                @relation("HrEmployeeManager", fields: [organizationId, reportingManagerId], references: [organizationId, id], onDelete: Restrict)
+  directReports               HrEmployee[]               @relation("HrEmployeeManager")
+  statusHistory               HrEmployeeStatusHistory[]
+  assignments                 HrEmploymentAssignment[]
+  contracts                   HrContract[]
+  documents                   HrEmployeeDocument[]
+  qualifications              HrEmployeeQualification[]
+  certifications              HrEmployeeCertification[]
+  employeeSkills              HrEmployeeSkill[]
+  notes                       HrEmployeeNote[]
+  attendance                  HrStaffAttendance[]
+  corrections                 HrAttendanceCorrection[]
+  leaveBalances               HrLeaveBalance[]
+  leaveRequests               HrLeaveRequest[]
+  permissionRequests          HrPermissionRequest[]
+  evaluations                 HrEvaluation[]
+  trainingAttendees           HrTrainingAttendee[]
+  trainingPlans               HrTrainingPlan[]
+  requests                    HrEmployeeRequest[]
+  letters                     HrHrLetter[]
+  teacherSubjects             HrTeacherSubject[]
+  teacherStages               HrTeacherStage[]
+  teacherAssignments          HrTeacherClassAssignment[]
+  documentAccessLogs          HrDocumentAccessLog[]
+  employeeSalaries            EmployeeSalary[]
+  employeeSalaryEvents        EmployeeSalaryEvent[]
+  payrollEntries              PayrollEntry[]
+  payrollAdjustments          PayrollAdjustment[]
+  payslips                    Payslip[]
+  warehousesResponsible       Warehouse[]                @relation("WarehouseResponsible")
+  purchaseRequisitions        PurchaseRequisition[]      @relation("RequisitionRequester")
+  stockIssuesRequested        StockIssue[]               @relation("StockIssueRequester")
+  stockIssuesReceived         StockIssue[]               @relation("StockIssueReceiver")
+  fixedAssetsCustodian        FixedAsset[]               @relation("AssetCustodian")
+  assetAssignmentsFrom        FixedAssetAssignment[]     @relation("AssetAssignmentPreviousCustodian")
+  assetAssignmentsTo          FixedAssetAssignment[]     @relation("AssetAssignmentNewCustodian")
+  responsibleFacilities       Facility[]                 @relation("FacilityResponsibleEmployee")
+  maintenanceRequests         MaintenanceRequest[]       @relation("MaintenanceRequestedBy")
+  assignedWorkOrders          WorkOrder[]                @relation("WorkOrderAssignee")
+  maintenanceTeamSupervisions MaintenanceTeam[]          @relation("MaintenanceTeamSupervisor")
+  maintenanceTeamMemberships  MaintenanceTeamMember[]    @relation("MaintenanceTeamMemberEmployee")
+  maintenanceInspections      MaintenanceInspection[]    @relation("MaintenanceInspector")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -6626,14 +6950,14 @@ model Supplier {
   createdBy          String  @map("created_by")
   updatedBy          String? @map("updated_by")
 
-  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  quotations     SupplierQuotation[]
-  purchaseOrders PurchaseOrder[]
-  fixedAssets    FixedAsset[]
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  quotations           SupplierQuotation[]
+  purchaseOrders       PurchaseOrder[]
+  fixedAssets          FixedAsset[]
   maintenanceContracts MaintenanceContract[]
-  contractorServices ContractorService[]
-  maintenanceCosts MaintenanceCost[]
+  contractorServices   ContractorService[]
+  maintenanceCosts     MaintenanceCost[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -6714,19 +7038,19 @@ model InventoryItem {
   createdBy            String  @map("created_by")
   updatedBy            String? @map("updated_by")
 
-  organization     Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  category         InventoryCategory         @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
-  unit             InventoryUnit             @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Restrict)
-  stocks           InventoryStock[]
-  movements        InventoryMovement[]
-  requisitionLines PurchaseRequisitionLine[]
-  quotationLines   SupplierQuotationLine[]
-  orderLines       PurchaseOrderLine[]
-  receiptLines     GoodsReceiptLine[]
-  issueLines       StockIssueLine[]
-  transferLines    StockTransferLine[]
-  adjustmentLines  StockAdjustmentLine[]
-  countLines       StockCountLine[]
+  organization         Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category             InventoryCategory         @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  unit                 InventoryUnit             @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Restrict)
+  stocks               InventoryStock[]
+  movements            InventoryMovement[]
+  requisitionLines     PurchaseRequisitionLine[]
+  quotationLines       SupplierQuotationLine[]
+  orderLines           PurchaseOrderLine[]
+  receiptLines         GoodsReceiptLine[]
+  issueLines           StockIssueLine[]
+  transferLines        StockTransferLine[]
+  adjustmentLines      StockAdjustmentLine[]
+  countLines           StockCountLine[]
   maintenanceMaterials WorkOrderMaterial[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -7156,13 +7480,13 @@ model StockIssue {
   createdBy            String    @map("created_by")
   updatedBy            String?   @map("updated_by")
 
-  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch             Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  warehouse          Warehouse        @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
-  department         HrDepartment?    @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  requestingEmployee HrEmployee       @relation("StockIssueRequester", fields: [organizationId, requestingEmployeeId], references: [organizationId, id], onDelete: Restrict)
-  receivingEmployee  HrEmployee?      @relation("StockIssueReceiver", fields: [organizationId, receivingEmployeeId], references: [organizationId, id], onDelete: Restrict)
-  lines              StockIssueLine[]
+  organization         Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch               Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  warehouse            Warehouse           @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  department           HrDepartment?       @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  requestingEmployee   HrEmployee          @relation("StockIssueRequester", fields: [organizationId, requestingEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  receivingEmployee    HrEmployee?         @relation("StockIssueReceiver", fields: [organizationId, receivingEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  lines                StockIssueLine[]
   maintenanceMaterials WorkOrderMaterial[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -7419,25 +7743,25 @@ model FixedAsset {
   createdBy            String    @map("created_by")
   updatedBy            String?   @map("updated_by")
 
-  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch            Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  category          FixedAssetCategory      @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
-  supplier          Supplier?               @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
-  purchaseOrder     PurchaseOrder?          @relation(fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Restrict)
-  warehouse         Warehouse?              @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
-  department        HrDepartment?           @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  custodianEmployee HrEmployee?             @relation("AssetCustodian", fields: [organizationId, custodianEmployeeId], references: [organizationId, id], onDelete: Restrict)
-  vehicle           TransportationVehicle?  @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
-  assignments       FixedAssetAssignment[]
-  maintenance       FixedAssetMaintenance[]
-  auditLines        FixedAssetAuditLine[]
-  disposals         FixedAssetDisposal[]
-  facilityComponents FacilityComponent[]
+  organization        Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch              Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category            FixedAssetCategory            @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  supplier            Supplier?                     @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  purchaseOrder       PurchaseOrder?                @relation(fields: [organizationId, purchaseOrderId], references: [organizationId, id], onDelete: Restrict)
+  warehouse           Warehouse?                    @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict)
+  department          HrDepartment?                 @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  custodianEmployee   HrEmployee?                   @relation("AssetCustodian", fields: [organizationId, custodianEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  vehicle             TransportationVehicle?        @relation(fields: [organizationId, vehicleId], references: [organizationId, id], onDelete: Restrict)
+  assignments         FixedAssetAssignment[]
+  maintenance         FixedAssetMaintenance[]
+  auditLines          FixedAssetAuditLine[]
+  disposals           FixedAssetDisposal[]
+  facilityComponents  FacilityComponent[]
   maintenanceRequests MaintenanceRequest[]
-  workOrders         WorkOrder[]
-  preventivePlans    PreventivePlan[]
-  inspections        MaintenanceInspection[]
-  contractCoverages  MaintenanceContractCoverage[]
+  workOrders          WorkOrder[]
+  preventivePlans     PreventivePlan[]
+  inspections         MaintenanceInspection[]
+  contractCoverages   MaintenanceContractCoverage[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -7700,14 +8024,14 @@ model Facility {
   createdBy             String  @map("created_by")
   updatedBy             String? @map("updated_by")
 
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch              Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  facilityType        FacilityType         @relation(fields: [organizationId, facilityTypeId], references: [organizationId, id], onDelete: Restrict)
-  parent              Facility?            @relation("FacilityHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  children            Facility[]           @relation("FacilityHierarchy")
-  classroom           Classroom?           @relation(fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
-  department          HrDepartment?        @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
-  responsibleEmployee HrEmployee?          @relation("FacilityResponsibleEmployee", fields: [organizationId, responsibleEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  organization        Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch              Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facilityType        FacilityType                  @relation(fields: [organizationId, facilityTypeId], references: [organizationId, id], onDelete: Restrict)
+  parent              Facility?                     @relation("FacilityHierarchy", fields: [organizationId, branchId, parentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  children            Facility[]                    @relation("FacilityHierarchy")
+  classroom           Classroom?                    @relation(fields: [organizationId, branchId, classroomId], references: [organizationId, branchId, id], onDelete: Restrict)
+  department          HrDepartment?                 @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  responsibleEmployee HrEmployee?                   @relation("FacilityResponsibleEmployee", fields: [organizationId, responsibleEmployeeId], references: [organizationId, id], onDelete: Restrict)
   components          FacilityComponent[]
   restrictions        FacilityRestriction[]
   downtime            FacilityDowntime[]
@@ -7751,10 +8075,10 @@ model FacilityComponent {
   createdBy              String    @map("created_by")
   updatedBy              String?   @map("updated_by")
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  facility     Facility       @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
-  fixedAsset   FixedAsset?    @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility                      @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?                   @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
   requests     MaintenanceRequest[]
   workOrders   WorkOrder[]
   plans        PreventivePlan[]
@@ -7988,14 +8312,14 @@ model MaintenanceRequest {
   createdBy             String    @map("created_by")
   updatedBy             String?   @map("updated_by")
 
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  facility     Facility            @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
-  component    FacilityComponent?  @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  fixedAsset   FixedAsset?         @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
-  requestedBy  HrEmployee          @relation("MaintenanceRequestedBy", fields: [organizationId, requestedByEmployeeId], references: [organizationId, id], onDelete: Restrict)
-  category     MaintenanceCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
-  priority     MaintenancePriority @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  facility     Facility                    @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component    FacilityComponent?          @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset   FixedAsset?                 @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  requestedBy  HrEmployee                  @relation("MaintenanceRequestedBy", fields: [organizationId, requestedByEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  category     MaintenanceCategory         @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  priority     MaintenancePriority         @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
   history      MaintenanceRequestHistory[]
   workOrders   WorkOrder[]
 
@@ -8011,15 +8335,15 @@ model MaintenanceRequest {
 }
 
 model MaintenanceRequestHistory {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  branchId       String   @map("branch_id")
-  requestId      String   @map("request_id")
-  fromStatus     String?  @map("from_status")
-  toStatus       String   @map("to_status")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  requestId      String  @map("request_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
   action         String
   reason         String?
-  actorId        String   @map("actor_id")
+  actorId        String  @map("actor_id")
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -8068,23 +8392,23 @@ model WorkOrder {
   createdBy          String    @map("created_by")
   updatedBy          String?   @map("updated_by")
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch             Branch              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  request            MaintenanceRequest? @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
-  facility           Facility?           @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
-  component          FacilityComponent?  @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
-  fixedAsset         FixedAsset?         @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
-  category           MaintenanceCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
-  priority           MaintenancePriority @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
-  team               MaintenanceTeam?    @relation(fields: [organizationId, branchId, teamId], references: [organizationId, branchId, id], onDelete: Restrict)
-  assignedEmployee   HrEmployee?         @relation("WorkOrderAssignee", fields: [organizationId, assignedEmployeeId], references: [organizationId, id], onDelete: Restrict)
-  history            WorkOrderHistory[]
-  materials          WorkOrderMaterial[]
-  costs              MaintenanceCost[]
-  inspections        MaintenanceInspection[]
-  contractorServices ContractorService[]
-  documents          MaintenanceDocument[]
-  downtime           FacilityDowntime[]
+  organization          Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request               MaintenanceRequest?     @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  facility              Facility?               @relation(fields: [organizationId, branchId, facilityId], references: [organizationId, branchId, id], onDelete: Restrict)
+  component             FacilityComponent?      @relation(fields: [organizationId, branchId, componentId], references: [organizationId, branchId, id], onDelete: Restrict)
+  fixedAsset            FixedAsset?             @relation(fields: [organizationId, fixedAssetId], references: [organizationId, id], onDelete: Restrict)
+  category              MaintenanceCategory     @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  priority              MaintenancePriority     @relation(fields: [organizationId, priorityId], references: [organizationId, id], onDelete: Restrict)
+  team                  MaintenanceTeam?        @relation(fields: [organizationId, branchId, teamId], references: [organizationId, branchId, id], onDelete: Restrict)
+  assignedEmployee      HrEmployee?             @relation("WorkOrderAssignee", fields: [organizationId, assignedEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  history               WorkOrderHistory[]
+  materials             WorkOrderMaterial[]
+  costs                 MaintenanceCost[]
+  inspections           MaintenanceInspection[]
+  contractorServices    ContractorService[]
+  documents             MaintenanceDocument[]
+  downtime              FacilityDowntime[]
   preventiveOccurrences PreventiveOccurrence[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8100,15 +8424,15 @@ model WorkOrder {
 }
 
 model WorkOrderHistory {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  branchId       String   @map("branch_id")
-  workOrderId    String   @map("work_order_id")
-  fromStatus     String?  @map("from_status")
-  toStatus       String   @map("to_status")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  workOrderId    String  @map("work_order_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
   action         String
   reason         String?
-  actorId        String   @map("actor_id")
+  actorId        String  @map("actor_id")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -8337,28 +8661,28 @@ model MaintenanceInspectionItem {
 }
 
 model MaintenanceContract {
-  id               String    @id @default(uuid())
-  organizationId   String    @map("organization_id")
-  branchId         String    @map("branch_id")
-  contractNumber   String    @map("contract_number")
-  supplierId       String    @map("supplier_id")
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  branchId         String   @map("branch_id")
+  contractNumber   String   @map("contract_number")
+  supplierId       String   @map("supplier_id")
   title            String
-  contractType     String    @map("contract_type")
-  startDate        DateTime  @map("start_date")
-  endDate          DateTime  @map("end_date")
-  coverageDetails  String?   @map("coverage_details")
-  responseHours    Int?      @map("response_hours")
-  serviceFrequency String?   @map("service_frequency")
-  renewalStatus    String    @default("ACTIVE") @map("renewal_status")
-  attachmentId     String?   @map("attachment_id")
+  contractType     String   @map("contract_type")
+  startDate        DateTime @map("start_date")
+  endDate          DateTime @map("end_date")
+  coverageDetails  String?  @map("coverage_details")
+  responseHours    Int?     @map("response_hours")
+  serviceFrequency String?  @map("service_frequency")
+  renewalStatus    String   @default("ACTIVE") @map("renewal_status")
+  attachmentId     String?  @map("attachment_id")
   notes            String?
-  createdBy        String    @map("created_by")
-  updatedBy        String?   @map("updated_by")
+  createdBy        String   @map("created_by")
+  updatedBy        String?  @map("updated_by")
 
-  organization Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch                         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  supplier     Supplier                       @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
-  attachment   Attachment?                    @relation("MaintenanceContractAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization                  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  supplier     Supplier                      @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment?                   @relation("MaintenanceContractAttachment", fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
   coverages    MaintenanceContractCoverage[]
   services     ContractorService[]
 
@@ -8417,12 +8741,12 @@ model ContractorService {
   acceptedAt           DateTime? @map("accepted_at")
   createdBy            String    @map("created_by")
 
-  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch           Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  workOrder        WorkOrder            @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
-  supplier         Supplier             @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
-  contract         MaintenanceContract? @relation(fields: [organizationId, contractId], references: [organizationId, id], onDelete: Restrict)
-  evidenceAttachment Attachment?        @relation("ContractorServiceEvidence", fields: [organizationId, evidenceAttachmentId], references: [organizationId, id], onDelete: Restrict)
+  organization       Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  workOrder          WorkOrder            @relation(fields: [organizationId, workOrderId], references: [organizationId, id], onDelete: Restrict)
+  supplier           Supplier             @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  contract           MaintenanceContract? @relation(fields: [organizationId, contractId], references: [organizationId, id], onDelete: Restrict)
+  evidenceAttachment Attachment?          @relation("ContractorServiceEvidence", fields: [organizationId, evidenceAttachmentId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -8461,17 +8785,17 @@ model MaintenanceCost {
 }
 
 model MaintenanceDocument {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  branchId       String   @map("branch_id")
-  entityType     String   @map("entity_type")
-  entityId       String   @map("entity_id")
-  attachmentId   String   @map("attachment_id")
-  documentType   String   @map("document_type")
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  entityType     String  @map("entity_type")
+  entityId       String  @map("entity_id")
+  attachmentId   String  @map("attachment_id")
+  documentType   String  @map("document_type")
   notes          String?
-  uploadedBy     String   @map("uploaded_by")
-  workOrderId    String?  @map("work_order_id")
-  inspectionId   String?  @map("inspection_id")
+  uploadedBy     String  @map("uploaded_by")
+  workOrderId    String? @map("work_order_id")
+  inspectionId   String? @map("inspection_id")
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch                 @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -8517,20 +8841,20 @@ model MaintenanceEvent {
 // ---------------------------------------------------------------------------
 
 model CommunicationSetting {
-  id                         String  @id @default(uuid())
-  organizationId             String  @map("organization_id")
-  branchId                   String  @map("branch_id")
+  id                          String  @id @default(uuid())
+  organizationId              String  @map("organization_id")
+  branchId                    String  @map("branch_id")
   requireAnnouncementApproval Boolean @default(true) @map("require_announcement_approval")
-  allowParentRequests        Boolean @default(true) @map("allow_parent_requests")
-  allowDirectMessages        Boolean @default(false) @map("allow_direct_messages")
-  externalDeliveryEnabled    Boolean @default(false) @map("external_delivery_enabled")
-  maxAttachmentMb            Int     @default(10) @map("max_attachment_mb")
-  retentionDays              Int     @default(365) @map("retention_days")
-  defaultCategory            String  @default("GENERAL") @map("default_category")
-  announcementPrefix         String  @default("ANN") @map("announcement_prefix")
-  requestPrefix              String  @default("COM") @map("request_prefix")
-  createdBy                  String  @map("created_by")
-  updatedBy                  String? @map("updated_by")
+  allowParentRequests         Boolean @default(true) @map("allow_parent_requests")
+  allowDirectMessages         Boolean @default(false) @map("allow_direct_messages")
+  externalDeliveryEnabled     Boolean @default(false) @map("external_delivery_enabled")
+  maxAttachmentMb             Int     @default(10) @map("max_attachment_mb")
+  retentionDays               Int     @default(365) @map("retention_days")
+  defaultCategory             String  @default("GENERAL") @map("default_category")
+  announcementPrefix          String  @default("ANN") @map("announcement_prefix")
+  requestPrefix               String  @default("COM") @map("request_prefix")
+  createdBy                   String  @map("created_by")
+  updatedBy                   String? @map("updated_by")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
@@ -8567,15 +8891,15 @@ model Announcement {
   rejectionReason String?   @map("rejection_reason")
   currentVersion  Int       @default(1) @map("current_version")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  author       User         @relation("AnnouncementAuthor", fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
-  approver     User?        @relation("AnnouncementApprover", fields: [organizationId, approvedBy], references: [organizationId, id], onDelete: Restrict)
-  audiences    AnnouncementAudience[]
-  revisions    AnnouncementRevision[]
+  organization  Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch?                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  author        User                        @relation("AnnouncementAuthor", fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+  approver      User?                       @relation("AnnouncementApprover", fields: [organizationId, approvedBy], references: [organizationId, id], onDelete: Restrict)
+  audiences     AnnouncementAudience[]
+  revisions     AnnouncementRevision[]
   statusHistory AnnouncementStatusHistory[]
-  recipients   AnnouncementRecipient[]
-  attachments  AnnouncementAttachment[]
+  recipients    AnnouncementRecipient[]
+  attachments   AnnouncementAttachment[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -8657,9 +8981,9 @@ model AnnouncementRecipient {
   deliveredAt    DateTime? @map("delivered_at")
   readAt         DateTime? @map("read_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
-  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement            @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+  user         User                    @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
   notification AttendanceNotification? @relation(fields: [organizationId, notificationId], references: [organizationId, id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8728,10 +9052,10 @@ model CommunicationEvent {
   createdBy               String    @map("created_by")
   updatedBy               String?   @map("updated_by")
 
-  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch        Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  calendarEvent AcademicCalendarEvent @relation(fields: [organizationId, academicCalendarEventId], references: [organizationId, id], onDelete: Restrict)
-  organizer     User                 @relation("CommunicationEventOrganizer", fields: [organizationId, organizerUserId], references: [organizationId, id], onDelete: Restrict)
+  organization  Organization                   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch                         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  calendarEvent AcademicCalendarEvent          @relation(fields: [organizationId, academicCalendarEventId], references: [organizationId, id], onDelete: Restrict)
+  organizer     User                           @relation("CommunicationEventOrganizer", fields: [organizationId, organizerUserId], references: [organizationId, id], onDelete: Restrict)
   audiences     CommunicationEventAudience[]
   attachments   CommunicationEventAttachment[]
 
@@ -8752,7 +9076,7 @@ model CommunicationEventAudience {
   targetId       String? @map("target_id")
   createdBy      String  @map("created_by")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   event        CommunicationEvent @relation(fields: [organizationId, eventId], references: [organizationId, id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8767,9 +9091,9 @@ model CommunicationEventAttachment {
   eventId        String @map("event_id")
   attachmentId   String @map("attachment_id")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   event        CommunicationEvent @relation(fields: [organizationId, eventId], references: [organizationId, id], onDelete: Cascade)
-  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment         @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -8800,12 +9124,12 @@ model CommunicationRequest {
   createdBy            String    @map("created_by")
   updatedBy            String?   @map("updated_by")
 
-  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch             Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  requester          User          @relation("CommunicationRequestRequester", fields: [organizationId, requesterId], references: [organizationId, id], onDelete: Restrict)
-  student            Student?      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
-  assignedDepartment HrDepartment? @relation(fields: [organizationId, assignedDepartmentId], references: [organizationId, id], onDelete: Restrict)
-  assignedUser       User?         @relation("CommunicationRequestAssignee", fields: [organizationId, assignedUserId], references: [organizationId, id], onDelete: Restrict)
+  organization       Organization                        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch                              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  requester          User                                @relation("CommunicationRequestRequester", fields: [organizationId, requesterId], references: [organizationId, id], onDelete: Restrict)
+  student            Student?                            @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  assignedDepartment HrDepartment?                       @relation(fields: [organizationId, assignedDepartmentId], references: [organizationId, id], onDelete: Restrict)
+  assignedUser       User?                               @relation("CommunicationRequestAssignee", fields: [organizationId, assignedUserId], references: [organizationId, id], onDelete: Restrict)
   messages           CommunicationRequestMessage[]
   statusHistory      CommunicationRequestStatusHistory[]
   attachments        CommunicationRequestAttachment[]
@@ -8829,7 +9153,7 @@ model CommunicationRequestMessage {
   body           String
   isInternal     Boolean @default(false) @map("is_internal")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8847,7 +9171,7 @@ model CommunicationRequestStatusHistory {
   reason         String?
   actorId        String  @map("actor_id")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8862,9 +9186,9 @@ model CommunicationRequestAttachment {
   requestId      String @map("request_id")
   attachmentId   String @map("attachment_id")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
-  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+  attachment   Attachment           @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -8891,33 +9215,32 @@ model CommunicationNotificationPreference {
   @@map("communication_notification_preferences")
 }
 
-
 /// Saved, validated custom-report definition. Columns and filters are JSON text;
 /// every field is revalidated against the server-side catalog on execution.
 model ReportingSavedReport {
-  id                  String   @id @default(uuid())
-  organizationId      String   @map("organization_id")
-  ownerUserId         String   @map("owner_user_id")
-  nameEn              String   @map("name_en")
-  nameAr              String   @map("name_ar")
-  descriptionEn       String?  @map("description_en")
-  descriptionAr       String?  @map("description_ar")
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  ownerUserId         String  @map("owner_user_id")
+  nameEn              String  @map("name_en")
+  nameAr              String  @map("name_ar")
+  descriptionEn       String? @map("description_en")
+  descriptionAr       String? @map("description_ar")
   category            String
-  dataSource          String   @map("data_source")
-  columnsJson         String   @default("[]") @map("columns_json")
-  filtersJson         String   @default("{}") @map("filters_json")
-  groupBy             String?  @map("group_by")
-  aggregationsJson    String   @default("[]") @map("aggregations_json")
-  sortBy              String?  @map("sort_by")
-  sortDirection       String   @default("asc") @map("sort_direction")
-  isShared            Boolean  @default(false) @map("is_shared")
-  sharedRoleCodesJson String   @default("[]") @map("shared_role_codes_json")
-  isActive            Boolean  @default(true) @map("is_active")
-  createdBy           String   @map("created_by")
-  updatedBy           String?  @map("updated_by")
+  dataSource          String  @map("data_source")
+  columnsJson         String  @default("[]") @map("columns_json")
+  filtersJson         String  @default("{}") @map("filters_json")
+  groupBy             String? @map("group_by")
+  aggregationsJson    String  @default("[]") @map("aggregations_json")
+  sortBy              String? @map("sort_by")
+  sortDirection       String  @default("asc") @map("sort_direction")
+  isShared            Boolean @default(false) @map("is_shared")
+  sharedRoleCodesJson String  @default("[]") @map("shared_role_codes_json")
+  isActive            Boolean @default(true) @map("is_active")
+  createdBy           String  @map("created_by")
+  updatedBy           String? @map("updated_by")
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner        User              @relation("ReportingSavedReportOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User                @relation("ReportingSavedReportOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
   schedules    ReportingSchedule[]
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -8932,13 +9255,13 @@ model ReportingSavedReport {
 
 /// Per-user executive dashboard layout and defaults.
 model ReportingDashboardPreference {
-  id               String   @id @default(uuid())
-  organizationId   String   @map("organization_id")
-  userId           String   @map("user_id")
-  visibleKpisJson  String   @default("[]") @map("visible_kpis_json")
-  widgetOrderJson  String   @default("[]") @map("widget_order_json")
-  defaultBranchId  String?  @map("default_branch_id")
-  defaultRangeDays Int      @default(30) @map("default_range_days")
+  id               String  @id @default(uuid())
+  organizationId   String  @map("organization_id")
+  userId           String  @map("user_id")
+  visibleKpisJson  String  @default("[]") @map("visible_kpis_json")
+  widgetOrderJson  String  @default("[]") @map("widget_order_json")
+  defaultBranchId  String? @map("default_branch_id")
+  defaultRangeDays Int     @default(30) @map("default_range_days")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
@@ -8970,8 +9293,8 @@ model ReportingSchedule {
   createdBy      String    @map("created_by")
   updatedBy      String?   @map("updated_by")
 
-  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner        User                 @relation("ReportingScheduleOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User                  @relation("ReportingScheduleOwner", fields: [organizationId, ownerUserId], references: [organizationId, id], onDelete: Restrict)
   savedReport  ReportingSavedReport? @relation(fields: [organizationId, savedReportId], references: [organizationId, id], onDelete: Restrict)
   runs         ReportingRun[]
 
@@ -9007,9 +9330,9 @@ model ReportingRun {
   startedAt      DateTime  @default(now()) @map("started_at")
   completedAt    DateTime? @map("completed_at")
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  schedule     ReportingSchedule? @relation(fields: [organizationId, scheduleId], references: [organizationId, id], onDelete: Restrict)
-  generatedByUser User           @relation("ReportingRunGenerator", fields: [organizationId, generatedBy], references: [organizationId, id], onDelete: Restrict)
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  schedule        ReportingSchedule? @relation(fields: [organizationId, scheduleId], references: [organizationId, id], onDelete: Restrict)
+  generatedByUser User               @relation("ReportingRunGenerator", fields: [organizationId, generatedBy], references: [organizationId, id], onDelete: Restrict)
 
   @@unique([organizationId, id])
   @@index([organizationId, reportKey, startedAt])

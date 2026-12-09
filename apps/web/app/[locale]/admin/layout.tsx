@@ -12,6 +12,7 @@ import { PROCUREMENT_ADMIN_PERMISSIONS } from '@/lib/procurement/constants';
 import { FACILITIES_ADMIN_PERMISSIONS } from '@/lib/facilities/constants';
 import { COMMUNICATIONS_PERMISSIONS } from '@/lib/communications/constants';
 import { REPORTING_ADMIN_PERMISSIONS } from '@/lib/reporting/constants';
+import { DOCUMENT_ADMIN_PERMISSIONS } from '@/lib/documents/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,6 +78,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         facilitiesLabels={dictionary.admin.facilities}
         communicationsLabels={dictionary.admin.communications}
         reportingLabels={dictionary.admin.reporting}
+        documentsLabels={dictionary.admin.documents}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
@@ -164,6 +166,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         canViewProcurement={hasAnyPermission(context, PROCUREMENT_ADMIN_PERMISSIONS)}
         canViewFacilities={hasAnyPermission(context, FACILITIES_ADMIN_PERMISSIONS)}
         canViewReporting={hasAnyPermission(context, [...REPORTING_ADMIN_PERMISSIONS])}
+        canViewDocuments={hasAnyPermission(context, [...DOCUMENT_ADMIN_PERMISSIONS])}
         canViewCommunications={hasAnyPermission(context, [
           COMMUNICATIONS_PERMISSIONS.dashboardView,
           COMMUNICATIONS_PERMISSIONS.announcementView,
