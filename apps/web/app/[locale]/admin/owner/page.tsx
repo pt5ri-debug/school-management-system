@@ -6,6 +6,7 @@ import { getServerSession } from '@/lib/security/server-context';
 import { SecurityError } from '@/lib/security/errors';
 import { formatMinor } from '@/lib/reporting/shared';
 import { getOwnerPortal } from '@/lib/dashboard/owner';
+import { OwnerSubnav } from '@/components/owner/owner-subnav';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,6 +81,7 @@ export default async function OwnerPortalPage({ params, searchParams }: PageProp
   const categories = [...new Set(portal.executive.cards.map((card) => card.category))];
   return (
     <div className="space-y-6">
+      <OwnerSubnav locale={locale} />
       <section className="rounded-3xl border border-ink/10 bg-card p-6 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
           {labels.ownerTitle}

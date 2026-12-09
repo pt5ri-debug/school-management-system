@@ -34,6 +34,12 @@ model Currency {
   updatedAt       DateTime         @updatedAt @map("updated_at")
   cashierSessions CashierSession[]
 
+  ownerApprovalLimits     OwnerApprovalLimit[]
+  ownerApprovalRequests   OwnerApprovalRequest[]
+  ownerApprovalExecutions OwnerApprovalExecution[]
+  ownerDelegations        OwnerDelegation[]
+  financeBudgets          FinanceBudget[]
+
   @@map("currencies")
 }
 
@@ -381,6 +387,22 @@ model Organization {
   applicationErrorLogs    ApplicationErrorLog[]
   performanceMetrics      PerformanceMetric[]
 
+  ownerSetting                  OwnerSetting?
+  ownerAuthorityGrants          OwnerAuthorityGrant[]
+  ownerApprovalCategories       OwnerApprovalCategory[]
+  ownerApprovalLimits           OwnerApprovalLimit[]
+  ownerApprovalRequests         OwnerApprovalRequest[]
+  ownerApprovalActions          OwnerApprovalAction[]
+  ownerApprovalExecutions       OwnerApprovalExecution[]
+  ownerDelegations              OwnerDelegation[]
+  ownerDecisions                OwnerDecision[]
+  ownerDecisionEvents           OwnerDecisionEvent[]
+  ownerDecisionAcknowledgements OwnerDecisionAcknowledgement[]
+  financeBudgets                FinanceBudget[]
+  financeBudgetLines            FinanceBudgetLine[]
+  financeBudgetTransfers        FinanceBudgetTransfer[]
+  financeBudgetEvents           FinanceBudgetEvent[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -624,6 +646,17 @@ model Branch {
   applicationErrorLogs ApplicationErrorLog[]
   performanceMetrics   PerformanceMetric[]
 
+  ownerApprovalLimits     OwnerApprovalLimit[]
+  ownerApprovalRequests   OwnerApprovalRequest[]
+  ownerApprovalActions    OwnerApprovalAction[]
+  ownerApprovalExecutions OwnerApprovalExecution[]
+  ownerDelegations        OwnerDelegation[]
+  ownerDecisions          OwnerDecision[]
+  financeBudgets          FinanceBudget[]
+  financeBudgetLines      FinanceBudgetLine[]
+  financeBudgetTransfers  FinanceBudgetTransfer[]
+  financeBudgetEvents     FinanceBudgetEvent[]
+
   @@unique([organizationId, code])
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
@@ -676,6 +709,8 @@ model AcademicYear {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   hrTeacherClassAssignments HrTeacherClassAssignment[]
+
+  financeBudgets FinanceBudget[]
 
   @@unique([organizationId, name])
   @@unique([organizationId, id])
@@ -1023,22 +1058,50 @@ model User {
   numberingIssuances             NumberingIssuance[]                   @relation("NumberingIssuanceUser")
   numberingSchemesCreated        NumberingScheme[]                     @relation("NumberingSchemeCreator")
 
-  documentsOwned                   Document[]                @relation("DocumentOwner")
-  documentsCreated                 Document[]                @relation("DocumentCreatedBy")
-  documentsUpdated                 Document[]                @relation("DocumentUpdatedBy")
-  documentsArchived                Document[]                @relation("DocumentArchivedBy")
-  documentsDisposed                Document[]                @relation("DocumentDisposedBy")
-  documentsDisposalApproved        Document[]                @relation("DocumentDisposalApprovedBy")
-  documentVersionsUploaded         DocumentVersion[]         @relation("DocumentVersionUploadedBy")
-  documentApprovals                DocumentApproval[]        @relation("DocumentApprovalActor")
-  documentRetentionEvents          DocumentRetentionEvent[]  @relation("DocumentRetentionActor")
-  documentAccessLogs               DocumentAccessLog[]       @relation("DocumentAccessUser")
-  documentCategoriesCreated        DocumentCategory[]        @relation("DocumentCategoryCreatedBy")
-  documentCategoriesUpdated        DocumentCategory[]        @relation("DocumentCategoryUpdatedBy")
-  documentRetentionPoliciesCreated DocumentRetentionPolicy[] @relation("DocumentRetentionPolicyCreatedBy")
-  documentRetentionPoliciesUpdated DocumentRetentionPolicy[] @relation("DocumentRetentionPolicyUpdatedBy")
-  documentSettingsUpdated          DocumentSetting[]         @relation("DocumentSettingUpdatedBy")
-  documentAssociationsCreated      DocumentAssociation[]     @relation("DocumentAssociationCreatedBy")
+  documentsOwned                   Document[]                     @relation("DocumentOwner")
+  documentsCreated                 Document[]                     @relation("DocumentCreatedBy")
+  documentsUpdated                 Document[]                     @relation("DocumentUpdatedBy")
+  documentsArchived                Document[]                     @relation("DocumentArchivedBy")
+  documentsDisposed                Document[]                     @relation("DocumentDisposedBy")
+  documentsDisposalApproved        Document[]                     @relation("DocumentDisposalApprovedBy")
+  documentVersionsUploaded         DocumentVersion[]              @relation("DocumentVersionUploadedBy")
+  documentApprovals                DocumentApproval[]             @relation("DocumentApprovalActor")
+  documentRetentionEvents          DocumentRetentionEvent[]       @relation("DocumentRetentionActor")
+  documentAccessLogs               DocumentAccessLog[]            @relation("DocumentAccessUser")
+  documentCategoriesCreated        DocumentCategory[]             @relation("DocumentCategoryCreatedBy")
+  documentCategoriesUpdated        DocumentCategory[]             @relation("DocumentCategoryUpdatedBy")
+  documentRetentionPoliciesCreated DocumentRetentionPolicy[]      @relation("DocumentRetentionPolicyCreatedBy")
+  documentRetentionPoliciesUpdated DocumentRetentionPolicy[]      @relation("DocumentRetentionPolicyUpdatedBy")
+  documentSettingsUpdated          DocumentSetting[]              @relation("DocumentSettingUpdatedBy")
+  documentAssociationsCreated      DocumentAssociation[]          @relation("DocumentAssociationCreatedBy")
+  ownerSettingUpdated              OwnerSetting[]                 @relation("OwnerSettingUpdatedBy")
+  ownerAuthorityGrant              OwnerAuthorityGrant?           @relation("OwnerAuthorityUser")
+  ownerAuthorityGrantsIssued       OwnerAuthorityGrant[]          @relation("OwnerAuthorityGrantedBy")
+  ownerAuthorityGrantsRevoked      OwnerAuthorityGrant[]          @relation("OwnerAuthorityRevokedBy")
+  ownerApprovalCategoriesCreated   OwnerApprovalCategory[]        @relation("OwnerApprovalCategoryCreatedBy")
+  ownerApprovalCategoriesUpdated   OwnerApprovalCategory[]        @relation("OwnerApprovalCategoryUpdatedBy")
+  ownerApprovalLimitsCreated       OwnerApprovalLimit[]           @relation("OwnerApprovalLimitCreatedBy")
+  ownerApprovalRequestsMade        OwnerApprovalRequest[]         @relation("OwnerApprovalRequester")
+  ownerApprovalRequestsDecided     OwnerApprovalRequest[]         @relation("OwnerApprovalDecider")
+  ownerApprovalRequestsCreated     OwnerApprovalRequest[]         @relation("OwnerApprovalCreatedBy")
+  ownerApprovalRequestsUpdated     OwnerApprovalRequest[]         @relation("OwnerApprovalUpdatedBy")
+  ownerApprovalActions             OwnerApprovalAction[]          @relation("OwnerApprovalActionActor")
+  ownerApprovalExecutions          OwnerApprovalExecution[]       @relation("OwnerApprovalExecutor")
+  ownerDelegationsGiven            OwnerDelegation[]              @relation("OwnerDelegationDelegator")
+  ownerDelegationsReceived         OwnerDelegation[]              @relation("OwnerDelegationDelegate")
+  ownerDelegationsRevoked          OwnerDelegation[]              @relation("OwnerDelegationRevokedBy")
+  ownerDelegationsCreated          OwnerDelegation[]              @relation("OwnerDelegationCreatedBy")
+  ownerDecisionsAssigned           OwnerDecision[]                @relation("OwnerDecisionAssignee")
+  ownerDecisionsCreated            OwnerDecision[]                @relation("OwnerDecisionCreatedBy")
+  ownerDecisionsIssued             OwnerDecision[]                @relation("OwnerDecisionIssuedBy")
+  ownerDecisionEvents              OwnerDecisionEvent[]           @relation("OwnerDecisionEventActor")
+  ownerDecisionAcknowledgements    OwnerDecisionAcknowledgement[] @relation("OwnerDecisionAcknowledgementUser")
+  financeBudgetsCreated            FinanceBudget[]                @relation("FinanceBudgetCreatedBy")
+  financeBudgetsApproved           FinanceBudget[]                @relation("FinanceBudgetApprovedBy")
+  budgetTransfersRequested         FinanceBudgetTransfer[]        @relation("BudgetTransferRequester")
+  budgetTransfersApproved          FinanceBudgetTransfer[]        @relation("BudgetTransferApprover")
+  budgetTransfersCreated           FinanceBudgetTransfer[]        @relation("BudgetTransferCreator")
+  financeBudgetEvents              FinanceBudgetEvent[]           @relation("FinanceBudgetEventActor")
 
   @@unique([organizationId, id])
   @@unique([organizationId, employeeNumber])
@@ -2961,6 +3024,8 @@ model ExchangeRateSnapshot {
   adjustments   InvoiceAdjustment[]
 
   createdAt DateTime @default(now()) @map("created_at")
+
+  ownerApprovalRequests OwnerApprovalRequest[]
 
   @@unique([organizationId, id])
   @@index([organizationId, quoteCurrencyCode, effectiveDate])
@@ -5152,6 +5217,8 @@ model HrDepartment {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  ownerApprovalRequests OwnerApprovalRequest[]
+
   @@unique([organizationId, branchId, code])
   @@unique([organizationId, branchId, id])
   @@unique([organizationId, id])
@@ -5542,6 +5609,8 @@ model HrEmployee {
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  ownerApprovalRequests OwnerApprovalRequest[]
 
   @@unique([organizationId, employeeNumber])
   @@unique([organizationId, userId])
@@ -9774,4 +9843,485 @@ model UserPreference {
   @@index([organizationId, preferredLocale])
   @@index([organizationId, landingPage])
   @@map("user_preferences")
+}
+
+/// Organization-level owner authority policy. Owner authority is not implied by ADMIN.
+model OwnerSetting {
+  id                    String   @id @default(uuid())
+  organizationId        String   @unique @map("organization_id")
+  segregationOfDuties   Boolean  @default(true) @map("segregation_of_duties")
+  allowSelfApproval     Boolean  @default(false) @map("allow_self_approval")
+  requireDecisionAck    Boolean  @default(true) @map("require_decision_ack")
+  requireExecutionProof Boolean  @default(true) @map("require_execution_proof")
+  updatedBy             String   @map("updated_by")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  updatedByUser User         @relation("OwnerSettingUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@map("owner_settings")
+}
+
+/// Explicit grant of owner authority. A permission code alone never grants owner authority.
+model OwnerAuthorityGrant {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  userId           String    @map("user_id")
+  isActive         Boolean   @default(true) @map("is_active")
+  grantedBy        String    @map("granted_by")
+  grantedAt        DateTime  @default(now()) @map("granted_at")
+  revokedBy        String?   @map("revoked_by")
+  revokedAt        DateTime? @map("revoked_at")
+  revocationReason String?   @map("revocation_reason")
+  notes            String?
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User         @relation("OwnerAuthorityUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  grantedByUser User         @relation("OwnerAuthorityGrantedBy", fields: [organizationId, grantedBy], references: [organizationId, id], onDelete: Restrict)
+  revokedByUser User?        @relation("OwnerAuthorityRevokedBy", fields: [organizationId, revokedBy], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("owner_authority_grants")
+}
+
+/// Configurable approval category. Categories map to existing modules; they do not duplicate records.
+model OwnerApprovalCategory {
+  id                   String  @id @default(uuid())
+  organizationId       String  @map("organization_id")
+  code                 String
+  nameEn               String  @map("name_en")
+  nameAr               String  @map("name_ar")
+  module               String
+  requiresBudget       Boolean @default(false) @map("requires_budget")
+  requiresOwner        Boolean @default(true) @map("requires_owner")
+  requiredLevels       Int     @default(1) @map("required_levels")
+  requiresConfidential Boolean @default(false) @map("requires_confidential")
+  isActive             Boolean @default(true) @map("is_active")
+  sortOrder            Int     @default(0) @map("sort_order")
+  createdBy            String  @map("created_by")
+  updatedBy            String? @map("updated_by")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdByUser User                   @relation("OwnerApprovalCategoryCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser User?                  @relation("OwnerApprovalCategoryUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  limits        OwnerApprovalLimit[]
+  requests      OwnerApprovalRequest[]
+  delegations   OwnerDelegation[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, module, isActive, sortOrder])
+  @@map("owner_approval_categories")
+}
+
+/// Configurable delegation ceiling. Amounts are integer minor units and exact currency codes.
+model OwnerApprovalLimit {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String?   @map("branch_id")
+  categoryId     String?   @map("category_id")
+  requestType    String?   @map("request_type")
+  currencyCode   String    @map("currency_code")
+  maxAmountMinor Int?      @map("max_amount_minor")
+  periodStart    DateTime? @map("period_start")
+  periodEnd      DateTime? @map("period_end")
+  approverRole   String    @default("DELEGATE") @map("approver_role")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdBy      String    @map("created_by")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch?                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category      OwnerApprovalCategory? @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  currency      Currency               @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  createdByUser User                   @relation("OwnerApprovalLimitCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, categoryId, isActive])
+  @@map("owner_approval_limits")
+}
+
+/// Central owner approval request. Source modules remain authoritative for their own records.
+model OwnerApprovalRequest {
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  categoryId             String    @map("category_id")
+  reference              String
+  requestType            String    @map("request_type")
+  sourceModule           String?   @map("source_module")
+  sourceEntityType       String?   @map("source_entity_type")
+  sourceEntityId         String?   @map("source_entity_id")
+  sourceKey              String?   @map("source_key")
+  requestedBy            String    @map("requested_by")
+  departmentId           String?   @map("department_id")
+  subjectEmployeeId      String?   @map("subject_employee_id")
+  descriptionEn          String    @map("description_en")
+  descriptionAr          String?   @map("description_ar")
+  justification          String
+  amountMinor            Int?      @map("amount_minor")
+  currencyCode           String?   @map("currency_code")
+  exchangeRateSnapshotId String?   @map("exchange_rate_snapshot_id")
+  exchangeRate           String?   @map("exchange_rate")
+  baseAmountMinor        Int?      @map("base_amount_minor")
+  budgetId               String?   @map("budget_id")
+  budgetLineId           String?   @map("budget_line_id")
+  budgetAvailableMinor   Int?      @map("budget_available_minor")
+  budgetOverrun          Boolean   @default(false) @map("budget_overrun")
+  status                 String    @default("DRAFT")
+  requiredLevels         Int       @default(1) @map("required_levels")
+  currentLevel           Int       @default(0) @map("current_level")
+  submittedAt            DateTime? @map("submitted_at")
+  decisionBy             String?   @map("decision_by")
+  decisionAt             DateTime? @map("decision_at")
+  decisionReason         String?   @map("decision_reason")
+  returnReason           String?   @map("return_reason")
+  infoRequested          String?   @map("info_requested")
+  dueDate                DateTime? @map("due_date")
+  version                Int       @default(1)
+  createdBy              String    @map("created_by")
+  updatedBy              String?   @map("updated_by")
+
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch               Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category             OwnerApprovalCategory   @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  requestedByUser      User                    @relation("OwnerApprovalRequester", fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict)
+  decidedByUser        User?                   @relation("OwnerApprovalDecider", fields: [organizationId, decisionBy], references: [organizationId, id], onDelete: Restrict)
+  createdByUser        User                    @relation("OwnerApprovalCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  updatedByUser        User?                   @relation("OwnerApprovalUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict)
+  department           HrDepartment?           @relation(fields: [organizationId, departmentId], references: [organizationId, id], onDelete: Restrict)
+  subjectEmployee      HrEmployee?             @relation(fields: [organizationId, subjectEmployeeId], references: [organizationId, id], onDelete: Restrict)
+  budget               FinanceBudget?          @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Restrict)
+  budgetLine           FinanceBudgetLine?      @relation(fields: [organizationId, budgetLineId], references: [organizationId, id], onDelete: Restrict)
+  currency             Currency?               @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  exchangeRateSnapshot ExchangeRateSnapshot?   @relation(fields: [exchangeRateSnapshotId], references: [id], onDelete: Restrict)
+  actions              OwnerApprovalAction[]
+  execution            OwnerApprovalExecution?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, sourceKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, submittedAt])
+  @@index([organizationId, categoryId, status])
+  @@index([organizationId, requestedBy, status])
+  @@index([organizationId, budgetLineId, status])
+  @@map("owner_approval_requests")
+}
+
+/// Append-only approval review and decision history.
+model OwnerApprovalAction {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  requestId      String  @map("request_id")
+  action         String
+  actorId        String  @map("actor_id")
+  delegationId   String? @map("delegation_id")
+  reason         String?
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
+  metadataJson   String? @map("metadata_json")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request      OwnerApprovalRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  actor        User                 @relation("OwnerApprovalActionActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+  delegation   OwnerDelegation?     @relation(fields: [organizationId, delegationId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, requestId, createdAt])
+  @@map("owner_approval_actions")
+}
+
+/// Execution record. It proves a payment/commitment was performed outside the approval action.
+model OwnerApprovalExecution {
+  id                  String   @id @default(uuid())
+  organizationId      String   @map("organization_id")
+  branchId            String   @map("branch_id")
+  requestId           String   @unique @map("request_id")
+  executedAmountMinor Int      @map("executed_amount_minor")
+  currencyCode        String   @map("currency_code")
+  executedAt          DateTime @map("executed_at")
+  executedBy          String   @map("executed_by")
+  reference           String
+  notes               String?
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  request        OwnerApprovalRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+  currency       Currency             @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  executedByUser User                 @relation("OwnerApprovalExecutor", fields: [organizationId, executedBy], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, requestId])
+  @@unique([organizationId, reference])
+  @@index([organizationId, branchId, executedAt])
+  @@map("owner_approval_executions")
+}
+
+/// Delegation of selected owner approval powers. It can never exceed the delegator's own authority.
+model OwnerDelegation {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String?   @map("branch_id")
+  allBranches      Boolean   @default(false) @map("all_branches")
+  categoryId       String?   @map("category_id")
+  requestType      String?   @map("request_type")
+  delegatorUserId  String    @map("delegator_user_id")
+  delegateUserId   String    @map("delegate_user_id")
+  maxAmountMinor   Int?      @map("max_amount_minor")
+  currencyCode     String?   @map("currency_code")
+  startsAt         DateTime  @map("starts_at")
+  endsAt           DateTime  @map("ends_at")
+  isActive         Boolean   @default(true) @map("is_active")
+  revokedAt        DateTime? @map("revoked_at")
+  revokedBy        String?   @map("revoked_by")
+  revocationReason String?   @map("revocation_reason")
+  notes            String?
+  createdBy        String    @map("created_by")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch?                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  category      OwnerApprovalCategory? @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict)
+  delegator     User                   @relation("OwnerDelegationDelegator", fields: [organizationId, delegatorUserId], references: [organizationId, id], onDelete: Restrict)
+  delegate      User                   @relation("OwnerDelegationDelegate", fields: [organizationId, delegateUserId], references: [organizationId, id], onDelete: Restrict)
+  revokedByUser User?                  @relation("OwnerDelegationRevokedBy", fields: [organizationId, revokedBy], references: [organizationId, id], onDelete: Restrict)
+  createdByUser User                   @relation("OwnerDelegationCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  currency      Currency?              @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  actions       OwnerApprovalAction[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, delegateUserId, isActive, startsAt, endsAt])
+  @@index([organizationId, delegatorUserId, isActive])
+  @@map("owner_delegations")
+}
+
+/// Formal owner decision/instruction register. Issued decisions are immutable except status/evidence.
+model OwnerDecision {
+  id                 String    @id @default(uuid())
+  organizationId     String    @map("organization_id")
+  branchId           String?   @map("branch_id")
+  allBranches        Boolean   @default(false) @map("all_branches")
+  decisionNumber     String    @map("decision_number")
+  titleEn            String    @map("title_en")
+  titleAr            String    @map("title_ar")
+  bodyEn             String    @map("body_en")
+  bodyAr             String    @map("body_ar")
+  issuedAt           DateTime? @map("issued_at")
+  effectiveDate      DateTime? @map("effective_date")
+  priority           String    @default("NORMAL")
+  status             String    @default("DRAFT")
+  assignedToUserId   String?   @map("assigned_to_user_id")
+  dueDate            DateTime? @map("due_date")
+  completedAt        DateTime? @map("completed_at")
+  completionEvidence String?   @map("completion_evidence")
+  scopeJson          String    @default("{}") @map("scope_json")
+  createdBy          String    @map("created_by")
+  issuedBy           String?   @map("issued_by")
+  version            Int       @default(1)
+
+  organization     Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch           Branch?                        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  assignedTo       User?                          @relation("OwnerDecisionAssignee", fields: [organizationId, assignedToUserId], references: [organizationId, id], onDelete: Restrict)
+  createdByUser    User                           @relation("OwnerDecisionCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  issuedByUser     User?                          @relation("OwnerDecisionIssuedBy", fields: [organizationId, issuedBy], references: [organizationId, id], onDelete: Restrict)
+  events           OwnerDecisionEvent[]
+  acknowledgements OwnerDecisionAcknowledgement[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, decisionNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, status, dueDate])
+  @@index([organizationId, assignedToUserId, status])
+  @@map("owner_decisions")
+}
+
+model OwnerDecisionEvent {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  decisionId     String  @map("decision_id")
+  action         String
+  actorId        String  @map("actor_id")
+  reason         String?
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
+  metadataJson   String? @map("metadata_json")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  decision     OwnerDecision @relation(fields: [organizationId, decisionId], references: [organizationId, id], onDelete: Restrict)
+  actor        User          @relation("OwnerDecisionEventActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, decisionId, createdAt])
+  @@map("owner_decision_events")
+}
+
+model OwnerDecisionAcknowledgement {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  decisionId     String   @map("decision_id")
+  userId         String   @map("user_id")
+  acknowledgedAt DateTime @default(now()) @map("acknowledged_at")
+  note           String?
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  decision     OwnerDecision @relation(fields: [organizationId, decisionId], references: [organizationId, id], onDelete: Restrict)
+  user         User          @relation("OwnerDecisionAcknowledgementUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, decisionId, userId])
+  @@unique([organizationId, id])
+  @@map("owner_decision_acknowledgements")
+}
+
+/// Branch budget. A revision is a new version linked to its parent; approved history is preserved.
+model FinanceBudget {
+  id               String    @id @default(uuid())
+  organizationId   String    @map("organization_id")
+  branchId         String    @map("branch_id")
+  academicYearId   String?   @map("academic_year_id")
+  parentBudgetId   String?   @map("parent_budget_id")
+  version          Int       @default(1)
+  fiscalYear       Int       @map("fiscal_year")
+  nameEn           String    @map("name_en")
+  nameAr           String    @map("name_ar")
+  currencyCode     String    @map("currency_code")
+  totalAmountMinor Int       @default(0) @map("total_amount_minor")
+  status           String    @default("DRAFT")
+  notes            String?
+  createdBy        String    @map("created_by")
+  updatedBy        String?   @map("updated_by")
+  approvedBy       String?   @map("approved_by")
+  approvedAt       DateTime? @map("approved_at")
+
+  organization     Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch           Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear     AcademicYear?           @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  currency         Currency                @relation(fields: [currencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  parent           FinanceBudget?          @relation("BudgetRevision", fields: [organizationId, parentBudgetId], references: [organizationId, id], onDelete: Restrict)
+  revisions        FinanceBudget[]         @relation("BudgetRevision")
+  createdByUser    User                    @relation("FinanceBudgetCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  approvedByUser   User?                   @relation("FinanceBudgetApprovedBy", fields: [organizationId, approvedBy], references: [organizationId, id], onDelete: Restrict)
+  lines            FinanceBudgetLine[]
+  transfers        FinanceBudgetTransfer[]
+  events           FinanceBudgetEvent[]
+  approvalRequests OwnerApprovalRequest[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId, fiscalYear, version])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, fiscalYear])
+  @@map("finance_budgets")
+}
+
+model FinanceBudgetLine {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  budgetId       String  @map("budget_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  amountMinor    Int     @map("amount_minor")
+  sortOrder      Int     @default(0) @map("sort_order")
+  notes          String?
+
+  organization     Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch           Branch                  @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  budget           FinanceBudget           @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Cascade)
+  approvalRequests OwnerApprovalRequest[]
+  transfersFrom    FinanceBudgetTransfer[] @relation("BudgetTransferFrom")
+  transfersTo      FinanceBudgetTransfer[] @relation("BudgetTransferTo")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([budgetId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, budgetId, sortOrder])
+  @@map("finance_budget_lines")
+}
+
+model FinanceBudgetTransfer {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String    @map("branch_id")
+  budgetId        String    @map("budget_id")
+  fromLineId      String    @map("from_line_id")
+  toLineId        String    @map("to_line_id")
+  amountMinor     Int       @map("amount_minor")
+  status          String    @default("DRAFT")
+  reason          String
+  requestedBy     String    @map("requested_by")
+  approvedBy      String?   @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  rejectionReason String?   @map("rejection_reason")
+  createdBy       String    @map("created_by")
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  budget          FinanceBudget     @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Cascade)
+  fromLine        FinanceBudgetLine @relation("BudgetTransferFrom", fields: [organizationId, fromLineId], references: [organizationId, id], onDelete: Restrict)
+  toLine          FinanceBudgetLine @relation("BudgetTransferTo", fields: [organizationId, toLineId], references: [organizationId, id], onDelete: Restrict)
+  requestedByUser User              @relation("BudgetTransferRequester", fields: [organizationId, requestedBy], references: [organizationId, id], onDelete: Restrict)
+  approvedByUser  User?             @relation("BudgetTransferApprover", fields: [organizationId, approvedBy], references: [organizationId, id], onDelete: Restrict)
+  createdByUser   User              @relation("BudgetTransferCreator", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, budgetId, status])
+  @@map("finance_budget_transfers")
+}
+
+model FinanceBudgetEvent {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  budgetId       String  @map("budget_id")
+  action         String
+  actorId        String  @map("actor_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String? @map("to_status")
+  amountMinor    Int?    @map("amount_minor")
+  reason         String?
+  metadataJson   String? @map("metadata_json")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  budget       FinanceBudget @relation(fields: [organizationId, budgetId], references: [organizationId, id], onDelete: Restrict)
+  actor        User          @relation("FinanceBudgetEventActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, budgetId, createdAt])
+  @@map("finance_budget_events")
 }
