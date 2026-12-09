@@ -21,6 +21,10 @@ export function AdminNav({
   documentsLabels,
   settingsLabels,
   monitoringLabels,
+  dashboardLabels,
+  canViewOwner,
+  canViewSystem,
+  canViewUsers,
   canViewMonitoring,
   canViewCommunications,
   canViewReporting,
@@ -96,6 +100,10 @@ export function AdminNav({
   documentsLabels: Dictionary['admin']['documents'];
   settingsLabels: { nav: { overview: string } };
   monitoringLabels: { nav: { overview: string } };
+  dashboardLabels: Dictionary['dashboard'];
+  canViewOwner: boolean;
+  canViewSystem: boolean;
+  canViewUsers: boolean;
   canViewMonitoring: boolean;
   canViewSettings: boolean;
   canManageRoles: boolean;
@@ -152,9 +160,17 @@ export function AdminNav({
   canViewDocuments: boolean;
   canUsePayrollPortal: boolean;
 }) {
+  const primaryLinks = [
+    { href: `/${locale}/admin`, label: dashboardLabels.nav.dashboard },
+    ...(canViewOwner ? [{ href: `/${locale}/admin/owner`, label: dashboardLabels.nav.owner }] : []),
+    ...(canViewSystem
+      ? [{ href: `/${locale}/admin/system`, label: dashboardLabels.nav.system }]
+      : []),
+    { href: `/${locale}/admin/search`, label: dashboardLabels.nav.search },
+    { href: `/${locale}/admin/account`, label: dashboardLabels.nav.account },
+  ];
   const links = [
-    { href: `/${locale}/admin`, label: labels.nav.dashboard },
-    { href: `/${locale}/admin/users`, label: labels.nav.users },
+    ...(canViewUsers ? [{ href: `/${locale}/admin/users`, label: labels.nav.users }] : []),
     ...(canViewAcademic
       ? [
           { href: `/${locale}/admin/school`, label: academicLabels.nav.school },
@@ -365,19 +381,32 @@ export function AdminNav({
     ...(canAudit ? [{ href: `/${locale}/admin/audit-log`, label: labels.nav.auditLog }] : []),
   ];
   return (
-    <nav
-      aria-label={labels.nav.dashboard}
-      className="mb-8 flex flex-wrap gap-2 border-b border-ink/10 pb-4"
-    >
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="rounded-lg border border-ink/10 bg-white/60 px-3 py-1.5 text-sm text-ink/75 transition hover:border-brand/30 hover:text-brand"
-        >
-          {link.label}
-        </Link>
-      ))}
+    <nav aria-label={labels.nav.dashboard} className="space-y-4">
+      <div className="space-y-1">
+        {primaryLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="block rounded-lg px-3 py-2 text-sm font-semibold text-ink/80 transition hover:bg-brand/10 hover:text-brand"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </div>
+      <div className="space-y-1 border-t border-ink/10 pt-3">
+        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40">
+          {dashboardLabels.nav.workspaces}
+        </p>
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="block rounded-lg px-3 py-1.5 text-sm text-ink/70 transition hover:bg-brand/10 hover:text-brand"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }

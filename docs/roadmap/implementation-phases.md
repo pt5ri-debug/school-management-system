@@ -310,6 +310,33 @@ Explicitly not implemented:
 - Depreciation, accounting entries, or tax treatment for library assets and charges.
 - Offline operation or cloud/local synchronization.
 
+## Phase 6b — Role-based dashboard workspaces and owner portal (Task 027, implemented)
+
+**Goal:** give every authenticated role a permission-aware starting workspace without duplicating
+business modules or creating a second analytics store.
+
+Implemented:
+
+- Permission-filtered workspace definitions and live, read-only workspace summaries for student
+  affairs, academic, HR, payroll, finance, library, transportation, procurement, inventory/assets,
+  facilities, communications, reporting, documents, general administration, and self-service.
+- Owner portal across authorized branches with executive cards, branch student comparison,
+  data-quality checks, follow-up requests, and published announcements.
+- System-administration workspace with version, migration status, health, backup, database,
+  storage, user summary, and audit counts.
+- Global search limited by permission and branch, covering students, employees, user accounts,
+  invoices, documents, and library catalog titles.
+- Per-user dashboard preferences for widget selection, order, and default branch, with server-side
+  validation and audit.
+- Bilingual navigation, breadcrumbs, account page, and dashboard labels.
+
+Explicitly not implemented:
+
+- Admin-managed role layouts, drag-and-drop widget builder, or materialized analytics.
+- Financial statements, profit/tax calculations, payroll payments, or per-branch financial
+  allocation.
+- Real-time push, external notifications, or cloud synchronization.
+
 ## Phase 6 — Portals and notifications
 
 **Goal:** role-specific experiences for parents, students, teachers, and staff.

@@ -7,6 +7,7 @@ import { facilitiesEn } from './facilities';
 import { communicationsEn } from './communications';
 import { reportingEn } from './reporting';
 import { documentsEn } from './documents';
+import { dashboardEn } from './dashboard';
 
 export const en = {
   meta: {
@@ -1491,6 +1492,7 @@ export const en = {
       },
     },
   },
+  dashboard: dashboardEn,
   home: {
     eyebrow: 'Local-first · Bilingual · LAN-capable',
     title: 'A dependable school system that runs on your school network.',
