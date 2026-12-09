@@ -16,14 +16,16 @@ records management, Task 012 attendance management, Task 013 settings/examinatio
 Task 014 finance workflows, Task 015 library management, Task 016 transportation management,
 Task 017 human resources and staff management, Task 018 payroll and employee compensation,
 Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 facilities, maintenance,
-inspections, and work orders, and Task 021 school communications, announcements, and notification
-management, and Task 022 reporting, analytics, and executive dashboards.**
+inspections, and work orders, Task 021 school communications, announcements, and notification
+management, Task 022 reporting, analytics, and executive dashboards, Task 023 document management,
+and Task 024 system settings and localization.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
 library circulation, transportation operations, HR records, contracts, staff attendance, leave,
 evaluations, training, documents, HR letters, and payroll calculation, payslips, and payment
-preparation, procurement/inventory/fixed-asset operations, and facilities/maintenance operations exist. Do not implement period attendance, official grading/promotion rules, report
+preparation, procurement/inventory/fixed-asset operations, facilities/maintenance operations,
+document management, and central system settings/localization exist. Do not implement period attendance, official grading/promotion rules, report
 cards, transcripts, accounting, tax, payroll payment confirmation, finance-ledger payroll posting,
 external messaging, or general portal business modules without explicit approval. Do not proceed to
 the next phase automatically.
@@ -45,6 +47,12 @@ the next phase automatically.
   CSV download control.
 - `apps/web/lib/configuration`: organization and currency settings services.
 - `apps/web/components/configuration`: bilingual currency settings form.
+- `apps/web/lib/settings`: central organization/branch/branding/localization/printing configuration,
+  numbering schemes, reference data, business translation overrides, user preferences, configuration
+  history, validation, and safe import/export.
+- `apps/web/components/settings`: bilingual settings shell, organization/branch forms, localization
+  and regional display, currency, numbering, reference data, modules, security/backup status,
+  history, preferences, and import/export controls.
 - `apps/web/lib/exams`: subjects, grading scales, exam periods, categories, schedules, mark
   registers, makeups, weighted result batches, publication snapshots, reports, and CSV export.
 - `apps/web/components/exams`: bilingual mark-entry, register workflow, and result controls.
@@ -376,7 +384,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   `apps/web/tests/student-affairs/student-affairs.test.ts`. Task 012 tests are in
   `apps/web/tests/attendance/attendance.test.ts`. Task 013 tests are in
   `apps/web/tests/exams/exams.test.ts`, `apps/web/tests/exams/exam-management.test.ts`, and
-  `apps/web/tests/academic/configuration.test.ts`.
+  `apps/web/tests/academic/configuration.test.ts`. Task 024 tests are in
+  `apps/web/tests/settings/system-settings.test.ts`.
 - Facilities tests are in `apps/web/tests/facilities/facilities-maintenance.test.ts`. Never use
   `prisma migrate reset` or `db push` against school data. Test migrations on a disposable
   database and preserve existing rows.
@@ -485,5 +494,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/reporting/*` — reporting overview, catalog and data sources, executive dashboard, saved
   reports and filters, exports and scheduling, data quality and audit, security, performance,
   test results, and known limitations.
+- `docs/settings/*` — central settings overview, organization/branding, localization/translations,
+  numbering/reference data, user preferences, confidentiality/permissions, history/import-export,
+  migration/integrity, test results, and known limitations.
 - `docs/maintenance/operations.md` — maintenance operations runbook.
 - `docs/roadmap/implementation-phases.md` — phased plan.

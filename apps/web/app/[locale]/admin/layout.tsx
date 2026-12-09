@@ -1,7 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { getDictionary, isLocale } from '@sms/i18n';
+import { getDictionary, isLocale, settingsAr, settingsEn } from '@sms/i18n';
 import { AdminNav } from '@/components/admin/admin-nav';
+import { SETTINGS_ADMIN_PERMISSIONS } from '@/lib/settings/constants';
 import { ChangePasswordForm } from '@/components/admin/change-password-form';
 import { SignOutButton } from '@/components/admin/sign-out-button';
 import { hasAnyPermission, hasPermission } from '@/lib/security/authorization';
@@ -79,6 +80,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         communicationsLabels={dictionary.admin.communications}
         reportingLabels={dictionary.admin.reporting}
         documentsLabels={dictionary.admin.documents}
+        settingsLabels={locale === 'ar' ? settingsAr : settingsEn}
+        canViewSettings={hasAnyPermission(context, [...SETTINGS_ADMIN_PERMISSIONS])}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}
         canManageSessions={hasPermission(context, 'security.session.manage')}
