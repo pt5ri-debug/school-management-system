@@ -4,6 +4,7 @@ import { withSqliteRetry } from '../sqlite-retry';
 import { SecurityError } from './errors';
 import { forbidden, unauthorized } from './http';
 import { getSessionFromRequest, type AuthContext } from './session';
+import { getActiveMaintenanceWindow } from '../maintenance-mode';
 
 export function hasPermission(context: AuthContext, permission: string): boolean {
   return context.permissions.has(permission);
@@ -16,7 +17,38 @@ export function hasAnyPermission(context: AuthContext, permissions: readonly str
 export async function requireAuth(request: Request): Promise<AuthContext> {
   const context = await getSessionFromRequest(request);
   if (!context) throw unauthorized();
+  await assertWritesAllowed(context, request);
   return context;
+}
+
+const MAINTENANCE_EXEMPT_PREFIXES = [
+  '/api/v1/auth',
+  '/api/v1/admin/monitoring',
+  '/api/health',
+  '/api/v1/status',
+];
+
+function maintenanceExempt(request: Request): boolean {
+  try {
+    const pathname = new URL(request.url).pathname;
+    return MAINTENANCE_EXEMPT_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  } catch {
+    return false;
+  }
+}
+
+async function assertWritesAllowed(context: AuthContext, request: Request): Promise<void> {
+  const method = request.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return;
+  if (maintenanceExempt(request)) return;
+  const active = await getActiveMaintenanceWindow(context.user.organizationId);
+  if (active) {
+    throw new SecurityError(
+      503,
+      'maintenance_mode',
+      'The system is in maintenance mode. New business transactions are temporarily unavailable.',
+    );
+  }
 }
 
 export async function requirePermission(

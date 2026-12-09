@@ -374,6 +374,13 @@ model Organization {
   userPreferences         UserPreference[]
   configurationChanges    ConfigurationChange[]
 
+  monitoringConfiguration MonitoringConfiguration?
+  operationalAlerts       OperationalAlert[]
+  maintenanceWindows      MaintenanceWindow[]
+  healthCheckRuns         HealthCheckRun[]
+  applicationErrorLogs    ApplicationErrorLog[]
+  performanceMetrics      PerformanceMetric[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -610,6 +617,12 @@ model Branch {
   numberingIssuances      NumberingIssuance[]
   referenceDataCategories ReferenceDataCategory[]
   configurationChanges    ConfigurationChange[]
+
+  operationalAlerts    OperationalAlert[]
+  maintenanceWindows   MaintenanceWindow[]
+  healthCheckRuns      HealthCheckRun[]
+  applicationErrorLogs ApplicationErrorLog[]
+  performanceMetrics   PerformanceMetric[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, id])
@@ -3457,6 +3470,12 @@ model AuditLog {
   entityType     String  @map("entity_type")
   entityId       String? @map("entity_id")
   details        String?
+  severity       String  @default("INFO")
+  category       String?
+  outcome        String  @default("SUCCESS")
+  correlationId  String? @map("correlation_id")
+  eventHash      String? @map("event_hash")
+  previousHash   String? @map("previous_hash")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -3466,6 +3485,9 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([branchId, createdAt])
   @@index([entityType, entityId, createdAt])
+  @@index([organizationId, action, createdAt])
+  @@index([organizationId, severity, createdAt])
+  @@index([correlationId])
   @@map("audit_logs")
 }
 
@@ -9570,6 +9592,164 @@ model LocalizationEntry {
 }
 
 /// Personal display preferences. Notification and reporting preferences remain in their modules.
+/// Organization-scoped operational monitoring thresholds. Values are configuration, not hardcoded rules.
+model MonitoringConfiguration {
+  id                      String @id @default(uuid())
+  organizationId          String @unique @map("organization_id")
+  warningCpuPercent       Int    @default(85) @map("warning_cpu_percent")
+  criticalCpuPercent      Int    @default(95) @map("critical_cpu_percent")
+  warningMemoryPercent    Int    @default(85) @map("warning_memory_percent")
+  criticalMemoryPercent   Int    @default(95) @map("critical_memory_percent")
+  warningDiskFreePercent  Int    @default(15) @map("warning_disk_free_percent")
+  criticalDiskFreePercent Int    @default(5) @map("critical_disk_free_percent")
+  slowRequestMs           Int    @default(1500) @map("slow_request_ms")
+  refreshSeconds          Int    @default(60) @map("refresh_seconds")
+  errorRetentionDays      Int    @default(30) @map("error_retention_days")
+  auditRetentionDays      Int    @default(365) @map("audit_retention_days")
+  alertCooldownMinutes    Int    @default(30) @map("alert_cooldown_minutes")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("monitoring_configurations")
+}
+
+/// Sanitized application error diagnostics. Never store request bodies, secrets, or document contents.
+model ApplicationErrorLog {
+  id             String  @id @default(uuid())
+  organizationId String? @map("organization_id")
+  branchId       String? @map("branch_id")
+  actorId        String? @map("actor_id")
+  severity       String
+  component      String
+  category       String
+  message        String
+  errorCode      String? @map("error_code")
+  correlationId  String? @map("correlation_id")
+  requestPath    String? @map("request_path")
+  requestMethod  String? @map("request_method")
+  statusCode     Int?    @map("status_code")
+  detailsJson    String? @map("details_json")
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  branch       Branch?       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([severity, createdAt])
+  @@index([correlationId])
+  @@map("application_error_logs")
+}
+
+/// One-minute aggregate buckets. No request or response content is stored.
+model PerformanceMetric {
+  id             String   @id @default(uuid())
+  scopeKey       String   @map("scope_key")
+  organizationId String?  @map("organization_id")
+  branchId       String?  @map("branch_id")
+  metric         String
+  operation      String
+  windowStart    DateTime @map("window_start")
+  windowEnd      DateTime @map("window_end")
+  count          Int      @default(0)
+  errorCount     Int      @default(0) @map("error_count")
+  slowCount      Int      @default(0) @map("slow_count")
+  totalMs        Int      @default(0) @map("total_ms")
+  maxMs          Int      @default(0) @map("max_ms")
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  branch       Branch?       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([scopeKey, metric, operation, windowStart])
+  @@index([organizationId, windowStart])
+  @@index([metric, windowStart])
+  @@map("performance_metrics")
+}
+
+/// Local operational alert with deduplication and explicit lifecycle.
+model OperationalAlert {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String?   @map("branch_id")
+  category        String
+  severity        String
+  status          String    @default("OPEN")
+  titleEn         String    @map("title_en")
+  titleAr         String    @map("title_ar")
+  descriptionEn   String    @map("description_en")
+  descriptionAr   String    @map("description_ar")
+  component       String
+  dedupeKey       String    @map("dedupe_key")
+  occurrenceCount Int       @default(1) @map("occurrence_count")
+  firstSeenAt     DateTime  @default(now()) @map("first_seen_at")
+  lastSeenAt      DateTime  @default(now()) @map("last_seen_at")
+  acknowledgedBy  String?   @map("acknowledged_by")
+  acknowledgedAt  DateTime? @map("acknowledged_at")
+  resolvedBy      String?   @map("resolved_by")
+  resolvedAt      DateTime? @map("resolved_at")
+  resolution      String?
+  closedAt        DateTime? @map("closed_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId, status, severity])
+  @@index([organizationId, dedupeKey, status])
+  @@index([branchId, status])
+  @@map("operational_alerts")
+}
+
+/// Planned maintenance history. Only one ACTIVE window per organization is enforced by the service and a partial index.
+model MaintenanceWindow {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String?   @map("branch_id")
+  status         String    @default("ACTIVE")
+  reason         String
+  startsAt       DateTime  @default(now()) @map("starts_at")
+  expectedEndAt  DateTime? @map("expected_end_at")
+  endedAt        DateTime? @map("ended_at")
+  initiatedBy    String    @map("initiated_by")
+  endedBy        String?   @map("ended_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([organizationId, status])
+  @@map("maintenance_windows")
+}
+
+/// Append-only result history for administrator-initiated health, storage, database, and backup checks.
+model HealthCheckRun {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  checkType      String   @map("check_type")
+  status         String
+  summaryEn      String   @map("summary_en")
+  summaryAr      String   @map("summary_ar")
+  detailsJson    String?  @map("details_json")
+  performedBy    String?  @map("performed_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, checkType, createdAt])
+  @@map("health_check_runs")
+}
+
 model UserPreference {
   id                String  @id @default(uuid())
   organizationId    String  @map("organization_id")

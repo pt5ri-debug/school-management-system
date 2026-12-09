@@ -24,3 +24,13 @@ export function resolveUploadDir(value = process.env.UPLOAD_DIR, cwd = process.c
   const configured = value?.trim() || '../../SchoolData/documents';
   return path.isAbsolute(configured) ? configured : path.resolve(resolveAppRoot(cwd), configured);
 }
+
+export function resolveBackupDir(value = process.env.BACKUP_DIR, cwd = process.cwd()): string {
+  const configured = value?.trim() || '../../SchoolData/backups';
+  return path.isAbsolute(configured) ? configured : path.resolve(resolveAppRoot(cwd), configured);
+}
+
+export function resolveLogDir(value = process.env.LOG_DIR, cwd = process.cwd()): string {
+  const configured = value?.trim() || '../../SchoolData/logs';
+  return path.isAbsolute(configured) ? configured : path.resolve(resolveAppRoot(cwd), configured);
+}

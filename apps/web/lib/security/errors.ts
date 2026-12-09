@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { logUnknownError } from '../monitoring/error-writer';
 
 export class SecurityError extends Error {
   constructor(
@@ -40,7 +41,11 @@ export function jsonError(error: unknown): NextResponse {
     );
   }
 
-  console.error('Request failed without exposing internal details.');
+  void logUnknownError(error, {
+    component: 'http',
+    category: 'unhandled_exception',
+    statusCode: 500,
+  });
   return NextResponse.json(
     { error: 'server_error', message: 'The request could not be completed' },
     { status: 500, headers: { 'Cache-Control': 'no-store' } },

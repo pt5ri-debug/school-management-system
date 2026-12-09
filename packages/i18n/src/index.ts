@@ -1,6 +1,7 @@
 export { ar } from './dictionaries/ar';
 export { en, type Dictionary } from './dictionaries/en';
 export { settingsAr, settingsEn } from './dictionaries/settings';
+export { monitoringAr, monitoringEn, type MonitoringDictionary } from './dictionaries/monitoring';
 export * from './locales';
 
 import { ar } from './dictionaries/ar';

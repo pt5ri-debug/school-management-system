@@ -453,7 +453,7 @@ requires `-AllowAuthenticated` plus a trusted private network.
 | Route                                         | Purpose                                                                          |
 | --------------------------------------------- | -------------------------------------------------------------------------------- |
 | `/api/health`, `/api/health/live`             | Liveness, no database query.                                                     |
-| `/api/health/ready`                           | Readiness; 200 only when SQLite is reachable, otherwise 503.                     |
+| `/api/health/ready`                           | Authenticated readiness; 200 when SQLite is reachable, otherwise 503.            |
 | `/api/v1/status`                              | Phase, deployment profile, locales, and capabilities.                            |
 | `POST /api/v1/auth/setup`                     | One-time first administrator setup; requires `x-bootstrap-token`.                |
 | `POST /api/v1/auth/login`                     | Email/password login; sets session and CSRF cookies.                             |
@@ -605,6 +605,10 @@ deployed. Do not document or claim a Docker run path that does not exist in the 
 - [Initial administrator setup](docs/security/initial-admin-setup.md)
 - [Security test results](docs/testing/security-test-results.md)
 - [Student affairs and records](docs/student-affairs/README.md)
+- [Monitoring and audit overview](docs/monitoring/monitoring-overview.md)
+- [Audit log integrity](docs/monitoring/audit-log.md)
+- [Operational health](docs/monitoring/operational-health.md)
+- [Monitoring test results](docs/monitoring/monitoring-test-results.md)
 - [Windows installation](docs/deployment/windows-installation.md)
 - [LAN configuration](docs/deployment/lan-configuration.md)
 - [Implementation roadmap](docs/roadmap/implementation-phases.md)

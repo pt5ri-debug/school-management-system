@@ -63,11 +63,13 @@ application. `apps/web` uses Next.js `transpilePackages` for the shared TypeScri
   locale route. It does not run on `/api`.
 - `dir="rtl"` for Arabic and `dir="ltr"` for English are applied in the locale layout.
 - Tailwind CSS handles logical spacing and bidirectional layout.
-- The status card calls same-origin `/api/health/ready`; there is no `NEXT_PUBLIC_API_BASE_URL`.
+- The status card calls same-origin `/api/health`; authenticated readiness is available at
+  `/api/health/ready` for administrators. There is no `NEXT_PUBLIC_API_BASE_URL`.
 
 ### 4.2 Route handlers
 
-- Public: `/api/health`, `/api/health/live`, `/api/health/ready`, `/api/v1/status`.
+- Public: `/api/health`, `/api/health/live`, `/api/v1/status`.
+- Authenticated: `/api/health/ready` requires `monitoring.health.view`.
 - Authentication: `/api/v1/auth/login`, `logout`, `me`, `password`, `reset-password`, `setup`.
 - Administration: `/api/v1/admin/users`, `roles`, `branches`, `permissions`, `audit`, and session
   revocation routes. Every administration route checks a permission.

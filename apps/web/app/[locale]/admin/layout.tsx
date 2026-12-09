@@ -1,6 +1,13 @@
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { getDictionary, isLocale, settingsAr, settingsEn } from '@sms/i18n';
+import {
+  getDictionary,
+  isLocale,
+  monitoringAr,
+  monitoringEn,
+  settingsAr,
+  settingsEn,
+} from '@sms/i18n';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { SETTINGS_ADMIN_PERMISSIONS } from '@/lib/settings/constants';
 import { ChangePasswordForm } from '@/components/admin/change-password-form';
@@ -14,6 +21,8 @@ import { FACILITIES_ADMIN_PERMISSIONS } from '@/lib/facilities/constants';
 import { COMMUNICATIONS_PERMISSIONS } from '@/lib/communications/constants';
 import { REPORTING_ADMIN_PERMISSIONS } from '@/lib/reporting/constants';
 import { DOCUMENT_ADMIN_PERMISSIONS } from '@/lib/documents/constants';
+import { MONITORING_ADMIN_PERMISSIONS } from '@/lib/monitoring/constants';
+import { getActiveMaintenanceWindow } from '@/lib/maintenance-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +37,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   const context = await getServerSession();
   if (!context) redirect(`/${locale}/login`);
   const dictionary = getDictionary(locale);
+  const monitoringLabels = locale === 'ar' ? monitoringAr : monitoringEn;
+  const maintenance = await getActiveMaintenanceWindow(context.user.organizationId, {
+    useCache: false,
+  });
 
   if (context.user.mustChangePassword) {
     return (
@@ -62,6 +75,12 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
           label={dictionary.auth.signOut}
         />
       </div>
+      {maintenance ? (
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="font-semibold">{monitoringLabels.overview.maintenanceActive}</p>
+          <p className="mt-1">{maintenance.reason}</p>
+        </div>
+      ) : null}
       <AdminNav
         locale={locale}
         labels={dictionary.admin.userAdmin}
@@ -81,6 +100,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         reportingLabels={dictionary.admin.reporting}
         documentsLabels={dictionary.admin.documents}
         settingsLabels={locale === 'ar' ? settingsAr : settingsEn}
+        monitoringLabels={monitoringLabels}
+        canViewMonitoring={hasAnyPermission(context, [...MONITORING_ADMIN_PERMISSIONS])}
         canViewSettings={hasAnyPermission(context, [...SETTINGS_ADMIN_PERMISSIONS])}
         canManageRoles={hasPermission(context, 'security.role.manage')}
         canAudit={hasPermission(context, 'security.audit.view')}

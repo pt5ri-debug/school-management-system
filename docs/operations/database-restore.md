@@ -91,7 +91,7 @@ Start-School-System.bat
 Then check:
 
 ```powershell
-Invoke-WebRequest http://127.0.0.1:3000/api/health/ready
+Invoke-WebRequest http://127.0.0.1:3000/api/health # liveness; /api/health/ready requires an authenticated monitoring session
 ```
 
 Expected: HTTP 200 with `{"status":"ok","checks":[{"name":"database","status":"up"}]}`.

@@ -21,7 +21,7 @@ export function ApiStatusCard({ labels }: { labels: ApiStatusLabels }) {
   const check = useCallback(async () => {
     setState('checking');
     try {
-      const response = await fetch('/api/health/ready', {
+      const response = await fetch('/api/health', {
         cache: 'no-store',
         headers: { accept: 'application/json' },
       });

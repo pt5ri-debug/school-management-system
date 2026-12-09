@@ -51,7 +51,7 @@ requires explicit confirmation, restores the database and uploads, and verifies 
 3. Restore with:
    `npm run restore -- --backup <folder> --confirm RESTORE`.
 4. Or run `Restore-School-Data.bat` and type `RESTORE` when prompted.
-5. Start the application and check `/api/health/ready`.
+5. Start the application and check authenticated `/api/health/ready` or unauthenticated `/api/health`.
 6. Keep the safety backup and `.replaced-*` files until the school confirms the restored data.
 
 Full procedure and failure handling: [database-restore.md](database-restore.md). Daily scheduling:

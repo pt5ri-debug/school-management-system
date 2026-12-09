@@ -94,7 +94,7 @@ network-isolated execution test could not be performed in the OpenHands Cloud co
 Local procedure:
 
 1. Disconnect the laptop from the internet but keep the private LAN adapter enabled.
-2. Start the application with `HOST=127.0.0.1` and confirm `/api/health/ready` returns 200.
+2. Start the application with `HOST=127.0.0.1` and confirm authenticated `/api/health/ready` returns 200.
 3. Open `/ar` and `/en`, switch language, and confirm the pages render without internet access.
 4. Upload and retrieve an attachment; confirm the file and audit row are stored locally.
 5. Run `npm run backup` and `npm run verify:backup`.
