@@ -306,6 +306,23 @@ model Organization {
   maintenanceDocuments      MaintenanceDocument[]
   maintenanceEvents         MaintenanceEvent[]
 
+  communicationSettings     CommunicationSetting[]
+  announcements             Announcement[]
+  announcementAudiences     AnnouncementAudience[]
+  announcementRevisions     AnnouncementRevision[]
+  announcementStatusHistory AnnouncementStatusHistory[]
+  announcementRecipients    AnnouncementRecipient[]
+  communicationTemplates    CommunicationTemplate[]
+  communicationEvents       CommunicationEvent[]
+  communicationEventAudiences CommunicationEventAudience[]
+  communicationRequests     CommunicationRequest[]
+  communicationRequestMessages CommunicationRequestMessage[]
+  communicationRequestStatusHistory CommunicationRequestStatusHistory[]
+  announcementAttachments   AnnouncementAttachment[]
+  communicationEventAttachments CommunicationEventAttachment[]
+  communicationRequestAttachments CommunicationRequestAttachment[]
+  notificationPreferences   CommunicationNotificationPreference[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -515,6 +532,11 @@ model Branch {
   maintenanceCosts          MaintenanceCost[]
   maintenanceDocuments      MaintenanceDocument[]
   maintenanceEvents         MaintenanceEvent[]
+
+  communicationSettings     CommunicationSetting[]
+  announcements             Announcement[]
+  communicationEvents       CommunicationEvent[]
+  communicationRequests     CommunicationRequest[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, id])
@@ -797,10 +819,12 @@ model AcademicCalendarEvent {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branch       Branch?       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
   academicYear AcademicYear? @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  communicationEvent CommunicationEvent?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@unique([organizationId, id])
   @@index([organizationId, startsOn])
   @@index([organizationId, branchId, startsOn])
   @@index([organizationId, academicYearId])
@@ -897,6 +921,13 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   hrEmployee HrEmployee? @relation("HrEmployeeUser")
+  announcementsAuthored Announcement[] @relation("AnnouncementAuthor")
+  announcementsApproved Announcement[] @relation("AnnouncementApprover")
+  communicationRequestsRequested CommunicationRequest[] @relation("CommunicationRequestRequester")
+  communicationRequestsAssigned CommunicationRequest[] @relation("CommunicationRequestAssignee")
+  communicationEventsOrganized CommunicationEvent[] @relation("CommunicationEventOrganizer")
+  announcementRecipients AnnouncementRecipient[]
+  notificationPreferences CommunicationNotificationPreference[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, employeeNumber])
@@ -1148,6 +1179,9 @@ model Attachment {
   maintenanceContracts MaintenanceContract[]   @relation("MaintenanceContractAttachment")
   contractorServiceEvidence ContractorService[] @relation("ContractorServiceEvidence")
   maintenanceInspectionItems MaintenanceInspectionItem[] @relation("MaintenanceInspectionItemAttachment")
+  announcementAttachments AnnouncementAttachment[]
+  communicationEventAttachments CommunicationEventAttachment[]
+  communicationRequestAttachments CommunicationRequestAttachment[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
@@ -1260,6 +1294,7 @@ model Student {
   transportationSubscriptions TransportationSubscription[]
   transportationTripStudents  TransportationTripStudent[]
   transportationIncidents     TransportationIncident[]
+  communicationRequests       CommunicationRequest[]
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -2992,16 +3027,30 @@ model AttendanceNotification {
   dedupeKey      String    @map("dedupe_key")
   status         String    @default("UNREAD")
   readAt         DateTime? @map("read_at")
+  category       String    @default("GENERAL")
+  priority       String    @default("NORMAL")
+  sourceModule   String?   @map("source_module")
+  actionUrl      String?   @map("action_url")
+  expiresAt      DateTime? @map("expires_at")
+  archivedAt     DateTime? @map("archived_at")
+  externalState  String    @default("NOT_ATTEMPTED") @map("external_state")
+  externalAttemptedAt DateTime? @map("external_attempted_at")
+  externalConfirmedAt DateTime? @map("external_confirmed_at")
+  externalFailedAt DateTime? @map("external_failed_at")
+  externalError  String?   @map("external_error")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
   user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
   student      Student?     @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Cascade)
+  announcementRecipients AnnouncementRecipient[]
 
   createdAt DateTime @default(now()) @map("created_at")
 
+  @@unique([organizationId, id])
   @@unique([organizationId, userId, dedupeKey])
   @@index([organizationId, userId, status, createdAt])
+  @@index([organizationId, userId, category, createdAt])
   @@index([organizationId, studentId, createdAt])
   @@map("attendance_notifications")
 }
@@ -4685,6 +4734,7 @@ model HrDepartment {
   assetAssignmentsFrom FixedAssetAssignment[]   @relation("AssetAssignmentPreviousDepartment")
   assetAssignmentsTo   FixedAssetAssignment[]   @relation("AssetAssignmentNewDepartment")
   facilities           Facility[]
+  communicationRequests CommunicationRequest[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -8450,4 +8500,385 @@ model MaintenanceEvent {
   @@index([organizationId, entityType, entityId, createdAt])
   @@index([organizationId, branchId, createdAt])
   @@map("maintenance_events")
+}
+
+// ---------------------------------------------------------------------------
+// Task 021 communications. Announcement content is separated from audience and
+// per-recipient delivery/read records. The existing attendance_notifications
+// table is the single in-app notification store for all modules.
+// ---------------------------------------------------------------------------
+
+model CommunicationSetting {
+  id                         String  @id @default(uuid())
+  organizationId             String  @map("organization_id")
+  branchId                   String  @map("branch_id")
+  requireAnnouncementApproval Boolean @default(true) @map("require_announcement_approval")
+  allowParentRequests        Boolean @default(true) @map("allow_parent_requests")
+  allowDirectMessages        Boolean @default(false) @map("allow_direct_messages")
+  externalDeliveryEnabled    Boolean @default(false) @map("external_delivery_enabled")
+  maxAttachmentMb            Int     @default(10) @map("max_attachment_mb")
+  retentionDays              Int     @default(365) @map("retention_days")
+  defaultCategory            String  @default("GENERAL") @map("default_category")
+  announcementPrefix         String  @default("ANN") @map("announcement_prefix")
+  requestPrefix              String  @default("COM") @map("request_prefix")
+  createdBy                  String  @map("created_by")
+  updatedBy                  String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, branchId])
+  @@unique([organizationId, id])
+  @@map("communication_settings")
+}
+
+model Announcement {
+  id              String    @id @default(uuid())
+  organizationId  String    @map("organization_id")
+  branchId        String?   @map("branch_id")
+  reference       String
+  titleEn         String    @map("title_en")
+  titleAr         String    @map("title_ar")
+  contentEn       String    @map("content_en")
+  contentAr       String    @map("content_ar")
+  category        String    @default("GENERAL")
+  priority        String    @default("NORMAL")
+  status          String    @default("DRAFT")
+  publishAt       DateTime? @map("publish_at")
+  expiresAt       DateTime? @map("expires_at")
+  authorId        String    @map("author_id")
+  approvedBy      String?   @map("approved_by")
+  submittedAt     DateTime? @map("submitted_at")
+  approvedAt      DateTime? @map("approved_at")
+  publishedAt     DateTime? @map("published_at")
+  cancelledAt     DateTime? @map("cancelled_at")
+  archivedAt      DateTime? @map("archived_at")
+  rejectionReason String?   @map("rejection_reason")
+  currentVersion  Int       @default(1) @map("current_version")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  author       User         @relation("AnnouncementAuthor", fields: [organizationId, authorId], references: [organizationId, id], onDelete: Restrict)
+  approver     User?        @relation("AnnouncementApprover", fields: [organizationId, approvedBy], references: [organizationId, id], onDelete: Restrict)
+  audiences    AnnouncementAudience[]
+  revisions    AnnouncementRevision[]
+  statusHistory AnnouncementStatusHistory[]
+  recipients   AnnouncementRecipient[]
+  attachments  AnnouncementAttachment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, publishAt])
+  @@index([organizationId, category, status])
+  @@map("announcements")
+}
+
+model AnnouncementAudience {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  announcementId String  @map("announcement_id")
+  targetType     String  @map("target_type")
+  targetId       String? @map("target_id")
+  createdBy      String  @map("created_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, announcementId])
+  @@index([organizationId, targetType, targetId])
+  @@map("announcement_audiences")
+}
+
+model AnnouncementRevision {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  announcementId String  @map("announcement_id")
+  version        Int
+  titleEn        String  @map("title_en")
+  titleAr        String  @map("title_ar")
+  contentEn      String  @map("content_en")
+  contentAr      String  @map("content_ar")
+  category       String
+  priority       String
+  status         String
+  editedBy       String  @map("edited_by")
+  reason         String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, announcementId, version])
+  @@index([organizationId, announcementId, createdAt])
+  @@map("announcement_revisions")
+}
+
+model AnnouncementStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  announcementId String  @map("announcement_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  reason         String?
+  actorId        String  @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, announcementId, createdAt])
+  @@map("announcement_status_history")
+}
+
+model AnnouncementRecipient {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  announcementId String    @map("announcement_id")
+  userId         String    @map("user_id")
+  notificationId String?   @map("notification_id")
+  deliveredAt    DateTime? @map("delivered_at")
+  readAt         DateTime? @map("read_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+  notification AttendanceNotification? @relation(fields: [organizationId, notificationId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, announcementId, userId])
+  @@index([organizationId, userId, createdAt])
+  @@map("announcement_recipients")
+}
+
+model AnnouncementAttachment {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  announcementId String @map("announcement_id")
+  attachmentId   String @map("attachment_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  announcement Announcement @relation(fields: [organizationId, announcementId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, announcementId, attachmentId])
+  @@index([organizationId, attachmentId])
+  @@map("announcement_attachments")
+}
+
+model CommunicationTemplate {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  category       String  @default("GENERAL")
+  subjectEn      String  @map("subject_en")
+  subjectAr      String  @map("subject_ar")
+  bodyEn         String  @map("body_en")
+  bodyAr         String  @map("body_ar")
+  variables      String?
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, category, isActive])
+  @@map("communication_templates")
+}
+
+model CommunicationEvent {
+  id                      String    @id @default(uuid())
+  organizationId          String    @map("organization_id")
+  branchId                String    @map("branch_id")
+  academicCalendarEventId String    @unique @map("academic_calendar_event_id")
+  category                String    @default("EVENT")
+  location                String?
+  organizerUserId         String    @map("organizer_user_id")
+  publicationStatus       String    @default("DRAFT") @map("publication_status")
+  reminderAt              DateTime? @map("reminder_at")
+  reminderSentAt          DateTime? @map("reminder_sent_at")
+  publishedAt             DateTime? @map("published_at")
+  createdBy               String    @map("created_by")
+  updatedBy               String?   @map("updated_by")
+
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch               @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  calendarEvent AcademicCalendarEvent @relation(fields: [organizationId, academicCalendarEventId], references: [organizationId, id], onDelete: Restrict)
+  organizer     User                 @relation("CommunicationEventOrganizer", fields: [organizationId, organizerUserId], references: [organizationId, id], onDelete: Restrict)
+  audiences     CommunicationEventAudience[]
+  attachments   CommunicationEventAttachment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, academicCalendarEventId])
+  @@index([organizationId, branchId, publicationStatus, reminderAt])
+  @@map("communication_events")
+}
+
+model CommunicationEventAudience {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  eventId        String  @map("event_id")
+  targetType     String  @map("target_type")
+  targetId       String? @map("target_id")
+  createdBy      String  @map("created_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        CommunicationEvent @relation(fields: [organizationId, eventId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, eventId])
+  @@map("communication_event_audiences")
+}
+
+model CommunicationEventAttachment {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  eventId        String @map("event_id")
+  attachmentId   String @map("attachment_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        CommunicationEvent @relation(fields: [organizationId, eventId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, eventId, attachmentId])
+  @@index([organizationId, attachmentId])
+  @@map("communication_event_attachments")
+}
+
+model CommunicationRequest {
+  id                   String    @id @default(uuid())
+  organizationId       String    @map("organization_id")
+  branchId             String    @map("branch_id")
+  requestNumber        String    @map("request_number")
+  requesterId          String    @map("requester_id")
+  studentId            String?   @map("student_id")
+  category             String    @default("GENERAL")
+  subject              String
+  description          String
+  priority             String    @default("NORMAL")
+  status               String    @default("SUBMITTED")
+  assignedDepartmentId String?   @map("assigned_department_id")
+  assignedUserId       String?   @map("assigned_user_id")
+  submittedAt          DateTime  @default(now()) @map("submitted_at")
+  respondedAt          DateTime? @map("responded_at")
+  resolvedAt           DateTime? @map("resolved_at")
+  closedAt             DateTime? @map("closed_at")
+  resolutionNotes      String?   @map("resolution_notes")
+  createdBy            String    @map("created_by")
+  updatedBy            String?   @map("updated_by")
+
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch             Branch        @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  requester          User          @relation("CommunicationRequestRequester", fields: [organizationId, requesterId], references: [organizationId, id], onDelete: Restrict)
+  student            Student?      @relation(fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  assignedDepartment HrDepartment? @relation(fields: [organizationId, assignedDepartmentId], references: [organizationId, id], onDelete: Restrict)
+  assignedUser       User?         @relation("CommunicationRequestAssignee", fields: [organizationId, assignedUserId], references: [organizationId, id], onDelete: Restrict)
+  messages           CommunicationRequestMessage[]
+  statusHistory      CommunicationRequestStatusHistory[]
+  attachments        CommunicationRequestAttachment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, requestNumber])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, status, submittedAt])
+  @@index([organizationId, requesterId, submittedAt])
+  @@index([organizationId, assignedUserId, status])
+  @@map("communication_requests")
+}
+
+model CommunicationRequestMessage {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  requestId      String  @map("request_id")
+  authorId       String  @map("author_id")
+  body           String
+  isInternal     Boolean @default(false) @map("is_internal")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, requestId, createdAt])
+  @@map("communication_request_messages")
+}
+
+model CommunicationRequestStatusHistory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  requestId      String  @map("request_id")
+  fromStatus     String? @map("from_status")
+  toStatus       String  @map("to_status")
+  reason         String?
+  actorId        String  @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, requestId, createdAt])
+  @@map("communication_request_status_history")
+}
+
+model CommunicationRequestAttachment {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  requestId      String @map("request_id")
+  attachmentId   String @map("attachment_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request      CommunicationRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [organizationId, attachmentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, requestId, attachmentId])
+  @@index([organizationId, attachmentId])
+  @@map("communication_request_attachments")
+}
+
+model CommunicationNotificationPreference {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  userId         String  @map("user_id")
+  category       String
+  enabled        Boolean @default(true)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId, category])
+  @@index([organizationId, userId])
+  @@map("communication_notification_preferences")
 }

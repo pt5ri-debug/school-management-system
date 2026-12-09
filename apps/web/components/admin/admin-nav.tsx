@@ -16,6 +16,8 @@ export function AdminNav({
   payrollLabels,
   procurementLabels,
   facilitiesLabels,
+  communicationsLabels,
+  canViewCommunications,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -81,6 +83,7 @@ export function AdminNav({
   payrollLabels: Dictionary['admin']['payroll'];
   procurementLabels: Dictionary['admin']['procurement'];
   facilitiesLabels: Dictionary['admin']['facilities'];
+  communicationsLabels: Dictionary['admin']['communications'];
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -130,6 +133,7 @@ export function AdminNav({
   canViewPayroll: boolean;
   canViewProcurement: boolean;
   canViewFacilities: boolean;
+  canViewCommunications: boolean;
   canUsePayrollPortal: boolean;
 }) {
   const links = [
@@ -228,6 +232,9 @@ export function AdminNav({
       : []),
     ...(canViewFacilities
       ? [{ href: `/${locale}/admin/facilities`, label: facilitiesLabels.nav.overview }]
+      : []),
+    ...(canViewCommunications
+      ? [{ href: `/${locale}/admin/communications`, label: communicationsLabels.nav.overview }]
       : []),
     ...(canUsePayrollPortal
       ? [{ href: `/${locale}/payroll`, label: payrollLabels.nav.portal }]

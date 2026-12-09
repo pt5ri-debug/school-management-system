@@ -15,8 +15,9 @@ Task 009 academic structure, Task 010 student admission/enrollment, Task 011 stu
 records management, Task 012 attendance management, Task 013 settings/examination lifecycle,
 Task 014 finance workflows, Task 015 library management, Task 016 transportation management,
 Task 017 human resources and staff management, Task 018 payroll and employee compensation,
-Task 019 procurement, inventory, warehouses, and fixed assets, and Task 020 facilities, maintenance,
-inspections, and work orders.**
+Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 facilities, maintenance,
+inspections, and work orders, and Task 021 school communications, announcements, and notification
+management.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
@@ -57,6 +58,10 @@ the next phase automatically.
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/communications`: announcements, server-resolved audiences, notification ledger and
+  preferences, events/reminders, communication requests, templates, reports, attachments, and audit.
+- `apps/web/components/communications`: bilingual admin tabs, announcement/event/request/template
+  forms, reports/settings panels, and the shared notification center.
 - `apps/web/lib/facilities`: facility registry, restrictions, availability, maintenance requests,
   work orders, preventive plans, inspections, contractors/contracts, costs, reports, and documents.
 - `apps/web/components/facilities`: bilingual facilities/maintenance admin shell and forms.
@@ -443,6 +448,9 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/hr/payroll-integration-boundary.md` — payroll boundary and future integration.
 - `docs/hr/hr-test-results.md` — Task 017 test evidence.
 - `docs/hr/known-limitations.md` — HR limitations and local verification.
+- `docs/communications/*` — communications overview, announcements/audiences, notification center,
+  events/requests, templates/reporting, security, integrity/concurrency, testing/deployment, and
+  known limitations.
 - `docs/facilities/*` — facilities registry, requests, work orders, preventive maintenance,
   inspections, contracts, reports, security, and test results.
 - `docs/maintenance/operations.md` — maintenance operations runbook.

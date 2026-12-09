@@ -3,6 +3,7 @@ import type { Prisma } from '@/src/generated/prisma/client';
 import { prisma } from '../db';
 import { withSqliteRetry } from '../sqlite-retry';
 import type { AuthContext } from '../security/session';
+import { notifyEmployeeWorkflow } from '../communications/workflow';
 import { createStockIssue } from '../procurement/stock';
 import { MAINTENANCE_PERMISSIONS, WORK_ORDER_STATUSES, WORK_ORDER_TRANSITIONS } from './constants';
 import {
@@ -505,6 +506,23 @@ export async function transitionWorkOrder(
           actorId: context.user.id,
         },
       });
+      if (input.action === 'ASSIGN' && input.assignedEmployeeId) {
+        await notifyEmployeeWorkflow(tx, {
+          organizationId: context.user.organizationId,
+          branchId: order.branchId,
+          employeeId: input.assignedEmployeeId,
+          category: 'MAINTENANCE',
+          priority: order.safetyCritical ? 'URGENT' : 'HIGH',
+          titleEn: 'Work order assigned',
+          titleAr: 'تم إسناد أمر عمل',
+          bodyEn: `Work order ${order.workOrderNumber} was assigned to you.`,
+          bodyAr: `تم إسناد أمر العمل ${order.workOrderNumber} إليك.`,
+          entityType: 'WorkOrder',
+          entityId: order.id,
+          actionUrl: '/admin/maintenance',
+          dedupeKey: `maintenance-work-order-assigned:${order.id}:${context.user.id}:${target}`,
+        });
+      }
       await recordMaintenanceEvent(tx, {
         context,
         branchId: order.branchId,

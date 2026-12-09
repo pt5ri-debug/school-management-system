@@ -29,6 +29,9 @@ export function SiteHeader({ locale, dictionary }: { locale: Locale; dictionary:
             <a href="#status" className="transition hover:text-brand">
               {dictionary.nav.status}
             </a>
+            <Link href={`/${locale}/notifications`} className="transition hover:text-brand">
+              {dictionary.nav.notifications}
+            </Link>
             <Link href={`/${locale}/admin`} className="transition hover:text-brand">
               {dictionary.nav.admin}
             </Link>

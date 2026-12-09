@@ -5,6 +5,7 @@ import { withSqliteRetry } from '../sqlite-retry';
 import { hasPermission } from '../security/authorization';
 import { SECURITY_AUDIT_ACTIONS } from '../security/constants';
 import type { AuthContext } from '../security/session';
+import { notifyStudentWorkflow } from '../communications/workflow';
 import { convertToBaseMinor, type FinanceRoundingMode } from './money';
 import type { PaymentCreateInput } from './schemas';
 import { recalculateInvoice } from './invoices';
@@ -240,6 +241,21 @@ export async function registerPayment(context: AuthContext, input: PaymentCreate
           action: SECURITY_AUDIT_ACTIONS.financePaymentRegistered,
           toStatus: payment.status,
           actorId: context.user.id,
+        });
+        await notifyStudentWorkflow(tx, {
+          organizationId: context.user.organizationId,
+          branchId: input.branchId,
+          studentId: input.studentId,
+          category: 'FINANCE',
+          priority: 'NORMAL',
+          titleEn: 'Payment receipt recorded',
+          titleAr: 'تم تسجيل إيصال دفع',
+          bodyEn: `Payment receipt ${receiptNumber} was recorded.`,
+          bodyAr: `تم تسجيل إيصال الدفع ${receiptNumber}.`,
+          entityType: 'Payment',
+          entityId: payment.id,
+          actionUrl: '/portal/finance',
+          dedupeKeyPrefix: `finance-payment:${payment.id}`,
         });
         return { payment, idempotent: false };
       }),
