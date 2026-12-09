@@ -59,7 +59,12 @@ function requireAllBranches(context: AuthContext): void {
 }
 
 export async function getCurrencySettings(context: AuthContext): Promise<CurrencySettingsView> {
-  if (!hasPermission(context, 'organization.view')) throw forbidden();
+  if (
+    !hasPermission(context, 'organization.view') &&
+    !hasPermission(context, 'settings.currency.manage')
+  ) {
+    throw forbidden();
+  }
   const [organization, currencies] = await Promise.all([
     withSqliteRetry(() =>
       prisma.organization.findUniqueOrThrow({ where: { id: context.user.organizationId } }),
@@ -92,7 +97,12 @@ export async function updateCurrencySettings(
   context: AuthContext,
   input: UpdateCurrencySettingsInput,
 ): Promise<CurrencySettingsView> {
-  if (!hasPermission(context, 'organization.currency.manage')) throw forbidden();
+  if (
+    !hasPermission(context, 'organization.currency.manage') &&
+    !hasPermission(context, 'settings.currency.manage')
+  ) {
+    throw forbidden();
+  }
   requireAllBranches(context);
   const base = input.currencies.find((currency) => currency.code === input.baseCurrencyCode);
   if (!base || !base.isEnabled) {

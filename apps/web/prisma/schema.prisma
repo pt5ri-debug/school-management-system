@@ -39,19 +39,47 @@ model Currency {
 
 /// Tenant root. Every tenant-owned record must be traceable to one organization.
 model Organization {
-  id                String  @id @default(uuid())
-  slug              String  @unique
-  nameEn            String  @map("name_en")
-  nameAr            String  @map("name_ar")
-  defaultLocale     String  @default("ar") @map("default_locale")
-  timeZone          String  @default("UTC") @map("time_zone")
-  baseCurrencyCode  String  @map("base_currency_code")
-  currencyPrecision Int     @default(2) @map("currency_precision")
-  roundingMode      String  @default("half_up") @map("rounding_mode")
-  markPrecision     Int     @default(2) @map("mark_precision")
-  isActive          Boolean @default(true) @map("is_active")
+  id                   String  @id @default(uuid())
+  slug                 String  @unique
+  nameEn               String  @map("name_en")
+  nameAr               String  @map("name_ar")
+  defaultLocale        String  @default("ar") @map("default_locale")
+  timeZone             String  @default("UTC") @map("time_zone")
+  baseCurrencyCode     String  @map("base_currency_code")
+  currencyPrecision    Int     @default(2) @map("currency_precision")
+  roundingMode         String  @default("half_up") @map("rounding_mode")
+  markPrecision        Int     @default(2) @map("mark_precision")
+  isActive             Boolean @default(true) @map("is_active")
+  legalNameEn          String? @map("legal_name_en")
+  legalNameAr          String? @map("legal_name_ar")
+  registrationNumber   String? @map("registration_number")
+  phone                String?
+  email                String?
+  website              String?
+  addressEn            String? @map("address_en")
+  addressAr            String? @map("address_ar")
+  logoAttachmentId     String? @map("logo_attachment_id")
+  supportedLocalesJson String  @default("[\"ar\",\"en\"]") @map("supported_locales_json")
+  dateFormat           String  @default("DD/MM/YYYY") @map("date_format")
+  timeFormat           String  @default("24h") @map("time_format")
+  calendar             String  @default("GREGORIAN")
+  numberFormat         String  @default("latn") @map("number_format")
+  weekStartsOn         Int     @default(0) @map("week_starts_on")
+  documentLanguage     String  @default("ar") @map("document_language")
+  theme                String  @default("light")
+  loginMessageEn       String? @map("login_message_en")
+  loginMessageAr       String? @map("login_message_ar")
+  printPaperSize       String  @default("A4") @map("print_paper_size")
+  printOrientation     String  @default("portrait") @map("print_orientation")
+  printMarginMm        Int     @default(15) @map("print_margin_mm")
+  printHeaderEn        String? @map("print_header_en")
+  printHeaderAr        String? @map("print_header_ar")
+  printFooterEn        String? @map("print_footer_en")
+  printFooterAr        String? @map("print_footer_ar")
+  printShowPageNumbers Boolean @default(true) @map("print_show_page_numbers")
 
   baseCurrency                          Currency                               @relation("OrganizationBaseCurrency", fields: [baseCurrencyCode], references: [code], onUpdate: Restrict, onDelete: Restrict)
+  logoAttachment                        Attachment?                            @relation("OrganizationLogo", fields: [logoAttachmentId], references: [id], onDelete: SetNull)
   enabledCurrencies                     OrganizationCurrency[]
   branches                              Branch[]
   academicYears                         AcademicYear[]
@@ -338,6 +366,14 @@ model Organization {
   documentAccessLogs        DocumentAccessLog[]
   documentSettings          DocumentSetting[]
 
+  numberingSchemes        NumberingScheme[]
+  numberingIssuances      NumberingIssuance[]
+  referenceDataCategories ReferenceDataCategory[]
+  referenceDataValues     ReferenceDataValue[]
+  localizationEntries     LocalizationEntry[]
+  userPreferences         UserPreference[]
+  configurationChanges    ConfigurationChange[]
+
   @@index([baseCurrencyCode])
   @@map("organizations")
 }
@@ -361,19 +397,31 @@ model OrganizationCurrency {
 
 /// Branch is the second tenancy boundary. Codes are unique per organization, never globally.
 model Branch {
-  id             String  @id @default(uuid())
-  organizationId String  @map("organization_id")
-  code           String
-  nameEn         String  @map("name_en")
-  nameAr         String  @map("name_ar")
-  timeZone       String? @map("time_zone")
-  phone          String?
-  email          String?
-  addressEn      String? @map("address_en")
-  addressAr      String? @map("address_ar")
-  isActive       Boolean @default(true) @map("is_active")
+  id                   String  @id @default(uuid())
+  organizationId       String  @map("organization_id")
+  code                 String
+  nameEn               String  @map("name_en")
+  nameAr               String  @map("name_ar")
+  timeZone             String? @map("time_zone")
+  phone                String?
+  email                String?
+  addressEn            String? @map("address_en")
+  addressAr            String? @map("address_ar")
+  isActive             Boolean @default(true) @map("is_active")
+  defaultLocale        String? @map("default_locale")
+  logoAttachmentId     String? @map("logo_attachment_id")
+  workingDaysJson      String  @default("[0,1,2,3,4]") @map("working_days_json")
+  opensAt              String? @map("opens_at")
+  closesAt             String? @map("closes_at")
+  dateFormat           String? @map("date_format")
+  printHeaderEn        String? @map("print_header_en")
+  printHeaderAr        String? @map("print_header_ar")
+  printFooterEn        String? @map("print_footer_en")
+  printFooterAr        String? @map("print_footer_ar")
+  documentNumberPrefix String? @map("document_number_prefix")
 
   organization                          Organization                           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  logoAttachment                        Attachment?                            @relation("BranchLogo", fields: [logoAttachmentId], references: [id], onDelete: SetNull)
   stages                                BranchStage[]
   classrooms                            Classroom[]
   sections                              Section[]
@@ -557,6 +605,11 @@ model Branch {
   documentAssociations DocumentAssociation[]
   documentAccessLogs   DocumentAccessLog[]
   documentSettings     DocumentSetting[]
+
+  numberingSchemes        NumberingScheme[]
+  numberingIssuances      NumberingIssuance[]
+  referenceDataCategories ReferenceDataCategory[]
+  configurationChanges    ConfigurationChange[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, id])
@@ -952,6 +1005,10 @@ model User {
   reportingPreferences           ReportingDashboardPreference?
   reportingSchedules             ReportingSchedule[]                   @relation("ReportingScheduleOwner")
   reportingRuns                  ReportingRun[]                        @relation("ReportingRunGenerator")
+  configurationChanges           ConfigurationChange[]                 @relation("ConfigurationChangeActor")
+  userPreference                 UserPreference?                       @relation("UserPreferenceUser")
+  numberingIssuances             NumberingIssuance[]                   @relation("NumberingIssuanceUser")
+  numberingSchemesCreated        NumberingScheme[]                     @relation("NumberingSchemeCreator")
 
   documentsOwned                   Document[]                @relation("DocumentOwner")
   documentsCreated                 Document[]                @relation("DocumentCreatedBy")
@@ -1224,6 +1281,8 @@ model Attachment {
   communicationEventAttachments   CommunicationEventAttachment[]
   communicationRequestAttachments CommunicationRequestAttachment[]
   documentVersions                DocumentVersion[]                @relation("DocumentVersionAttachment")
+  organizationLogos               Organization[]                   @relation("OrganizationLogo")
+  branchLogos                     Branch[]                         @relation("BranchLogo")
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt])
@@ -9339,4 +9398,198 @@ model ReportingRun {
   @@index([organizationId, scheduleId, startedAt])
   @@index([organizationId, generatedBy, startedAt])
   @@map("reporting_runs")
+}
+
+/// Central configuration change history. Values are JSON text; sensitive values are redacted.
+model ConfigurationChange {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  branchId          String? @map("branch_id")
+  scope             String
+  scopeId           String  @map("scope_id")
+  key               String
+  previousValueJson String? @map("previous_value_json")
+  newValueJson      String? @map("new_value_json")
+  valueType         String  @map("value_type")
+  outcome           String
+  reason            String?
+  actorId           String  @map("actor_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  actor        User         @relation("ConfigurationChangeActor", fields: [organizationId, actorId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, scope, scopeId, key, createdAt])
+  @@map("configuration_changes")
+}
+
+/// Configurable document/record numbering. Existing NumberSequence counters are reused.
+model NumberingScheme {
+  id                  String  @id @default(uuid())
+  organizationId      String  @map("organization_id")
+  branchId            String? @map("branch_id")
+  scopeKey            String  @map("scope_key")
+  code                String
+  nameEn              String  @map("name_en")
+  nameAr              String  @map("name_ar")
+  entityType          String  @map("entity_type")
+  prefix              String  @default("")
+  includeBranchCode   Boolean @default(false) @map("include_branch_code")
+  includeAcademicYear Boolean @default(false) @map("include_academic_year")
+  separator           String  @default("-")
+  minWidth            Int     @default(6) @map("min_width")
+  resetPolicy         String  @default("NEVER") @map("reset_policy")
+  isActive            Boolean @default(true) @map("is_active")
+  createdBy           String  @map("created_by")
+  updatedBy           String? @map("updated_by")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  issuer       User                @relation("NumberingSchemeCreator", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict)
+  issuances    NumberingIssuance[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, scopeKey, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive])
+  @@map("numbering_schemes")
+}
+
+/// Immutable record of every number issued by the central numbering service.
+model NumberingIssuance {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  schemeId       String  @map("scheme_id")
+  periodKey      String  @map("period_key")
+  sequenceValue  Int     @map("sequence_value")
+  reference      String
+  entityType     String  @map("entity_type")
+  entityId       String? @map("entity_id")
+  issuedBy       String  @map("issued_by")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  scheme       NumberingScheme @relation(fields: [organizationId, schemeId], references: [organizationId, id], onDelete: Restrict)
+  issuer       User            @relation("NumberingIssuanceUser", fields: [organizationId, issuedBy], references: [organizationId, id], onDelete: Restrict)
+
+  issuedAt DateTime @default(now()) @map("issued_at")
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, schemeId, periodKey, sequenceValue])
+  @@index([organizationId, entityType, entityId])
+  @@map("numbering_issuances")
+}
+
+/// Administrative lookup categories. Specialized module lookups remain module-owned.
+model ReferenceDataCategory {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String? @map("branch_id")
+  scopeKey       String  @map("scope_key")
+  code           String
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  descriptionEn  String? @map("description_en")
+  descriptionAr  String? @map("description_ar")
+  displayOrder   Int     @default(0) @map("display_order")
+  isSystem       Boolean @default(false) @map("is_system")
+  isActive       Boolean @default(true) @map("is_active")
+  createdBy      String  @map("created_by")
+  updatedBy      String? @map("updated_by")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  values       ReferenceDataValue[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, scopeKey, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId, isActive, displayOrder])
+  @@map("reference_data_categories")
+}
+
+model ReferenceDataValue {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  categoryId     String    @map("category_id")
+  code           String
+  labelEn        String    @map("label_en")
+  labelAr        String    @map("label_ar")
+  descriptionEn  String?   @map("description_en")
+  descriptionAr  String?   @map("description_ar")
+  displayOrder   Int       @default(0) @map("display_order")
+  isSystem       Boolean   @default(false) @map("is_system")
+  isActive       Boolean   @default(true) @map("is_active")
+  effectiveFrom  DateTime? @map("effective_from")
+  effectiveTo    DateTime? @map("effective_to")
+  createdBy      String    @map("created_by")
+  updatedBy      String?   @map("updated_by")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category     ReferenceDataCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, categoryId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, categoryId, isActive, displayOrder])
+  @@map("reference_data_values")
+}
+
+/// Editable business translation overrides. Protected system dictionary keys are not editable.
+model LocalizationEntry {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  namespace      String
+  key            String
+  locale         String
+  value          String
+  isProtected    Boolean @default(false) @map("is_protected")
+  version        Int     @default(1)
+  updatedBy      String  @map("updated_by")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, namespace, key, locale])
+  @@unique([organizationId, id])
+  @@index([organizationId, namespace, key])
+  @@map("localization_entries")
+}
+
+/// Personal display preferences. Notification and reporting preferences remain in their modules.
+model UserPreference {
+  id                String  @id @default(uuid())
+  organizationId    String  @map("organization_id")
+  userId            String  @map("user_id")
+  preferredLocale   String? @map("preferred_locale")
+  landingPage       String? @map("landing_page")
+  dateFormat        String? @map("date_format")
+  timeFormat        String? @map("time_format")
+  tableDensity      String  @default("comfortable") @map("table_density")
+  theme             String  @default("light")
+  reportFiltersJson String  @default("{}") @map("report_filters_json")
+  version           Int     @default(1)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation("UserPreferenceUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, preferredLocale])
+  @@map("user_preferences")
 }

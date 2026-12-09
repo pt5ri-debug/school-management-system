@@ -5,16 +5,19 @@ Primary, Preparatory, and Secondary stages.
 
 > **Current status: Phase 0 foundation + Task 007 authentication + Task 008 user management +
 > Task 009 academic structure + Task 010 student admission and enrollment + Task 011 student
-> affairs and records management + Task 012 attendance management + Task 013 organization/currency
-> settings and examination lifecycle + Task 014 financial management + Task 015 library
-> management + Task 016 transportation and bus management.**
+> affairs and records management + Task 012 attendance management + Task 013 examination lifecycle +
+> Task 014 financial management + Task 015 library management + Task 016 transportation and bus
+> management + Task 017 human resources + Task 018 payroll preparation + Task 019 procurement and
+> assets + Task 020 facilities and maintenance + Task 021 communications + Task 022 reporting +
+> Task 023 document management + Task 024 system settings and localization.**
 > The active deployment is one Next.js application on a Windows 11 laptop backed by SQLite. It binds
 > to loopback by default and can serve a trusted private LAN. Local accounts, Argon2id passwords,
 > server-side sessions, permission-based authorization, CSRF protection, a security administration
 > interface, academic structure configuration, the admission-to-enrollment workflow, daily
 > attendance, organization/currency settings, and the examination lifecycle are implemented.
-> Finance workflows, library management, and transportation operations are implemented. Accounting,
-> tax, HR, payroll, official promotion/report-card rules, external messaging, and general portal
+> Finance, library, transportation, HR, payroll preparation, procurement, facilities, communications,
+> reporting, document management, and central settings are implemented. Accounting, tax, payroll
+> payment confirmation, official promotion/report-card rules, external messaging, and general portal
 > workflows are not implemented.
 > Do not start the next phase without explicit approval.
 
@@ -297,9 +300,10 @@ working-days setting is configuration only; timetable generation is not implemen
 Task 008's person profiles remain identity-linking records. Task 010 adds the student, guardian,
 admission, document, and enrollment business records. Task 012 adds daily attendance. Task 013 adds
 organization/currency settings and the examination lifecycle. Task 014 adds finance workflows,
-Task 015 adds library management, and Task 016 adds transportation operations. Still not implemented: staff/HR, period attendance, official
-grading/promotion, report cards, transcripts, accounting, tax, general portals, email/SMS, MFA/SSO,
-multi-organization identities, TLS termination, or a dedicated break-glass CLI.
+Task 015 adds library management, Task 016 adds transportation operations, Task 017 adds HR, and
+Task 024 adds central system settings and localization. Still not implemented: period attendance,
+official grading/promotion, report cards, transcripts, accounting, tax, general portals, email/SMS,
+MFA/SSO, multi-organization identities, TLS termination, or a dedicated break-glass CLI.
 
 ## Technology stack
 
@@ -446,29 +450,30 @@ requires `-AllowAuthenticated` plus a trusted private network.
 
 ## HTTP routes
 
-| Route                                         | Purpose                                                                        |
-| --------------------------------------------- | ------------------------------------------------------------------------------ |
-| `/api/health`, `/api/health/live`             | Liveness, no database query.                                                   |
-| `/api/health/ready`                           | Readiness; 200 only when SQLite is reachable, otherwise 503.                   |
-| `/api/v1/status`                              | Phase, deployment profile, locales, and capabilities.                          |
-| `POST /api/v1/auth/setup`                     | One-time first administrator setup; requires `x-bootstrap-token`.              |
-| `POST /api/v1/auth/login`                     | Email/password login; sets session and CSRF cookies.                           |
-| `POST /api/v1/auth/logout`                    | Authenticated logout; requires CSRF.                                           |
-| `GET /api/v1/auth/me`                         | Current user, roles, permissions, and branch access.                           |
-| `POST /api/v1/auth/password`                  | Authenticated password change; requires CSRF.                                  |
-| `POST /api/v1/auth/reset-password`            | Consume a one-time administrator-issued reset token.                           |
-| `/api/v1/admin/*`                             | Permission-checked user, role, branch, session, and audit administration.      |
-| `/api/v1/admin/academic/*`                    | Permission-checked academic structure, calendar, and settings routes.          |
-| `/api/v1/admin/admissions/*`                  | Permission-checked application, document, decision, and review routes.         |
-| `/api/v1/admin/students/*`                    | Permission-checked student profiles, registration, status, and guardian links. |
-| `/api/v1/admin/guardians/*`                   | Permission-checked guardian records and guardian-to-student links.             |
-| `/api/v1/admin/enrollments/*`                 | Permission-checked enrollment, transfer, and withdrawal routes.                |
-| `/api/v1/admin/admission-*`                   | Admission settings and document-category administration.                       |
-| `/api/v1/admin/exams/*`                       | Permission-checked exam periods, schedules, registers, makeups, results.       |
-| `/api/v1/admin/students/:id/academic-results` | Permission-checked published result history for one student.                   |
-| `/api/v1/me/students/:id/results`             | Linked parent/student read-only published results.                             |
-| `POST /api/v1/attachments`                    | Authenticated multipart upload with optional `branchId` and `file`.            |
-| `GET /api/v1/attachments/:id`                 | Authenticated download with optional `branchId` query parameter.               |
+| Route                                         | Purpose                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/api/health`, `/api/health/live`             | Liveness, no database query.                                                     |
+| `/api/health/ready`                           | Readiness; 200 only when SQLite is reachable, otherwise 503.                     |
+| `/api/v1/status`                              | Phase, deployment profile, locales, and capabilities.                            |
+| `POST /api/v1/auth/setup`                     | One-time first administrator setup; requires `x-bootstrap-token`.                |
+| `POST /api/v1/auth/login`                     | Email/password login; sets session and CSRF cookies.                             |
+| `POST /api/v1/auth/logout`                    | Authenticated logout; requires CSRF.                                             |
+| `GET /api/v1/auth/me`                         | Current user, roles, permissions, and branch access.                             |
+| `POST /api/v1/auth/password`                  | Authenticated password change; requires CSRF.                                    |
+| `POST /api/v1/auth/reset-password`            | Consume a one-time administrator-issued reset token.                             |
+| `/api/v1/admin/*`                             | Permission-checked user, role, branch, session, and audit administration.        |
+| `/api/v1/admin/academic/*`                    | Permission-checked academic structure, calendar, and settings routes.            |
+| `/api/v1/admin/settings/*`                    | Central organization, branch, localization, numbering, and configuration routes. |
+| `/api/v1/admin/admissions/*`                  | Permission-checked application, document, decision, and review routes.           |
+| `/api/v1/admin/students/*`                    | Permission-checked student profiles, registration, status, and guardian links.   |
+| `/api/v1/admin/guardians/*`                   | Permission-checked guardian records and guardian-to-student links.               |
+| `/api/v1/admin/enrollments/*`                 | Permission-checked enrollment, transfer, and withdrawal routes.                  |
+| `/api/v1/admin/admission-*`                   | Admission settings and document-category administration.                         |
+| `/api/v1/admin/exams/*`                       | Permission-checked exam periods, schedules, registers, makeups, results.         |
+| `/api/v1/admin/students/:id/academic-results` | Permission-checked published result history for one student.                     |
+| `/api/v1/me/students/:id/results`             | Linked parent/student read-only published results.                               |
+| `POST /api/v1/attachments`                    | Authenticated multipart upload with optional `branchId` and `file`.              |
+| `GET /api/v1/attachments/:id`                 | Authenticated download with optional `branchId` query parameter.                 |
 
 Health/status routes are intentionally public. Every tenant-data route requires a session and the
 appropriate permission. Unsafe cookie-authenticated routes require `x-csrf-token`.

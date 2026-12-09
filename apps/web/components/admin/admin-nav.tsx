@@ -19,9 +19,11 @@ export function AdminNav({
   communicationsLabels,
   reportingLabels,
   documentsLabels,
+  settingsLabels,
   canViewCommunications,
   canViewReporting,
   canViewDocuments,
+  canViewSettings,
   canManageRoles,
   canAudit,
   canManageSessions,
@@ -90,6 +92,8 @@ export function AdminNav({
   communicationsLabels: Dictionary['admin']['communications'];
   reportingLabels: Dictionary['admin']['reporting'];
   documentsLabels: Dictionary['admin']['documents'];
+  settingsLabels: { nav: { overview: string } };
+  canViewSettings: boolean;
   canManageRoles: boolean;
   canAudit: boolean;
   canManageSessions: boolean;
@@ -249,6 +253,9 @@ export function AdminNav({
       : []),
     ...(canViewDocuments
       ? [{ href: `/${locale}/admin/documents`, label: documentsLabels.nav.overview }]
+      : []),
+    ...(canViewSettings
+      ? [{ href: `/${locale}/admin/settings`, label: settingsLabels.nav.overview }]
       : []),
     ...(canUsePayrollPortal
       ? [{ href: `/${locale}/payroll`, label: payrollLabels.nav.portal }]
