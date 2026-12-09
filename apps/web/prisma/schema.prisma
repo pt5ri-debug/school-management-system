@@ -9751,17 +9751,18 @@ model HealthCheckRun {
 }
 
 model UserPreference {
-  id                String  @id @default(uuid())
-  organizationId    String  @map("organization_id")
-  userId            String  @map("user_id")
-  preferredLocale   String? @map("preferred_locale")
-  landingPage       String? @map("landing_page")
-  dateFormat        String? @map("date_format")
-  timeFormat        String? @map("time_format")
-  tableDensity      String  @default("comfortable") @map("table_density")
-  theme             String  @default("light")
-  reportFiltersJson String  @default("{}") @map("report_filters_json")
-  version           Int     @default(1)
+  id                       String  @id @default(uuid())
+  organizationId           String  @map("organization_id")
+  userId                   String  @map("user_id")
+  preferredLocale          String? @map("preferred_locale")
+  landingPage              String? @map("landing_page")
+  dateFormat               String? @map("date_format")
+  timeFormat               String? @map("time_format")
+  tableDensity             String  @default("comfortable") @map("table_density")
+  theme                    String  @default("light")
+  reportFiltersJson        String  @default("{}") @map("report_filters_json")
+  dashboardPreferencesJson String  @default("{}") @map("dashboard_preferences_json")
+  version                  Int     @default(1)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user         User         @relation("UserPreferenceUser", fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade)
@@ -9771,5 +9772,6 @@ model UserPreference {
 
   @@unique([organizationId, userId])
   @@index([organizationId, preferredLocale])
+  @@index([organizationId, landingPage])
   @@map("user_preferences")
 }

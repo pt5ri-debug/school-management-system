@@ -8,6 +8,7 @@ import type { Dictionary } from './en';
 import { communicationsAr } from './communications';
 import { reportingAr } from './reporting';
 import { documentsAr } from './documents';
+import { dashboardAr } from './dashboard';
 
 export const ar: Dictionary = {
   meta: {
@@ -1469,6 +1470,7 @@ export const ar: Dictionary = {
       },
     },
   },
+  dashboard: dashboardAr,
   home: {
     eyebrow: 'محلي أولاً · ثنائي اللغة · قابل للشبكة المحلية',
     title: 'نظام مدرسي موثوق يعمل داخل شبكة المدرسة.',

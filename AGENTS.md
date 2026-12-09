@@ -18,8 +18,8 @@ Task 017 human resources and staff management, Task 018 payroll and employee com
 Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 facilities, maintenance,
 inspections, and work orders, Task 021 school communications, announcements, and notification
 management, Task 022 reporting, analytics, and executive dashboards, Task 023 document management,
-Task 024 system settings and localization, and Task 025 system monitoring, audit, and operational
-health.**
+Task 024 system settings and localization, Task 025 system monitoring, audit, and operational
+health, and Task 027 role-based dashboard workspaces and owner portal.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
@@ -75,6 +75,10 @@ the next phase automatically.
   aggregation. Reporting is read-only and never writes source module tables.
 - `apps/web/components/reporting`: bilingual reporting admin shell, catalog, custom builder, saved
   reports, schedules, export history, data-quality, and audit views.
+- `apps/web/lib/dashboard`: permission-filtered workspace definitions, personal dashboard preferences,
+  workspace snapshots, owner-portal aggregation, system administration summary, and global search.
+- `apps/web/components/dashboard`: admin sidebar, breadcrumbs, global search form, and dashboard
+  personalization controls.
 - `apps/web/lib/communications`: announcements, server-resolved audiences, notification ledger and
   preferences, events/reminders, communication requests, templates, reports, attachments, and audit.
 - `apps/web/components/communications`: bilingual admin tabs, announcement/event/request/template
@@ -446,6 +450,9 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - The synthetic 10/15/20-session database benchmark passed, but it is not an authenticated
   application or business-module load test. Do not claim the school deployment is ready until the
   real authenticated endpoints pass on the target Windows laptop.
+- The dashboard and owner portal are read-only aggregations. They do not create financial
+  statements, payroll calculations, or a materialized analytics store. Windows 11 and physical LAN
+  validation of Task 027 remain **NOT TESTED** unless recorded in `docs/dashboard/test-results.md`.
 
 ## Documentation map
 
@@ -478,6 +485,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
 - `docs/testing/concurrency-load-tests.md` — workload methodology, evidence, and database
   recommendation.
 - `docs/testing/concurrency-test-results.md` — Task 006 actual results.
+- `docs/dashboard/*` — role-based workspaces, owner portal, personalization, security, limitations,
+  and test evidence.
 - `docs/monitoring/*` — monitoring overview, audit integrity, operational health, backups and
   storage, alerts and maintenance, confidentiality, test results, and known limitations.
 - `docs/documents/*` — Task 023 document management overview, lifecycle, categories, storage,

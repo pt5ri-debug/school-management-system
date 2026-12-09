@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getDictionary, isLocale } from '@sms/i18n';
-import { getDashboard } from '@/lib/security/admin';
-import { hasPermission } from '@/lib/security/authorization';
-import { getServerSession } from '@/lib/security/server-context';
+import { prisma } from '@/lib/db';
+import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
+import { getMainDashboard } from '@/lib/dashboard/workspaces';
+import { DashboardPreferencesForm } from '@/components/dashboard/dashboard-preferences-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,114 +14,110 @@ type PageProps = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getDictionary(locale).admin.userAdmin.dashboardTitle };
+  return { title: getDictionary(locale).dashboard.title };
+}
+
+function safeLandingPage(locale: string, value: string | null): string | null {
+  if (!value || !value.startsWith('/')) return null;
+  if (value === '/admin' || value === '/admin/') return null;
+  if (!value.startsWith('/admin/') && !['/hr', '/payroll', '/notifications'].includes(value)) {
+    return null;
+  }
+  if (value.startsWith(`/${locale}/`)) return value;
+  return `/${locale}${value}`;
 }
 
 export default async function AdminDashboardPage({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const context = await getServerSession();
-  if (!context) return null;
-  const labels = getDictionary(locale).admin.userAdmin;
-  if (!hasPermission(context, 'security.user.view')) {
-    return <p className="rounded-lg bg-red-50 p-4 text-sm text-red-800">{labels.forbidden}</p>;
-  }
-  const dashboard = await getDashboard(context);
-  const cards = [
-    { label: labels.totalUsers, value: dashboard.counts.total },
-    { label: labels.activeUsers, value: dashboard.counts.active },
-    { label: labels.inactiveUsers, value: dashboard.counts.inactive },
-    { label: labels.lockedUsers, value: dashboard.counts.locked },
-  ];
+  if (!context) redirect(`/${locale}/login`);
+  const labels = getDictionary(locale).dashboard;
+  const dashboard = await getMainDashboard(context);
+  const landing = safeLandingPage(locale, dashboard.landingPage);
+  if (landing) redirect(landing);
+  const branches = await prisma.branch.findMany({
+    where: {
+      organizationId: context.user.organizationId,
+      isActive: true,
+      ...(context.allBranches ? {} : { id: { in: [...context.branchIds] } }),
+    },
+    select: { id: true, nameEn: true, nameAr: true },
+    orderBy: { nameEn: 'asc' },
+  });
   return (
-    <div className="space-y-8">
-      <p className="max-w-3xl text-sm leading-6 text-ink/65">{labels.dashboardSubtitle}</p>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-ink/10 bg-card p-5 shadow-sm">
-            <p className="text-sm text-ink/55">{card.label}</p>
-            <p className="mt-2 text-3xl font-semibold text-ink">{card.value}</p>
+    <div className="space-y-6">
+      <section className="rounded-3xl border border-ink/10 bg-card p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-ink">{labels.title}</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-ink/60">{labels.subtitle}</p>
           </div>
-        ))}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-ink/10 bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-ink">{labels.usersByRole}</h2>
-          <ul className="mt-4 divide-y divide-ink/10 text-sm">
-            {dashboard.usersByRole.map((role) => (
-              <li key={role.code} className="flex items-center justify-between gap-3 py-2">
-                <span>
-                  {locale === 'ar' ? role.nameAr : role.nameEn}{' '}
-                  <span className="text-ink/45">({role.code})</span>
+          <div className="rounded-2xl bg-brand/10 px-4 py-3 text-xs text-ink/65">
+            <p>
+              {labels.organization}:{' '}
+              {locale === 'ar' ? dashboard.organization.nameAr : dashboard.organization.nameEn}
+            </p>
+            <p className="mt-1">
+              {labels.branch}:{' '}
+              {dashboard.branch
+                ? locale === 'ar'
+                  ? dashboard.branch.nameAr
+                  : dashboard.branch.nameEn
+                : labels.allBranches}
+            </p>
+            <p className="mt-1">
+              {labels.generatedAt}: {new Date(dashboard.generatedAt).toLocaleString(locale)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {dashboard.widgets.length === 0 ? (
+        <p className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+          {labels.noWorkspaces}
+        </p>
+      ) : (
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {dashboard.widgets.map((widget) => (
+            <Link
+              key={widget.key}
+              href={`/${locale}${widget.href}`}
+              className="group rounded-2xl border border-ink/10 bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="rounded-full bg-brand/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand">
+                  {widget.kind === 'owner'
+                    ? labels.nav.owner
+                    : widget.kind === 'system'
+                      ? labels.nav.system
+                      : widget.kind === 'self-service'
+                        ? labels.account.selfService
+                        : labels.nav.workspaces}
                 </span>
-                <span className="font-semibold text-ink">{role.count}</span>
-              </li>
-            ))}
-            {dashboard.usersByRole.length === 0 ? (
-              <li className="py-2 text-ink/50">{labels.noData}</li>
-            ) : null}
-          </ul>
+                <span className="text-ink/30 transition group-hover:text-brand">→</span>
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-ink">
+                {locale === 'ar' ? widget.titleAr : widget.titleEn}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-ink/60">
+                {locale === 'ar' ? widget.descriptionAr : widget.descriptionEn}
+              </p>
+            </Link>
+          ))}
         </section>
-        <section className="rounded-2xl border border-ink/10 bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-ink">{labels.usersByBranch}</h2>
-          <ul className="mt-4 divide-y divide-ink/10 text-sm">
-            {dashboard.usersByBranch.map((branch) => (
-              <li key={branch.id} className="flex items-center justify-between gap-3 py-2">
-                <span>
-                  {locale === 'ar' ? branch.nameAr : branch.nameEn}{' '}
-                  <span className="text-ink/45">({branch.code})</span>
-                </span>
-                <span className="font-semibold text-ink">{branch.count}</span>
-              </li>
-            ))}
-            {dashboard.usersByBranch.length === 0 ? (
-              <li className="py-2 text-ink/50">{labels.noData}</li>
-            ) : null}
-          </ul>
-          <p className="mt-3 text-xs text-ink/55">
-            {labels.allBranchesCount}: {dashboard.allBranchesUsers}
-          </p>
-        </section>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-ink/10 bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-ink">{labels.recentUsers}</h2>
-          <ul className="mt-4 divide-y divide-ink/10 text-sm">
-            {dashboard.recentUsers.map((user) => (
-              <li key={user.id} className="flex items-center justify-between gap-3 py-2">
-                <Link
-                  href={`/${locale}/admin/users/${user.id}`}
-                  className="min-w-0 truncate hover:text-brand"
-                >
-                  {user.nameEn} · {user.email}
-                </Link>
-                <span className="shrink-0 text-xs text-ink/45">
-                  {new Date(user.createdAt).toLocaleDateString(locale)}
-                </span>
-              </li>
-            ))}
-            {dashboard.recentUsers.length === 0 ? (
-              <li className="py-2 text-ink/50">{labels.noData}</li>
-            ) : null}
-          </ul>
-        </section>
-        <section className="rounded-2xl border border-ink/10 bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-ink">{labels.recentActions}</h2>
-          <ul className="mt-4 divide-y divide-ink/10 text-sm">
-            {dashboard.recentAudit.map((event) => (
-              <li key={event.id} className="py-2">
-                <p className="font-medium text-ink">{event.action}</p>
-                <p className="text-xs text-ink/50">
-                  {new Date(event.createdAt).toLocaleString(locale)}
-                </p>
-              </li>
-            ))}
-            {dashboard.recentAudit.length === 0 ? (
-              <li className="py-2 text-ink/50">{labels.noData}</li>
-            ) : null}
-          </ul>
-        </section>
-      </div>
+      )}
+
+      <DashboardPreferencesForm
+        locale={locale}
+        labels={labels}
+        csrfToken={(await getServerCsrfToken()) ?? ''}
+        options={dashboard.widgetOptions}
+        initialWidgets={dashboard.preferences.widgets}
+        initialOrder={dashboard.preferences.order}
+        initialBranchId={dashboard.preferences.defaultBranchId}
+        branches={branches}
+      />
     </div>
   );
 }
