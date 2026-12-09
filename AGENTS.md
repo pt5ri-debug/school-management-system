@@ -19,7 +19,9 @@ Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 faciliti
 inspections, and work orders, Task 021 school communications, announcements, and notification
 management, Task 022 reporting, analytics, and executive dashboards, Task 023 document management,
 Task 024 system settings and localization, Task 025 system monitoring, audit, and operational
-health, and Task 027 role-based dashboard workspaces and owner portal.**
+health, Task 027 role-based dashboard workspaces and owner portal, and the owner executive authority
+approval center (direct approval, rejection, return, delegation, budget approvals and transfers,
+decisions, oversight, reports, and history).**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
@@ -65,6 +67,11 @@ the next phase automatically.
 - `apps/web/components/library`: bilingual library forms, action controls, status pills, and tables.
 - `apps/web/lib/transportation`: branch transportation settings, fleet, staff assignments, routes/stops,
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
+- `apps/web/lib/owner`: owner settings, explicit authority grants, approval categories/limits,
+  approval requests/actions/executions, finance budget approvals and transfers, owner decisions,
+  delegations, oversight, reports, and history services.
+- `apps/web/components/owner`: bilingual owner approval center, budget, decision, delegation,
+  authority, settings, oversight, and report controls.
 - `apps/web/lib/monitoring`: health checks, database/storage/backup diagnostics, sanitized errors,
   performance aggregates, operational alerts, maintenance mode, audit review, and diagnostics.
 - `apps/web/components/monitoring`: bilingual monitoring dashboard and operational controls.
@@ -216,6 +223,26 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   `administrator` role by migration. Other roles are granted explicitly.
 - Do not add IoT sensors, GPS, cloud notifications, predictive maintenance, payroll, or accounting
   behavior without an approved design.
+
+## Owner executive authority conventions
+
+- Owner authority is explicit. A permission such as `owner.approval.decide` is not sufficient
+  without an active `OwnerAuthorityGrant` or an active, in-scope delegation.
+- Resolve owner and delegate authority from the database. Never trust a client-supplied approver,
+  delegate, branch, category, limit, or amount.
+- Every approval action, execution, decision event, and budget event is append-only. Preserve
+  before/after status, actor, reason, timestamp, and delegation context.
+- Segregation of duties is on by default. Self-approval requires an explicit setting and a recorded
+  exception reason. Do not bypass it in route handlers.
+- Budget approvals, revisions, expenditure commitments, and transfers update `finance_budgets`,
+  `finance_budget_lines`, and their events in one transaction. Do not write invoice, payment, or
+  exchange-rate rows from the owner module.
+- Confidential categories (salary and bonus changes) require
+  `owner.approval.confidential.view`. The requester may read their own request; other users may not.
+- Owner decisions are immutable after issue. Acknowledgement and completion are recorded as events;
+  do not overwrite issued content.
+- Owner pages and routes use `owner.*` permission codes. Keep the approval center bilingual and
+  RTL/LTR aware.
 
 ## Transportation module conventions
 
