@@ -17,7 +17,7 @@ Task 014 finance workflows, Task 015 library management, Task 016 transportation
 Task 017 human resources and staff management, Task 018 payroll and employee compensation,
 Task 019 procurement, inventory, warehouses, and fixed assets, Task 020 facilities, maintenance,
 inspections, and work orders, and Task 021 school communications, announcements, and notification
-management.**
+management, and Task 022 reporting, analytics, and executive dashboards.**
 Daily attendance, absence excuses, attendance reports, organization/currency settings, subjects,
 grading scales, exam periods, assessment categories, schedules, mark registers, makeups, weighted
 result batches, publication, CSV reports, read-only parent/student result views, finance workflows,
@@ -58,6 +58,11 @@ the next phase automatically.
   subscriptions, trips/movements, incidents, fee rules/charges, reports, and linked-student visibility.
 - `apps/web/components/transportation`: bilingual transportation admin tabs, forms, action controls,
   and tables.
+- `apps/web/lib/reporting`: permission-filtered report catalog, custom data sources, saved
+  definitions, exports, schedules, data-quality checks, reporting audit, and executive dashboard
+  aggregation. Reporting is read-only and never writes source module tables.
+- `apps/web/components/reporting`: bilingual reporting admin shell, catalog, custom builder, saved
+  reports, schedules, export history, data-quality, and audit views.
 - `apps/web/lib/communications`: announcements, server-resolved audiences, notification ledger and
   preferences, events/reminders, communication requests, templates, reports, attachments, and audit.
 - `apps/web/components/communications`: bilingual admin tabs, announcement/event/request/template
@@ -453,5 +458,8 @@ a Private-profile, LocalSubnet-only rule; it is not run automatically.
   known limitations.
 - `docs/facilities/*` — facilities registry, requests, work orders, preventive maintenance,
   inspections, contracts, reports, security, and test results.
+- `docs/reporting/*` — reporting overview, catalog and data sources, executive dashboard, saved
+  reports and filters, exports and scheduling, data quality and audit, security, performance,
+  test results, and known limitations.
 - `docs/maintenance/operations.md` — maintenance operations runbook.
 - `docs/roadmap/implementation-phases.md` — phased plan.
