@@ -36,7 +36,6 @@ function buildSections(
     items.filter((item): item is SectionNavigationTab => item !== null);
 
   const d = dictionary;
-  const g = d.navigation.groups;
   const dashboardLabel = d.dashboard.nav.dashboard;
   const sections: SectionNavigationSection[] = [];
 
@@ -362,18 +361,6 @@ function buildSections(
       description: hr.subtitle,
       prefixes: [path('/admin/hr')],
       workspaceHref: path('/admin/workspaces/hr'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'employees', label: g.employees },
-        { key: 'organization', label: g.organization },
-        { key: 'contracts', label: g.contracts },
-        { key: 'attendanceLeave', label: g.attendanceLeave },
-        { key: 'performanceTraining', label: g.performanceTraining },
-        { key: 'documents', label: g.documents },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: hrTabs,
     });
   }
@@ -437,15 +424,6 @@ function buildSections(
       description: payroll.subtitle,
       prefixes: [path('/admin/payroll')],
       workspaceHref: path('/admin/workspaces/payroll'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'compensation', label: g.compensation },
-        { key: 'processing', label: g.processing },
-        { key: 'payments', label: g.payments },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: payrollTabs,
     });
   }
@@ -527,15 +505,6 @@ function buildSections(
       description: library.subtitle,
       prefixes: [path('/admin/library')],
       workspaceHref: path('/admin/workspaces/library'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'catalog', label: g.catalog },
-        { key: 'circulation', label: g.circulation },
-        { key: 'incidents', label: g.incidents },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: libraryTabs,
     });
   }
@@ -610,16 +579,6 @@ function buildSections(
       description: transportation.subtitle,
       prefixes: [path('/admin/transportation')],
       workspaceHref: path('/admin/workspaces/transportation'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'fleet', label: g.fleet },
-        { key: 'routes', label: g.routes },
-        { key: 'operations', label: g.operations },
-        { key: 'finance', label: g.finance },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: transportationTabs,
     });
   }
@@ -724,16 +683,6 @@ function buildSections(
       description: procurement.subtitle,
       prefixes: [path('/admin/procurement')],
       workspaceHref: path('/admin/workspaces/procurement'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'suppliers', label: procurement.nav.suppliers },
-        { key: 'purchasing', label: g.purchasing },
-        { key: 'inventory', label: g.inventory },
-        { key: 'assets', label: g.assets },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: procurementTabs,
     });
   }
@@ -854,15 +803,6 @@ function buildSections(
       description: facilities.subtitle,
       prefixes: [path('/admin/facilities')],
       workspaceHref: path('/admin/workspaces/facilities'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'facilities', label: g.facilities },
-        { key: 'maintenance', label: g.maintenance },
-        { key: 'teams', label: g.teams },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-      ],
       tabs: facilitiesTabs,
     });
   }
@@ -925,15 +865,6 @@ function buildSections(
       description: communications.subtitle,
       prefixes: [path('/admin/communications')],
       workspaceHref: path('/admin/workspaces/communications'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'content', label: g.content },
-        { key: 'requests', label: g.requests },
-        { key: 'reports', label: g.reports },
-        { key: 'settings', label: g.settings },
-        { key: 'audit', label: g.audit },
-      ],
       tabs: communicationsTabs,
     });
   }
@@ -1011,15 +942,6 @@ function buildSections(
       description: reporting.subtitle,
       prefixes: [path('/admin/reporting')],
       workspaceHref: path('/admin/workspaces/reporting'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'reports', label: g.reports },
-        { key: 'saved', label: g.saved },
-        { key: 'schedules', label: g.schedules },
-        { key: 'quality', label: g.quality },
-        { key: 'audit', label: g.audit },
-      ],
       tabs: reportingTabs,
     });
   }
@@ -1078,13 +1000,6 @@ function buildSections(
       description: documents.subtitle,
       prefixes: [path('/admin/documents')],
       workspaceHref: path('/admin/workspaces/documents'),
-      layout: 'sidebar',
-      groups: [
-        { key: 'overview', label: g.overview },
-        { key: 'repository', label: g.repository },
-        { key: 'configuration', label: g.configuration },
-        { key: 'audit', label: g.audit },
-      ],
       tabs: documentsTabs,
     });
   }

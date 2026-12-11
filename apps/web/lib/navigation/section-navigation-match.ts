@@ -23,10 +23,10 @@ export function findSectionForPath(
 
 function tabMatchLength(tab: SectionNavigationTab, pathname: string): number {
   const hrefPath = tab.href.split('?')[0] ?? '';
-  const prefixes = [hrefPath, ...(tab.activePrefixes ?? [])];
-  let best = -1;
-  for (const prefix of prefixes) {
-    if (prefix && pathMatches(prefix, pathname)) best = Math.max(best, prefix.length);
+  let best = hrefPath && pathMatches(hrefPath, pathname) ? hrefPath.length : -1;
+  for (const prefix of tab.activePrefixes ?? []) {
+    const base = prefix.endsWith('/') ? prefix.slice(0, -1) : prefix;
+    if (pathname.startsWith(`${base}/`)) best = Math.max(best, prefix.length);
   }
   return best;
 }

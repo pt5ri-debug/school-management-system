@@ -33,7 +33,6 @@ export function PayrollAdminShell({
   dashboard?: Record<string, unknown>;
 }) {
   const t = dictionary.admin.payroll;
-  const [activeTab, setActiveTab] = useState(initialTab);
   const [branchId, setBranchId] = useState(options.branches[0]?.id ?? '');
   const tabs = [
     { key: 'overview', label: t.nav.overview, allowed: permissions.dashboardView },
@@ -46,18 +45,14 @@ export function PayrollAdminShell({
     { key: 'payments', label: t.nav.payments, allowed: permissions.paymentInitiate },
     { key: 'reports', label: t.nav.reports, allowed: permissions.reportView },
   ].filter((tab) => tab.allowed);
-  const active = tabs.some((tab) => tab.key === activeTab)
-    ? activeTab
+  const active = tabs.some((tab) => tab.key === initialTab)
+    ? initialTab
     : (tabs[0]?.key ?? 'overview');
   const props = { locale, t, options, csrfToken, permissions, branchId };
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{t.title}</h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">{t.subtitle}</p>
-        </div>
-        {options.branches.length > 1 ? (
+      {options.branches.length > 1 ? (
+        <div className="flex justify-end">
           <label className="text-sm">
             <span className="mb-1 block font-medium text-slate-700">{t.common.branch}</span>
             <PayrollSelect value={branchId} onChange={(event) => setBranchId(event.target.value)}>
@@ -68,24 +63,8 @@ export function PayrollAdminShell({
               ))}
             </PayrollSelect>
           </label>
-        ) : null}
-      </div>
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveTab(tab.key)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-              active === tab.key
-                ? 'bg-brand text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+        </div>
+      ) : null}
       {active === 'overview' ? <OverviewPanel {...props} dashboard={dashboard} /> : null}
       {active === 'settings' ? <SettingsPanel {...props} /> : null}
       {active === 'structures' ? <StructuresPanel {...props} /> : null}

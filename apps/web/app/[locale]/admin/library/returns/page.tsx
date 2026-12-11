@@ -43,7 +43,7 @@ export default async function LibraryReturnsPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="returns" />
+      <LibraryHeader dictionary={dictionary} active="returns" />
       <LibraryPageHeader title={t.returnsTitle} subtitle={t.returnsSubtitle} />
       <form method="get" className="flex items-end gap-2">
         <label className="text-xs font-medium text-slate-600">

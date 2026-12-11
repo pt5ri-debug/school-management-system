@@ -439,35 +439,6 @@ export function HrUploadForm({
   );
 }
 
-export function HrTabs({
-  items,
-  active,
-  onChange,
-}: {
-  items: Array<{ key: string; label: string }>;
-  active: string;
-  onChange: (key: string) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          onClick={() => onChange(item.key)}
-          className={`rounded-lg px-3 py-1.5 text-sm ${
-            active === item.key
-              ? 'bg-slate-900 text-white'
-              : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-          }`}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function useHrFetch<T>(url: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(Boolean(url));

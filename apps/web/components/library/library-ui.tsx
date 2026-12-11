@@ -1,115 +1,13 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Dictionary } from '@sms/i18n';
-import type { AuthContext } from '@/lib/security/session';
-import { hasAnyPermission } from '@/lib/security/authorization';
-import { LIBRARY_PERMISSIONS } from '@/lib/library/constants';
 
-export function LibraryHeader({
-  locale,
-  dictionary,
-  context,
-  active,
-}: {
-  locale: 'en' | 'ar';
-  dictionary: Dictionary;
-  context: AuthContext;
-  active: string;
-}) {
+export function LibraryHeader({ dictionary, active }: { dictionary: Dictionary; active: string }) {
   const t = dictionary.admin.library;
-  const items = [
-    {
-      key: 'overview',
-      href: `/${locale}/admin/library`,
-      permissions: [LIBRARY_PERMISSIONS.dashboardView],
-    },
-    {
-      key: 'catalog',
-      href: `/${locale}/admin/library/catalog`,
-      permissions: [LIBRARY_PERMISSIONS.catalogView],
-    },
-    {
-      key: 'copies',
-      href: `/${locale}/admin/library/copies`,
-      permissions: [LIBRARY_PERMISSIONS.copiesView],
-    },
-    {
-      key: 'borrowers',
-      href: `/${locale}/admin/library/borrowers`,
-      permissions: [LIBRARY_PERMISSIONS.borrowersView],
-    },
-    {
-      key: 'loans',
-      href: `/${locale}/admin/library/loans`,
-      permissions: [LIBRARY_PERMISSIONS.loansView],
-    },
-    {
-      key: 'returns',
-      href: `/${locale}/admin/library/returns`,
-      permissions: [LIBRARY_PERMISSIONS.loansView],
-    },
-    {
-      key: 'reservations',
-      href: `/${locale}/admin/library/reservations`,
-      permissions: [LIBRARY_PERMISSIONS.reservationsView],
-    },
-    {
-      key: 'overdue',
-      href: `/${locale}/admin/library/overdue`,
-      permissions: [LIBRARY_PERMISSIONS.loansView],
-    },
-    {
-      key: 'incidents',
-      href: `/${locale}/admin/library/incidents`,
-      permissions: [LIBRARY_PERMISSIONS.incidentsView],
-    },
-    {
-      key: 'inventory',
-      href: `/${locale}/admin/library/inventory`,
-      permissions: [LIBRARY_PERMISSIONS.copiesView],
-    },
-    {
-      key: 'reports',
-      href: `/${locale}/admin/library/reports`,
-      permissions: [LIBRARY_PERMISSIONS.reportsView],
-    },
-    {
-      key: 'settings',
-      href: `/${locale}/admin/library/settings`,
-      permissions: [LIBRARY_PERMISSIONS.settingsManage],
-    },
-  ] as const;
   return (
-    <header className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t.title}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{t.title}</h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">{t.subtitle}</p>
-        </div>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          {t.messages.localOnly}
-        </div>
+    <header className="flex justify-end" data-active={active}>
+      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        {t.messages.localOnly}
       </div>
-      <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label={t.title}>
-        {items
-          .filter((item) => hasAnyPermission(context, item.permissions))
-          .map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                active === item.key
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {t.nav[item.key]}
-            </Link>
-          ))}
-      </nav>
     </header>
   );
 }

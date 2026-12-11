@@ -48,7 +48,7 @@ describe('section navigation', () => {
     ]);
   });
 
-  it('exposes grouped sidebar navigation for large modules', () => {
+  it('exposes a flat top-tab set for large modules', () => {
     const sections = getSectionNavigation(
       'en',
       contextWith([
@@ -62,14 +62,15 @@ describe('section navigation', () => {
     const hr = sections.find((section) => section.key === 'hr');
     const payroll = sections.find((section) => section.key === 'payroll');
     expect(hr?.selfNavigating).toBeUndefined();
-    expect(hr?.layout).toBe('sidebar');
-    expect(hr?.groups?.map((group) => group.key)).toContain('attendanceLeave');
-    expect(
-      hr?.tabs.find((tab) => tab.href.endsWith('/admin/hr/attendance/corrections'))?.group,
-    ).toBe('attendanceLeave');
+    expect(hr && 'layout' in hr).toBe(false);
+    expect(hr && 'groups' in hr).toBe(false);
+    expect(hr?.tabs.some((tab) => tab.href.endsWith('/admin/hr/attendance/corrections'))).toBe(
+      true,
+    );
     expect(payroll?.selfNavigating).toBeUndefined();
-    expect(payroll?.layout).toBe('sidebar');
-    expect(payroll?.tabs.find((tab) => tab.href.endsWith('?tab=settings'))?.group).toBe('settings');
+    expect(payroll && 'layout' in payroll).toBe(false);
+    expect(payroll && 'groups' in payroll).toBe(false);
+    expect(payroll?.tabs.some((tab) => tab.href.endsWith('?tab=settings'))).toBe(true);
   });
 
   it('selects the most specific active tab for nested and query routes', () => {
@@ -88,6 +89,9 @@ describe('section navigation', () => {
     expect(
       getActiveNavigationTab(hr?.tabs ?? [], '/en/admin/hr/attendance/corrections', null)?.href,
     ).toBe('/en/admin/hr/attendance/corrections');
+    expect(getActiveNavigationTab(documents?.tabs ?? [], '/en/admin/documents', null)?.href).toBe(
+      '/en/admin/documents',
+    );
     expect(
       getActiveNavigationTab(documents?.tabs ?? [], '/en/admin/documents/abc', null)?.href,
     ).toBe('/en/admin/documents/register');

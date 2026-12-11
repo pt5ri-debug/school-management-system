@@ -40,7 +40,7 @@ export default async function LibraryInventoryPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="inventory" />
+      <LibraryHeader dictionary={dictionary} active="inventory" />
       <LibraryPageHeader title={t.inventoryTitle} subtitle={t.inventorySubtitle} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t.labels.total} value={summary.total} />

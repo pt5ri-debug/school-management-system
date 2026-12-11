@@ -49,12 +49,7 @@ export default async function LibraryReservationsPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader
-        locale={locale}
-        dictionary={dictionary}
-        context={context}
-        active="reservations"
-      />
+      <LibraryHeader dictionary={dictionary} active="reservations" />
       <LibraryPageHeader title={t.reservationsTitle} subtitle={t.reservationsSubtitle} />
       <form
         method="get"

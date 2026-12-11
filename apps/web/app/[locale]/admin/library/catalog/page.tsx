@@ -44,7 +44,7 @@ export default async function LibraryCatalogPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="catalog" />
+      <LibraryHeader dictionary={dictionary} active="catalog" />
       <LibraryPageHeader title={t.catalogTitle} subtitle={t.catalogSubtitle} />
       <form
         method="get"

@@ -32,7 +32,7 @@ export default async function LibraryOverduePage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="overdue" />
+      <LibraryHeader dictionary={dictionary} active="overdue" />
       <LibraryPageHeader title={t.overdueTitle} subtitle={t.overdueSubtitle} />
       <form method="get" className="flex items-end gap-2">
         <label className="text-xs font-medium text-slate-600">

@@ -51,7 +51,7 @@ export default async function LibraryLoansPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="loans" />
+      <LibraryHeader dictionary={dictionary} active="loans" />
       <LibraryPageHeader title={t.loansTitle} subtitle={t.loansSubtitle} />
       <form
         method="get"

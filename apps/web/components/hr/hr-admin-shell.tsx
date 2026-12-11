@@ -1,10 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import type { Dictionary } from '@sms/i18n';
 import type { HrPageOptions } from '@/lib/hr/page-options';
-import { HrTabs } from './hr-ui';
 import {
   AssignmentsPanel,
   AttendancePanel,
@@ -53,7 +51,6 @@ export function HrAdminShell({
   dashboard,
 }: HrAdminShellProps) {
   const t = dictionary.admin.hr;
-  const [activeTab, setActiveTab] = useState(initialTab);
   const tabs = [
     { key: 'overview', label: t.nav.overview, allowed: permissions.dashboardView },
     { key: 'settings', label: t.nav.settings, allowed: permissions.settingsManage },
@@ -94,20 +91,11 @@ export function HrAdminShell({
       </div>
     );
   }
-  const active = tabs.some((tab) => tab.key === activeTab)
-    ? activeTab
+  const active = tabs.some((tab) => tab.key === initialTab)
+    ? initialTab
     : (tabs[0]?.key ?? 'overview');
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
-      </div>
-      <HrTabs
-        items={tabs.map(({ key, label }) => ({ key, label }))}
-        active={active}
-        onChange={setActiveTab}
-      />
       {active === 'overview' ? <OverviewPanel {...panelProps} /> : null}
       {active === 'settings' ? <SettingsPanel {...panelProps} /> : null}
       {active === 'employees' ? <EmployeesPanel {...panelProps} /> : null}
@@ -116,7 +104,6 @@ export function HrAdminShell({
       {active === 'assignments' ? <AssignmentsPanel {...panelProps} /> : null}
       {active === 'contracts' ? <ContractsPanel {...panelProps} /> : null}
       {active === 'attendance' ? <AttendancePanel {...panelProps} /> : null}
-      {active === 'corrections' ? <CorrectionsPanel {...panelProps} /> : null}
       {active === 'corrections' ? <CorrectionsPanel {...panelProps} /> : null}
       {active === 'leaves' ? <LeavesPanel {...panelProps} /> : null}
       {active === 'leaveTypes' ? <LeaveTypesPanel {...panelProps} /> : null}

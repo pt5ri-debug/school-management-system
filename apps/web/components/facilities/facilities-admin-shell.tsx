@@ -264,7 +264,7 @@ export function FacilitiesAdminShell({
   dashboard?: Record<string, unknown>;
 }) {
   const t = dictionary.admin.facilities;
-  const [tab, setTab] = useState(initialTab);
+  const tab = initialTab;
   const [branchId, setBranchId] = useState(options.branches[0]?.id ?? '');
   const [data, setData] = useState<Record<string, unknown>>(dashboard ?? {});
   const [rows, setRows] = useState<Row[]>([]);
@@ -391,21 +391,6 @@ export function FacilitiesAdminShell({
   const formValue = (form: FormData, key: string): string => text(form.get(key));
   const nullable = (value: string): string | null => (value ? value : null);
 
-  const tabs: Array<[string, string]> = [
-    ['overview', t.tabs.overview],
-    ['facilities', t.tabs.facilities],
-    ['components', t.tabs.components],
-    ['availability', t.tabs.availability],
-    ['requests', t.tabs.requests],
-    ['workOrders', t.tabs.workOrders],
-    ['preventive', t.tabs.preventive],
-    ['inspections', t.tabs.inspections],
-    ['teams', t.tabs.teams],
-    ['contractors', t.tabs.contractors],
-    ['warranties', t.tabs.warranties],
-    ['reports', t.tabs.reports],
-    ['settings', t.tabs.settings],
-  ];
   const counters = (data.counters as Record<string, unknown> | undefined) ?? {};
 
   const facilityRows = byBranch(options.facilities, branchId);
@@ -421,12 +406,7 @@ export function FacilitiesAdminShell({
   return (
     <section className="space-y-6">
       <div className="rounded-2xl border border-ink/10 bg-white p-5 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          {t.nav.overview}
-        </p>
-        <h2 className="mt-2 text-2xl font-semibold text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink/70">{t.subtitle}</p>
-        <div className="mt-4 flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <Field label={t.common.branch}>
             <select
               className={inputClass}
@@ -448,22 +428,6 @@ export function FacilitiesAdminShell({
           <button type="button" className={secondaryButtonClass} onClick={() => void load()}>
             {t.common.refresh}
           </button>
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {tabs.map(([key, title]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={
-                tab === key
-                  ? 'rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white'
-                  : 'rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-medium text-ink'
-              }
-            >
-              {title}
-            </button>
-          ))}
         </div>
         {message ? <p className="mt-3 text-sm text-emerald-700">{message}</p> : null}
         {error ? <p className="mt-3 text-sm text-rose-700">{error}</p> : null}

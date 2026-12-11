@@ -41,7 +41,7 @@ export default async function LibrarySettingsPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="settings" />
+      <LibraryHeader dictionary={dictionary} active="settings" />
       <LibraryPageHeader title={t.settingsTitle} subtitle={t.settingsSubtitle} />
       <form method="get" className="flex items-end gap-2">
         <label className="text-xs font-medium text-slate-600">

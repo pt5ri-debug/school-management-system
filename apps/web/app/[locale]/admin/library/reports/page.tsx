@@ -48,7 +48,7 @@ export default async function LibraryReportsPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="reports" />
+      <LibraryHeader dictionary={dictionary} active="reports" />
       <LibraryPageHeader title={t.reportsTitle} subtitle={t.reportsSubtitle} />
       <form
         method="get"

@@ -47,7 +47,7 @@ export default async function LibraryCopiesPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="copies" />
+      <LibraryHeader dictionary={dictionary} active="copies" />
       <LibraryPageHeader title={t.copiesTitle} subtitle={t.copiesSubtitle} />
       <form
         method="get"
