@@ -45,6 +45,14 @@ const UI = {
   previewingEn: 'Parsing workbook…',
   confirmAr: 'تأكيد استيراد الصفوف الصالحة',
   confirmEn: 'Import valid rows',
+  confirmIgnoreAr: 'استيراد الصفوف الصالحة وتجاهل الأخطاء',
+  confirmIgnoreEn: 'Import valid rows and ignore errors',
+  readyTitleAr: 'الملف جاهز للاستيراد',
+  readyTitleEn: 'Workbook is ready to import',
+  invalidTitleAr: 'توجد صفوف بها أخطاء',
+  invalidTitleEn: 'Some rows contain errors',
+  noValidRowsAr: 'لا توجد صفوف صالحة للاستيراد. صحّح الأخطاء ثم أعد المعاينة.',
+  noValidRowsEn: 'No valid rows to import. Correct the errors and preview again.',
   confirmingAr: 'جارٍ الاستيراد…',
   confirmingEn: 'Importing…',
   chooseFileAr: 'اختر ملف .xlsx',
@@ -298,6 +306,29 @@ export function StudentImportWorkspace({
   }
 
   const summary = preview?.batch;
+  const hasValidRows = (summary?.validRows ?? 0) > 0;
+  const hasInvalidRows = (summary?.invalidRows ?? 0) > 0;
+  const importActionSummary = summary
+    ? hasValidRows
+      ? locale === 'ar'
+        ? `سيتم استيراد ${summary.validRows} صفًا صالحًا${hasInvalidRows ? ` وتجاهل ${summary.invalidRows} صفًا به أخطاء` : ''}.`
+        : `${summary.validRows} valid row(s) will be imported${hasInvalidRows ? `; ${summary.invalidRows} invalid row(s) will be ignored` : ''}.`
+      : locale === 'ar'
+        ? UI.noValidRowsAr
+        : UI.noValidRowsEn
+    : '';
+  const importButtonLabel =
+    busy === 'confirm'
+      ? locale === 'ar'
+        ? UI.confirmingAr
+        : UI.confirmingEn
+      : hasInvalidRows
+        ? locale === 'ar'
+          ? UI.confirmIgnoreAr
+          : UI.confirmIgnoreEn
+        : locale === 'ar'
+          ? UI.confirmAr
+          : UI.confirmEn;
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-ink/10 bg-card p-5 shadow-sm">
@@ -447,6 +478,45 @@ export function StudentImportWorkspace({
             </p>
           ) : null}
 
+          {summary?.status === 'PREVIEWED' ? (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${
+                hasInvalidRows ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'
+              }`}
+            >
+              <div>
+                <p
+                  className={`font-semibold ${
+                    hasInvalidRows ? 'text-amber-950' : 'text-emerald-950'
+                  }`}
+                >
+                  {hasInvalidRows
+                    ? locale === 'ar'
+                      ? UI.invalidTitleAr
+                      : UI.invalidTitleEn
+                    : locale === 'ar'
+                      ? UI.readyTitleAr
+                      : UI.readyTitleEn}
+                </p>
+                <p
+                  className={`mt-1 text-sm ${
+                    hasInvalidRows ? 'text-amber-900' : 'text-emerald-900'
+                  }`}
+                >
+                  {importActionSummary}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={confirmImport}
+                disabled={busy !== null || !hasValidRows}
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {importButtonLabel}
+              </button>
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-3">
             <input
               type="search"
@@ -473,22 +543,6 @@ export function StudentImportWorkspace({
                 </option>
               ))}
             </select>
-            {summary?.status === 'PREVIEWED' ? (
-              <button
-                type="button"
-                onClick={confirmImport}
-                disabled={busy !== null || (summary.validRows ?? 0) === 0}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {busy === 'confirm'
-                  ? locale === 'ar'
-                    ? UI.confirmingAr
-                    : UI.confirmingEn
-                  : locale === 'ar'
-                    ? UI.confirmAr
-                    : UI.confirmEn}
-              </button>
-            ) : null}
             {summary ? (
               <a
                 href={`/api/v1/admin/students/import/batches/${summary.id}/results`}
