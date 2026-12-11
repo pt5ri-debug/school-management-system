@@ -7,10 +7,25 @@ import { TransportationAdminShell } from '@/components/transportation/transporta
 
 export const dynamic = 'force-dynamic';
 
+const TRANSPORTATION_TABS = [
+  'dashboard',
+  'settings',
+  'fleet',
+  'staff',
+  'routes',
+  'subscriptions',
+  'trips',
+  'incidents',
+  'fees',
+  'reports',
+] as const;
+
 export default async function TransportationAdminPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const auth = await requireTransportationPage(params, [
     TRANSPORTATION_PERMISSIONS.dashboardView,
@@ -33,6 +48,11 @@ export default async function TransportationAdminPage({
     );
   }
   const { locale, context, dictionary, csrfToken } = auth;
+  const query = await searchParams;
+  const requestedTab = typeof query.tab === 'string' ? query.tab : 'dashboard';
+  const initialTab = (TRANSPORTATION_TABS as readonly string[]).includes(requestedTab)
+    ? requestedTab
+    : 'dashboard';
   const dashboardView = hasPermission(context, TRANSPORTATION_PERMISSIONS.dashboardView);
   const [options, dashboard] = await Promise.all([
     getTransportationPageOptions(context),
@@ -56,6 +76,7 @@ export default async function TransportationAdminPage({
       csrfToken={csrfToken ?? ''}
       options={options}
       dashboard={dashboard}
+      initialTab={initialTab}
       permissions={{
         dashboardView,
         settingsManage: hasPermission(context, TRANSPORTATION_PERMISSIONS.settingsManage),

@@ -10,6 +10,7 @@ import {
   settingsEn,
 } from '@sms/i18n';
 import { AdminNav } from '@/components/admin/admin-nav';
+import { SectionWorkspaceNav } from '@/components/admin/section-workspace-nav';
 import { AdminSidebar } from '@/components/dashboard/admin-sidebar';
 import { Breadcrumbs } from '@/components/dashboard/breadcrumbs';
 import { GlobalSearchForm } from '@/components/dashboard/global-search-form';
@@ -31,6 +32,7 @@ import { REPORTING_ADMIN_PERMISSIONS } from '@/lib/reporting/constants';
 import { DOCUMENT_ADMIN_PERMISSIONS } from '@/lib/documents/constants';
 import { MONITORING_ADMIN_PERMISSIONS } from '@/lib/monitoring/constants';
 import { getActiveMaintenanceWindow } from '@/lib/maintenance-mode';
+import { getSectionNavigation } from '@/lib/navigation/section-navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,6 +73,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     unreadNotificationCount(context),
   ]);
   const widgetKeys = accessibleWidgets(context);
+  const sectionNavigation = getSectionNavigation(locale, context);
 
   if (context.user.mustChangePassword) {
     return (
@@ -288,7 +291,15 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             ])}
           />
         </AdminSidebar>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0">
+          <SectionWorkspaceNav
+            locale={locale}
+            sections={sectionNavigation}
+            dashboardLabel={dictionary.dashboard.nav.dashboard}
+            workspaceLabel={dictionary.nav.overview}
+          />
+          {children}
+        </div>
       </div>
     </section>
   );

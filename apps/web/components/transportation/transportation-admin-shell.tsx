@@ -33,11 +33,13 @@ export function TransportationAdminShell({
   options,
   dashboard,
   permissions,
+  initialTab,
 }: {
   locale: 'en' | 'ar';
   dictionary: Dictionary;
   csrfToken: string;
   options: TransportationPageOptions;
+  initialTab?: string;
   dashboard: {
     settings: number;
     vehicles: Record<string, number>;
@@ -74,26 +76,6 @@ export function TransportationAdminShell({
   };
 }) {
   const t = dictionary.admin.transportation;
-  const initialTab: Tab = permissions.dashboardView
-    ? 'dashboard'
-    : permissions.settingsManage
-      ? 'settings'
-      : permissions.vehiclesView
-        ? 'fleet'
-        : permissions.staffView
-          ? 'staff'
-          : permissions.routesView
-            ? 'routes'
-            : permissions.subscriptionsView
-              ? 'subscriptions'
-              : permissions.tripsView
-                ? 'trips'
-                : permissions.incidentsView
-                  ? 'incidents'
-                  : permissions.financeManage
-                    ? 'fees'
-                    : 'reports';
-  const [tab, setTab] = useState<Tab>(initialTab);
   const tabs: Array<{ key: Tab; label: string; visible: boolean }> = [
     { key: 'dashboard', label: t.nav.dashboard, visible: permissions.dashboardView },
     { key: 'settings', label: t.nav.settings, visible: permissions.settingsManage },
@@ -110,6 +92,12 @@ export function TransportationAdminShell({
     { key: 'fees', label: t.nav.fees, visible: permissions.financeManage },
     { key: 'reports', label: t.nav.reports, visible: permissions.reportsView },
   ];
+  const allowedTabs = tabs.filter((item) => item.visible).map((item) => item.key);
+  const fallbackTab: Tab = allowedTabs[0] ?? 'dashboard';
+  const requestedTab = initialTab as Tab | undefined;
+  const [tab, setTab] = useState<Tab>(
+    requestedTab && allowedTabs.includes(requestedTab) ? requestedTab : fallbackTab,
+  );
 
   return (
     <section className="space-y-6">

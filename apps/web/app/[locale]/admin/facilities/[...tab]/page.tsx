@@ -3,6 +3,7 @@ import { FacilitiesPage } from '../facilities-page';
 export const dynamic = 'force-dynamic';
 
 const TAB_MAP: Record<string, string> = {
+  facilities: 'facilities',
   settings: 'settings',
   requests: 'requests',
   'work-orders': 'workOrders',
