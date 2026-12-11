@@ -957,9 +957,12 @@ export async function createStudentRecordInTransaction(
     guardianshipReason?: string | null;
     chronicDiseases?: string | null;
     source?: 'ADMISSION_APPROVAL' | 'DIRECT_REGISTRATION' | 'EXCEL_IMPORT';
+    status?: string;
+    statusReason?: string;
   },
 ) {
   const source = input.source ?? 'ADMISSION_APPROVAL';
+  const status = input.status ?? 'ACTIVE';
   const profile = await tx.personProfile.create({
     data: {
       organizationId: context.user.organizationId,
@@ -998,7 +1001,7 @@ export async function createStudentRecordInTransaction(
       educationalGovernorate: textOrNull(input.educationalGovernorate),
       guardianshipReason: textOrNull(input.guardianshipReason),
       chronicDiseases: textOrNull(input.chronicDiseases),
-      status: 'ACTIVE',
+      status,
       createdBy: context.user.id,
     },
     include: studentInclude(),
@@ -1008,13 +1011,14 @@ export async function createStudentRecordInTransaction(
       organizationId: context.user.organizationId,
       studentId: student.id,
       fromStatus: null,
-      toStatus: 'ACTIVE',
+      toStatus: status,
       reason:
-        source === 'DIRECT_REGISTRATION'
+        input.statusReason ??
+        (source === 'DIRECT_REGISTRATION'
           ? 'Student profile created through direct registration'
           : source === 'EXCEL_IMPORT'
             ? 'Student profile created through Excel registration import'
-            : 'Student profile created through admission approval',
+            : 'Student profile created through admission approval'),
       changedBy: context.user.id,
     },
   });

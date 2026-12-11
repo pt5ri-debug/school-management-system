@@ -21,6 +21,7 @@ interface StudentImportWorkspaceProps {
   branches: Option[];
   academicYears: Option[];
   canViewAcademicYears: boolean;
+  canForceImport: boolean;
   history: StudentImportBatchView[];
 }
 
@@ -53,6 +54,21 @@ const UI = {
   invalidTitleEn: 'Some rows contain errors',
   noValidRowsAr: 'لا توجد صفوف صالحة للاستيراد. صحّح الأخطاء ثم أعد المعاينة.',
   noValidRowsEn: 'No valid rows to import. Correct the errors and preview again.',
+  forceAr: 'استيراد كل الصفوف (قسري)',
+  forceEn: 'Import all rows (force)',
+  forceConfirmAr:
+    'سيتم إنشاء ملفات طلاب غير مكتملة وغير نشطة للصفوف غير الصالحة باستخدام بيانات بديلة. هل تريد المتابعة؟',
+  forceConfirmEn:
+    'Incomplete inactive student profiles will be created for invalid rows using placeholder data. Continue?',
+  forceHintAr:
+    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. لن يتم قيدها في الصفوف، وتبقى الصفوف المكررة متجاهلة.',
+  forceHintEn:
+    'Force import creates incomplete student profiles for invalid rows for later correction. They will not be enrolled, and duplicate rows remain skipped.',
+  forceResultAr: 'تم الاستيراد القسري. راجع الصفوف ذات الحالة «تم استيراده مع أخطاء» لتصحيحها.',
+  forceResultEn:
+    'Force import completed. Review rows marked "Imported with errors" and correct them.',
+  forcedAr: 'استيراد قسري',
+  forcedEn: 'Forced',
   confirmingAr: 'جارٍ الاستيراد…',
   confirmingEn: 'Importing…',
   chooseFileAr: 'اختر ملف .xlsx',
@@ -144,6 +160,7 @@ function statusLabel(status: string, locale: string): string {
     INVALID: ['به أخطاء', 'Invalid'],
     DUPLICATE: ['مكرر', 'Duplicate'],
     IMPORTED: ['تم استيراده', 'Imported'],
+    IMPORTED_WITH_ERRORS: ['تم استيراده مع أخطاء', 'Imported with errors'],
     SKIPPED: ['تم تخطيه', 'Skipped'],
   };
   const pair = labels[status] ?? [status, status];
@@ -155,7 +172,7 @@ function statusClass(status: string): string {
     return 'bg-emerald-50 text-emerald-800';
   }
   if (['FAILED', 'INVALID'].includes(status)) return 'bg-red-50 text-red-800';
-  if (['DUPLICATE', 'SKIPPED', 'PARTIAL'].includes(status)) {
+  if (['DUPLICATE', 'SKIPPED', 'PARTIAL', 'IMPORTED_WITH_ERRORS'].includes(status)) {
     return 'bg-amber-50 text-amber-800';
   }
   return 'bg-sky-50 text-sky-800';
@@ -167,6 +184,7 @@ export function StudentImportWorkspace({
   branches,
   academicYears,
   canViewAcademicYears,
+  canForceImport,
   history,
 }: StudentImportWorkspaceProps) {
   const router = useRouter();
@@ -265,8 +283,11 @@ export function StudentImportWorkspace({
     }
   }
 
-  async function confirmImport(): Promise<void> {
+  async function confirmImport(forceImport = false): Promise<void> {
     if (!preview) return;
+    if (forceImport && !window.confirm(locale === 'ar' ? UI.forceConfirmAr : UI.forceConfirmEn)) {
+      return;
+    }
     setBusy('confirm');
     setError(null);
     setNotice(null);
@@ -277,7 +298,11 @@ export function StudentImportWorkspace({
           'content-type': 'application/json',
           'x-csrf-token': csrfToken ?? '',
         },
-        body: JSON.stringify({ batchId: preview.batch.id, duplicateStrategy: 'SKIP' }),
+        body: JSON.stringify({
+          batchId: preview.batch.id,
+          duplicateStrategy: 'SKIP',
+          forceImport,
+        }),
       });
       const body = (await response.json().catch(() => null)) as {
         batch?: StudentImportBatchView;
@@ -290,7 +315,15 @@ export function StudentImportWorkspace({
         );
       }
       setPreview({ batch: body.batch, rows: body.rows, headerWarnings: [] });
-      setNotice(locale === 'ar' ? UI.resultAr : UI.resultEn);
+      setNotice(
+        forceImport
+          ? locale === 'ar'
+            ? UI.forceResultAr
+            : UI.forceResultEn
+          : locale === 'ar'
+            ? UI.resultAr
+            : UI.resultEn,
+      );
       router.refresh();
     } catch (confirmError) {
       setError(
@@ -453,13 +486,14 @@ export function StudentImportWorkspace({
         </p>
       ) : (
         <section className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               [UI.totalAr, UI.totalEn, summary?.totalRows ?? 0],
               [UI.validAr, UI.validEn, summary?.validRows ?? 0],
               [UI.invalidAr, UI.invalidEn, summary?.invalidRows ?? 0],
               [UI.duplicateAr, UI.duplicateEn, summary?.duplicateRows ?? 0],
               [UI.importedAr, UI.importedEn, summary?.importedRows ?? 0],
+              [UI.forcedAr, UI.forcedEn, summary?.forcedRows ?? 0],
               [UI.failedAr, UI.failedEn, summary?.failedRows ?? 0],
             ].map(([ar, en, value]) => (
               <div key={String(en)} className="rounded-xl border border-ink/10 bg-card p-4">
@@ -505,15 +539,38 @@ export function StudentImportWorkspace({
                 >
                   {importActionSummary}
                 </p>
+                {hasInvalidRows && canForceImport ? (
+                  <p className="mt-1 text-xs text-amber-800">
+                    {locale === 'ar' ? UI.forceHintAr : UI.forceHintEn}
+                  </p>
+                ) : null}
               </div>
-              <button
-                type="button"
-                onClick={confirmImport}
-                disabled={busy !== null || !hasValidRows}
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {importButtonLabel}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => confirmImport(false)}
+                  disabled={busy !== null || !hasValidRows}
+                  className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {importButtonLabel}
+                </button>
+                {hasInvalidRows && canForceImport ? (
+                  <button
+                    type="button"
+                    onClick={() => confirmImport(true)}
+                    disabled={busy !== null}
+                    className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {busy === 'confirm'
+                      ? locale === 'ar'
+                        ? UI.confirmingAr
+                        : UI.confirmingEn
+                      : locale === 'ar'
+                        ? UI.forceAr
+                        : UI.forceEn}
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : null}
 
@@ -537,7 +594,15 @@ export function StudentImportWorkspace({
               className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm"
             >
               <option value="">{locale === 'ar' ? UI.allStatusesAr : UI.allStatusesEn}</option>
-              {['VALID', 'INVALID', 'DUPLICATE', 'IMPORTED', 'SKIPPED', 'FAILED'].map((status) => (
+              {[
+                'VALID',
+                'INVALID',
+                'DUPLICATE',
+                'IMPORTED',
+                'IMPORTED_WITH_ERRORS',
+                'SKIPPED',
+                'FAILED',
+              ].map((status) => (
                 <option key={status} value={status}>
                   {statusLabel(status, locale)}
                 </option>
@@ -663,6 +728,9 @@ export function StudentImportWorkspace({
                   {locale === 'ar' ? UI.importedAr : UI.importedEn}
                 </th>
                 <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.forcedAr : UI.forcedEn}
+                </th>
+                <th className="px-3 py-2 text-start">
                   {locale === 'ar' ? UI.failedAr : UI.failedEn}
                 </th>
                 <th className="px-3 py-2 text-start">
@@ -688,6 +756,7 @@ export function StudentImportWorkspace({
                   </td>
                   <td className="px-3 py-2">{batch.totalRows}</td>
                   <td className="px-3 py-2">{batch.importedRows}</td>
+                  <td className="px-3 py-2">{batch.forcedRows}</td>
                   <td className="px-3 py-2">{batch.failedRows}</td>
                   <td className="px-3 py-2">
                     <a
@@ -701,7 +770,7 @@ export function StudentImportWorkspace({
               ))}
               {history.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-ink/55">
+                  <td colSpan={7} className="px-3 py-6 text-center text-ink/55">
                     {locale === 'ar' ? UI.noHistoryAr : UI.noHistoryEn}
                   </td>
                 </tr>

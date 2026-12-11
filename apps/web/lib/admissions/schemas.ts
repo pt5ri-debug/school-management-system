@@ -369,5 +369,6 @@ export const confirmStudentImportSchema = z
   .object({
     batchId: z.string().uuid(),
     duplicateStrategy: z.enum(['SKIP', 'FAIL']).optional(),
+    forceImport: z.boolean().optional(),
   })
   .strict();
