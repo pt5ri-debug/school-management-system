@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: repositoryRoot },
   reactStrictMode: true,
   poweredByHeader: false,
-  serverExternalPackages: ['better-sqlite3', '@prisma/adapter-better-sqlite3'],
+  serverExternalPackages: ['better-sqlite3', '@prisma/adapter-better-sqlite3', 'exceljs'],
   transpilePackages: ['@sms/shared', '@sms/i18n', '@sms/validation'],
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
