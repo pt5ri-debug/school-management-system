@@ -8,6 +8,7 @@ export const settingsEn = {
   tabs: {
     dashboard: 'Dashboard',
     organization: 'Organization',
+    branding: 'Branding',
     branches: 'Branches',
     localization: 'Languages',
     translations: 'Translations',
@@ -102,7 +103,48 @@ export const settingsEn = {
     logo: 'Organization logo',
     uploadLogo: 'Upload logo',
     removeLogo: 'Remove logo',
-    logoHelp: 'PNG or JPEG, up to 2 MB. Stored outside the public web root.',
+    logoHelp:
+      'PNG, JPEG, or WebP up to the configured logo limit. Stored outside the public web root.',
+  },
+  branding: {
+    title: 'Institution branding',
+    subtitle:
+      'Configure the institution name, short name, slogan, and logo used across the homepage and application header.',
+    currentLogo: 'Current institution logo',
+    logoHelp:
+      'PNG, JPEG, or WebP; at least 16 × 16 and at most 4096 × 4096 pixels. The file is stored outside the public web root and served through a controlled public branding route.',
+    chooseLogo: 'Choose a logo file',
+    uploadLogo: 'Upload logo',
+    removeLogo: 'Remove logo',
+    removeConfirm: 'Remove the institution logo and restore the default placeholder?',
+    previewHint: 'Preview only. Select Upload logo to save this image.',
+    logoRequired: 'Choose a logo file before uploading.',
+    logoSaved: 'Institution logo saved.',
+    logoRemoved: 'Institution logo removed. The default placeholder is active.',
+    logoFallback: 'Educational Institution',
+    namesTitle: 'Institution name and identity',
+    namesSubtitle:
+      'The homepage and application header use the name and slogan for the selected language.',
+    nameEn: 'Institution name (English)',
+    nameAr: 'Institution name (Arabic)',
+    shortNameEn: 'Short name (English)',
+    shortNameAr: 'Short name (Arabic)',
+    sloganEn: 'Slogan (English)',
+    sloganAr: 'Slogan (Arabic)',
+    languageHint:
+      'Arabic and English names are required. Short names and slogans are optional; empty values fall back to a neutral default.',
+    themeTitle: 'Additional branding',
+    themeSubtitle: 'Optional interface theme and login message shown to users.',
+    theme: 'Interface theme',
+    loginMessageEn: 'Login message (English)',
+    loginMessageAr: 'Login message (Arabic)',
+    saveHint:
+      'Changes are saved to the current organization and recorded in the configuration history.',
+    saved: 'Institution branding saved.',
+    localeNoteAr:
+      'تُطبق الهوية على المؤسسة الحالية فقط. لا يمكن لمؤسسة أو فرع تعديل هوية مؤسسة أخرى.',
+    localeNoteEn:
+      'Branding applies only to the current organization. One organization or branch cannot overwrite another organization’s branding.',
   },
   branches: {
     title: 'Branch settings',
@@ -407,6 +449,7 @@ export const settingsAr: typeof settingsEn = {
   tabs: {
     dashboard: 'لوحة المعلومات',
     organization: 'المؤسسة',
+    branding: 'الهوية البصرية',
     branches: 'الفروع',
     localization: 'اللغات',
     translations: 'الترجمات',
@@ -500,7 +543,45 @@ export const settingsAr: typeof settingsEn = {
     logo: 'شعار المؤسسة',
     uploadLogo: 'رفع الشعار',
     removeLogo: 'إزالة الشعار',
-    logoHelp: 'PNG أو JPEG بحد أقصى 2 ميجابايت. يُخزَّن خارج جذر الويب العام.',
+    logoHelp: 'PNG أو JPEG أو WebP ضمن حد الشعار المُعدّ. يُخزَّن خارج جذر الويب العام.',
+  },
+  branding: {
+    title: 'الهوية البصرية للمؤسسة',
+    subtitle:
+      'تكوين اسم المؤسسة والاسم المختصر والشعار والعلامة المستخدمة في الصفحة الرئيسية وترويسة التطبيق.',
+    currentLogo: 'شعار المؤسسة الحالي',
+    logoHelp:
+      'PNG أو JPEG أو WebP؛ بحد أدنى 16 × 16 وبحد أقصى 4096 × 4096 بكسل. يُخزَّن الملف خارج جذر الويب العام ويُقدَّم عبر مسار هوية عام محكوم.',
+    chooseLogo: 'اختيار ملف الشعار',
+    uploadLogo: 'رفع الشعار',
+    removeLogo: 'إزالة الشعار',
+    removeConfirm: 'هل تريد إزالة شعار المؤسسة واستعادة الشعار الافتراضي؟',
+    previewHint: 'هذه معاينة فقط. اختر «رفع الشعار» لحفظ الصورة.',
+    logoRequired: 'اختر ملف الشعار قبل الرفع.',
+    logoSaved: 'تم حفظ شعار المؤسسة.',
+    logoRemoved: 'تمت إزالة شعار المؤسسة. الشعار الافتراضي مفعّل الآن.',
+    logoFallback: 'المؤسسة التعليمية',
+    namesTitle: 'اسم المؤسسة وهوية النص',
+    namesSubtitle: 'تستخدم الصفحة الرئيسية وترويسة التطبيق الاسم والشعار الخاصين باللغة المختارة.',
+    nameEn: 'اسم المؤسسة بالإنجليزية',
+    nameAr: 'اسم المؤسسة بالعربية',
+    shortNameEn: 'الاسم المختصر بالإنجليزية',
+    shortNameAr: 'الاسم المختصر بالعربية',
+    sloganEn: 'شعار المؤسسة بالإنجليزية',
+    sloganAr: 'شعار المؤسسة بالعربية',
+    languageHint:
+      'الاسمان العربي والإنجليزي مطلوبان. الاسم المختصر والشعار اختياريان، وتُستخدم قيمة افتراضية محايدة عند تركهما فارغين.',
+    themeTitle: 'إعدادات هوية إضافية',
+    themeSubtitle: 'المظهر الاختياري للواجهة ورسالة تسجيل الدخول المعروضة للمستخدمين.',
+    theme: 'مظهر الواجهة',
+    loginMessageEn: 'رسالة تسجيل الدخول بالإنجليزية',
+    loginMessageAr: 'رسالة تسجيل الدخول بالعربية',
+    saveHint: 'تُحفظ التغييرات للمؤسسة الحالية وتُسجَّل في سجل تغييرات الإعدادات.',
+    saved: 'تم حفظ الهوية البصرية للمؤسسة.',
+    localeNoteAr:
+      'تُطبق الهوية على المؤسسة الحالية فقط. لا يمكن لمؤسسة أو فرع تعديل هوية مؤسسة أخرى.',
+    localeNoteEn:
+      'Branding applies only to the current organization. One organization or branch cannot overwrite another organization’s branding.',
   },
   branches: {
     title: 'إعدادات الفروع',

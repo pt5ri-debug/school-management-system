@@ -49,6 +49,10 @@ model Organization {
   slug                 String  @unique
   nameEn               String  @map("name_en")
   nameAr               String  @map("name_ar")
+  shortNameEn          String? @map("short_name_en")
+  shortNameAr          String? @map("short_name_ar")
+  sloganEn             String? @map("slogan_en")
+  sloganAr             String? @map("slogan_ar")
   defaultLocale        String  @default("ar") @map("default_locale")
   timeZone             String  @default("UTC") @map("time_zone")
   baseCurrencyCode     String  @map("base_currency_code")

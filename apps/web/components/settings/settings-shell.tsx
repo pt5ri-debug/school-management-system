@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { DashboardTab } from './settings-dashboard';
 import { OrganizationTab, PrintingTab } from './settings-organization';
+import { BrandingTab } from './settings-branding';
 import { BranchesTab } from './settings-branches';
 import { LocalizationTab, RegionalTab, TranslationsTab } from './settings-localization';
 import { CurrencyTab, NumberingTab, ReferenceTab } from './settings-operations';
@@ -19,6 +20,7 @@ import type { SettingsLabels } from './settings-common';
 type Tab =
   | 'dashboard'
   | 'organization'
+  | 'branding'
   | 'branches'
   | 'localization'
   | 'translations'
@@ -37,6 +39,7 @@ type Tab =
 const TABS: Tab[] = [
   'dashboard',
   'organization',
+  'branding',
   'branches',
   'localization',
   'translations',
@@ -89,6 +92,9 @@ export function SettingsShell({
       </header>
       {tab === 'dashboard' ? <DashboardTab labels={labels} /> : null}
       {tab === 'organization' ? <OrganizationTab labels={labels} csrfToken={csrfToken} /> : null}
+      {tab === 'branding' ? (
+        <BrandingTab labels={labels} csrfToken={csrfToken} locale={locale} />
+      ) : null}
       {tab === 'branches' ? <BranchesTab labels={labels} csrfToken={csrfToken} /> : null}
       {tab === 'localization' ? <LocalizationTab labels={labels} csrfToken={csrfToken} /> : null}
       {tab === 'translations' ? <TranslationsTab labels={labels} csrfToken={csrfToken} /> : null}

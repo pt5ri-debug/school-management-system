@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { getDictionary, getDirection, isLocale, LOCALES } from '@sms/i18n';
 import { SiteFooter } from '@/components/site-footer';
+import { getRequestBranding } from '@/lib/branding/branding';
 import { SiteHeader } from '@/components/site-header';
 import '../globals.css';
 
@@ -27,12 +28,15 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   }
 
   const dictionary = getDictionary(locale);
+  const branding = await getRequestBranding();
+  const institutionName =
+    (locale === 'ar' ? branding.nameAr : branding.nameEn) || dictionary.common.institutionFallback;
   return {
     title: {
-      default: dictionary.common.appName,
-      template: `%s · ${dictionary.common.appName}`,
+      default: institutionName,
+      template: `%s · ${institutionName}`,
     },
-    description: dictionary.home.description,
+    description: dictionary.home.hero.description,
     alternates: {
       languages: {
         ar: '/ar',
@@ -55,14 +59,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   const dictionary = getDictionary(locale);
+  const branding = await getRequestBranding();
 
   return (
     <html lang={locale} dir={getDirection(locale)}>
       <body className="min-h-screen bg-sand text-ink antialiased">
         <div className="flex min-h-screen flex-col">
-          <SiteHeader locale={locale} dictionary={dictionary} />
+          <SiteHeader locale={locale} dictionary={dictionary} branding={branding} />
           <main className="flex-1">{children}</main>
-          <SiteFooter dictionary={dictionary} />
+          <SiteFooter dictionary={dictionary} locale={locale} branding={branding} />
         </div>
       </body>
     </html>

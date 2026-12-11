@@ -14,6 +14,7 @@ import {
   loginUser,
   type TestDatabase,
 } from '../security/helpers';
+import { pngFile } from './image-fixtures';
 
 let database: TestDatabase;
 let prisma: PrismaClient;
@@ -484,14 +485,14 @@ describe('branding and confidential access', () => {
   it('stores logos outside the public web root and restricts access', async () => {
     const { getLogoFile, uploadLogo } = await import('@/lib/settings/organization');
     const form = new FormData();
-    form.set('file', new File(['\u0089PNG\r\n'], 'logo.png', { type: 'image/png' }));
+    form.set('file', pngFile('logo.png'));
     await uploadLogo(adminContext, form, 'organization', null);
     const file = await getLogoFile(adminContext, 'organization', null);
     expect(file.mimeType).toBe('image/png');
     expect(file.sizeBytes).toBeGreaterThan(0);
     expect(file.bytes.length).toBeGreaterThan(0);
     const branchForm = new FormData();
-    branchForm.set('file', new File(['\u0089PNG\r\n'], 'branch-logo.png', { type: 'image/png' }));
+    branchForm.set('file', pngFile('branch-logo.png'));
     await uploadLogo(adminContext, branchForm, 'branch', branchBId);
     await expect(getLogoFile(branchContext, 'branch', branchBId)).rejects.toMatchObject({
       status: 403,
