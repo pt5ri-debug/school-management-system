@@ -9,6 +9,7 @@ import { communicationsEn } from './communications';
 import { reportingEn } from './reporting';
 import { documentsEn } from './documents';
 import { dashboardEn } from './dashboard';
+import { navigationEn } from './navigation';
 
 export const en = {
   meta: {
@@ -1496,6 +1497,7 @@ export const en = {
     },
   },
   dashboard: dashboardEn,
+  navigation: navigationEn,
   home: landingEn,
 };
 
