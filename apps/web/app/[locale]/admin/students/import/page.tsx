@@ -3,6 +3,7 @@ import { getDictionary, isLocale } from '@sms/i18n';
 import { StudentImportWorkspace } from '@/components/admissions/student-import-workspace';
 import { listAcademicYears, listBranches } from '@/lib/academic/service';
 import { listStudentImportBatches } from '@/lib/admissions/import';
+import { buildImportAcademicYearOptions } from '@/lib/admissions/import-options';
 import { hasPermission } from '@/lib/security/authorization';
 import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
 
@@ -35,10 +36,9 @@ export default async function StudentImportPage({ params }: PageProps) {
           label: locale === 'ar' ? branch.nameAr : branch.nameEn,
         }))
     : [];
-  const academicYears = hasPermission(context, 'academic.year.view')
-    ? (await listAcademicYears(context))
-        .filter((year) => year.isActive)
-        .map((year) => ({ value: year.id, label: year.name }))
+  const canViewAcademicYears = hasPermission(context, 'academic.year.view');
+  const academicYears = canViewAcademicYears
+    ? buildImportAcademicYearOptions(await listAcademicYears(context), locale)
     : [];
   const history = await listStudentImportBatches(context, { pageSize: 10 });
   return (
@@ -56,6 +56,7 @@ export default async function StudentImportPage({ params }: PageProps) {
         csrfToken={await getServerCsrfToken()}
         branches={branches}
         academicYears={academicYears}
+        canViewAcademicYears={canViewAcademicYears}
         history={history.items}
       />
     </div>
