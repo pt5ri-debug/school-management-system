@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type {
   StudentImportBatchView,
@@ -11,6 +12,7 @@ import type {
 interface Option {
   value: string;
   label: string;
+  disabled?: boolean;
 }
 
 interface StudentImportWorkspaceProps {
@@ -18,6 +20,7 @@ interface StudentImportWorkspaceProps {
   csrfToken: string | null;
   branches: Option[];
   academicYears: Option[];
+  canViewAcademicYears: boolean;
   history: StudentImportBatchView[];
 }
 
@@ -50,6 +53,16 @@ const UI = {
   selectBranchEn: 'Select a branch',
   selectYearAr: 'اختر السنة الدراسية',
   selectYearEn: 'Select an academic year',
+  yearPermissionAr:
+    'ليس لديك صلاحية عرض السنوات الدراسية. اطلب من مدير النظام منحك صلاحية عرض السنوات الدراسية.',
+  yearPermissionEn:
+    'You do not have permission to view academic years. Ask an administrator to grant academic year view access.',
+  noYearsAr: 'لا توجد سنوات دراسية. أنشئ سنة دراسية أولًا.',
+  noYearsEn: 'No academic years exist. Create an academic year first.',
+  noActiveYearAr: 'لا توجد سنة دراسية مفعّلة. فعّل سنة دراسية قبل الاستيراد.',
+  noActiveYearEn: 'No academic year is active. Activate one before importing.',
+  manageYearsAr: 'إدارة السنوات الدراسية',
+  manageYearsEn: 'Manage academic years',
   totalAr: 'إجمالي الصفوف',
   totalEn: 'Total rows',
   validAr: 'صالح',
@@ -145,12 +158,15 @@ export function StudentImportWorkspace({
   csrfToken,
   branches,
   academicYears,
+  canViewAcademicYears,
   history,
 }: StudentImportWorkspaceProps) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [branchId, setBranchId] = useState(branches[0]?.value ?? '');
-  const [academicYearId, setAcademicYearId] = useState(academicYears[0]?.value ?? '');
+  const [academicYearId, setAcademicYearId] = useState(
+    academicYears.find((year) => !year.disabled)?.value ?? '',
+  );
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<StudentImportPreview | null>(null);
   const [busy, setBusy] = useState<'preview' | 'confirm' | null>(null);
@@ -180,6 +196,20 @@ export function StudentImportWorkspace({
     });
   }, [preview, search, statusFilter]);
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const hasActiveAcademicYear = academicYears.some((year) => !year.disabled);
+  const yearNotice = !canViewAcademicYears
+    ? locale === 'ar'
+      ? UI.yearPermissionAr
+      : UI.yearPermissionEn
+    : academicYears.length === 0
+      ? locale === 'ar'
+        ? UI.noYearsAr
+        : UI.noYearsEn
+      : !hasActiveAcademicYear
+        ? locale === 'ar'
+          ? UI.noActiveYearAr
+          : UI.noActiveYearEn
+        : null;
   const visibleRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
 
   async function previewFile(): Promise<void> {
@@ -318,7 +348,7 @@ export function StudentImportWorkspace({
             >
               <option value="">{locale === 'ar' ? UI.selectYearAr : UI.selectYearEn}</option>
               {academicYears.map((year) => (
-                <option key={year.value} value={year.value}>
+                <option key={year.value} value={year.value} disabled={year.disabled}>
                   {year.label}
                 </option>
               ))}
@@ -357,6 +387,19 @@ export function StudentImportWorkspace({
             </button>
           </div>
         </div>
+        {yearNotice ? (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            {yearNotice}
+            {canViewAcademicYears ? (
+              <Link
+                href={`/${locale}/admin/academic-years`}
+                className="ms-2 font-semibold underline"
+              >
+                {locale === 'ar' ? UI.manageYearsAr : UI.manageYearsEn}
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
       </section>
 
       {error ? (
