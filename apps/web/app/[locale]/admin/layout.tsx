@@ -297,8 +297,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             sections={sectionNavigation}
             dashboardLabel={dictionary.dashboard.nav.dashboard}
             workspaceLabel={dictionary.nav.overview}
-          />
-          {children}
+          >
+            {children}
+          </SectionWorkspaceNav>
         </div>
       </div>
     </section>

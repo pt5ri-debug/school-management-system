@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { AuthContext } from '@/lib/security/session';
 import {
   findSectionForPath,
+  getActiveNavigationTab,
   isNavigationTabActive,
 } from '@/lib/navigation/section-navigation-match';
 import { getSectionNavigation } from '@/lib/navigation/section-navigation';
@@ -47,13 +48,65 @@ describe('section navigation', () => {
     ]);
   });
 
-  it('marks modules that already own their tab bar as self-navigating', () => {
+  it('exposes grouped sidebar navigation for large modules', () => {
     const sections = getSectionNavigation(
       'en',
-      contextWith(['hr.dashboard.view', 'payroll.dashboard.view']),
+      contextWith([
+        'hr.dashboard.view',
+        'hr.employee.view',
+        'hr.attendance.view',
+        'payroll.dashboard.view',
+        'payroll.settings.manage',
+      ]),
     );
-    expect(sections.find((section) => section.key === 'hr')?.selfNavigating).toBe(true);
-    expect(sections.find((section) => section.key === 'payroll')?.selfNavigating).toBe(true);
+    const hr = sections.find((section) => section.key === 'hr');
+    const payroll = sections.find((section) => section.key === 'payroll');
+    expect(hr?.selfNavigating).toBeUndefined();
+    expect(hr?.layout).toBe('sidebar');
+    expect(hr?.groups?.map((group) => group.key)).toContain('attendanceLeave');
+    expect(
+      hr?.tabs.find((tab) => tab.href.endsWith('/admin/hr/attendance/corrections'))?.group,
+    ).toBe('attendanceLeave');
+    expect(payroll?.selfNavigating).toBeUndefined();
+    expect(payroll?.layout).toBe('sidebar');
+    expect(payroll?.tabs.find((tab) => tab.href.endsWith('?tab=settings'))?.group).toBe('settings');
+  });
+
+  it('selects the most specific active tab for nested and query routes', () => {
+    const sections = getSectionNavigation(
+      'en',
+      contextWith([
+        'hr.attendance.view',
+        'documents.document.view',
+        'payroll.dashboard.view',
+        'payroll.settings.manage',
+      ]),
+    );
+    const hr = sections.find((section) => section.key === 'hr');
+    const documents = sections.find((section) => section.key === 'documents');
+    const payroll = sections.find((section) => section.key === 'payroll');
+    expect(
+      getActiveNavigationTab(hr?.tabs ?? [], '/en/admin/hr/attendance/corrections', null)?.href,
+    ).toBe('/en/admin/hr/attendance/corrections');
+    expect(
+      getActiveNavigationTab(documents?.tabs ?? [], '/en/admin/documents/abc', null)?.href,
+    ).toBe('/en/admin/documents/register');
+    expect(getActiveNavigationTab(payroll?.tabs ?? [], '/en/admin/payroll', 'settings')?.href).toBe(
+      '/en/admin/payroll?tab=settings',
+    );
+  });
+
+  it('filters reporting and document tabs by their specific permissions', () => {
+    const sections = getSectionNavigation(
+      'en',
+      contextWith(['reporting.audit.view', 'documents.audit.view']),
+    );
+    expect(
+      sections.find((section) => section.key === 'reporting')?.tabs.map((tab) => tab.href),
+    ).toEqual(['/en/admin/reporting/audit']);
+    expect(
+      sections.find((section) => section.key === 'documents')?.tabs.map((tab) => tab.href),
+    ).toEqual(['/en/admin/documents/audit']);
   });
 
   it('matches the longest section prefix', () => {

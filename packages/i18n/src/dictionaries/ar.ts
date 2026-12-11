@@ -10,6 +10,7 @@ import { communicationsAr } from './communications';
 import { reportingAr } from './reporting';
 import { documentsAr } from './documents';
 import { dashboardAr } from './dashboard';
+import { navigationAr } from './navigation';
 
 export const ar: Dictionary = {
   meta: {
@@ -1474,5 +1475,6 @@ export const ar: Dictionary = {
     },
   },
   dashboard: dashboardAr,
+  navigation: navigationAr,
   home: landingAr,
 };
