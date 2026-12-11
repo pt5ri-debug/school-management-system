@@ -6,7 +6,25 @@ import { PayrollAdminShell } from '@/components/payroll/payroll-admin-shell';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+const PAYROLL_TABS = [
+  'overview',
+  'settings',
+  'structures',
+  'salaries',
+  'periods',
+  'adjustments',
+  'payslips',
+  'payments',
+  'reports',
+] as const;
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const auth = await requirePayrollPage(params, PAYROLL_ADMIN_PERMISSIONS);
   if (!auth.allowed) {
     return (
@@ -16,6 +34,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     );
   }
   const { locale, context, dictionary, csrfToken } = auth;
+  const query = await searchParams;
+  const requestedTab = typeof query.tab === 'string' ? query.tab : 'overview';
+  const initialTab = (PAYROLL_TABS as readonly string[]).includes(requestedTab)
+    ? requestedTab
+    : 'overview';
   const permissions = {
     dashboardView: hasPermission(context, PAYROLL_PERMISSIONS.dashboardView),
     settingsManage: hasPermission(context, PAYROLL_PERMISSIONS.settingsManage),
@@ -47,7 +70,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       options={options}
       csrfToken={csrfToken ?? ''}
       permissions={permissions}
-      initialTab="overview"
+      initialTab={initialTab}
       dashboard={dashboard as unknown as Record<string, unknown> | undefined}
     />
   );
