@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 
+const migrationRoot = fileURLToPath(new URL('../../prisma/migrations', import.meta.url));
+
 export function migrationDirectories(): string[] {
-  const migrationRoot = path.join(process.cwd(), 'prisma', 'migrations');
   return fs
     .readdirSync(migrationRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -12,7 +14,6 @@ export function migrationDirectories(): string[] {
 }
 
 export function applyAllMigrations(databasePath: string): void {
-  const migrationRoot = path.join(process.cwd(), 'prisma', 'migrations');
   const db = new Database(databasePath);
   db.pragma('foreign_keys = ON');
   try {
