@@ -115,6 +115,7 @@ model Organization {
   documentCategories                    AdmissionDocumentCategory[]
   students                              Student[]
   guardians                             Guardian[]
+  studentImportBatches                  StudentImportBatch[]
   admissionApplications                 AdmissionApplication[]
   admissionDecisions                    AdmissionDecision[]
   admissionEvents                       AdmissionApplicationEvent[]
@@ -406,6 +407,7 @@ model Organization {
   financeBudgetLines            FinanceBudgetLine[]
   financeBudgetTransfers        FinanceBudgetTransfer[]
   financeBudgetEvents           FinanceBudgetEvent[]
+  studentImportRows             StudentImportRow[]
 
   @@index([baseCurrencyCode])
   @@map("organizations")
@@ -467,6 +469,7 @@ model Branch {
   profiles                              PersonProfile[]
   students                              Student[]
   guardians                             Guardian[]
+  studentImportBatches                  StudentImportBatch[]
   admissionApplications                 AdmissionApplication[]
   admissionDocuments                    AdmissionApplicationDocument[]
   studentEnrollments                    StudentEnrollment[]
@@ -697,6 +700,7 @@ model AcademicYear {
   calendarEvents              AcademicCalendarEvent[]
   admissionApplications       AdmissionApplication[]
   studentEnrollments          StudentEnrollment[]
+  studentImportBatches        StudentImportBatch[]
   attendanceRegisters         AttendanceRegister[]
   attendanceRecords           AttendanceRecord[]
   exams                       Exam[]
@@ -1018,6 +1022,7 @@ model User {
   admissionApplicationsDecided    AdmissionApplication[]         @relation("AdmissionApplicationDecidedBy")
   studentsCreated                 Student[]                      @relation("StudentCreatedBy")
   guardiansCreated                Guardian[]                     @relation("GuardianCreatedBy")
+  studentImportBatchesUploaded    StudentImportBatch[]           @relation("StudentImportUploadedBy")
   admissionDocumentsUploaded      AdmissionApplicationDocument[] @relation("AdmissionDocumentUploadedBy")
   admissionDocumentsReviewed      AdmissionApplicationDocument[] @relation("AdmissionDocumentReviewedBy")
   admissionDecisions              AdmissionDecision[]            @relation("AdmissionDecisionBy")
@@ -1719,22 +1724,36 @@ model AdmissionDocumentCategory {
 /// Permanent student business record. Names live in PersonProfile; this row owns academic and
 /// admission identifiers. A student is created only by an authorized approval/registration flow.
 model Student {
-  id                String   @id @default(uuid())
-  organizationId    String   @map("organization_id")
-  branchId          String   @map("branch_id")
-  personProfileId   String   @unique @map("person_profile_id")
-  studentNumber     String   @map("student_number")
-  dateOfBirth       DateTime @map("date_of_birth")
-  placeOfBirth      String?  @map("place_of_birth")
-  gender            String
-  nationality       String?
-  address           String?
-  phone             String?
-  email             String?
-  previousSchool    String?  @map("previous_school")
-  status            String   @default("ACTIVE")
-  photoAttachmentId String?  @map("photo_attachment_id")
-  createdBy         String   @map("created_by")
+  id                     String    @id @default(uuid())
+  organizationId         String    @map("organization_id")
+  branchId               String    @map("branch_id")
+  personProfileId        String    @unique @map("person_profile_id")
+  studentNumber          String    @map("student_number")
+  dateOfBirth            DateTime  @map("date_of_birth")
+  placeOfBirth           String?   @map("place_of_birth")
+  gender                 String
+  nationality            String?
+  address                String?
+  phone                  String?
+  email                  String?
+  previousSchool         String?   @map("previous_school")
+  schoolStudentCode      String?   @map("school_student_code")
+  nationalId             String?   @map("national_id")
+  studentCode            String?   @map("student_code")
+  registrationNumber     String?   @map("registration_number")
+  nonEgyptianBirthDate   DateTime? @map("non_egyptian_birth_date")
+  originalNationality    String?   @map("original_nationality")
+  countryComingFrom      String?   @map("country_coming_from")
+  otherNationality       String?   @map("other_nationality")
+  religion               String?
+  registrationType       String?   @map("registration_type")
+  inclusionStatus        String?   @map("inclusion_status")
+  educationalGovernorate String?   @map("educational_governorate")
+  guardianshipReason     String?   @map("guardianship_reason")
+  chronicDiseases        String?   @map("chronic_diseases")
+  status                 String    @default("ACTIVE")
+  photoAttachmentId      String?   @map("photo_attachment_id")
+  createdBy              String    @map("created_by")
 
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch                      Branch                       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -1766,6 +1785,8 @@ model Student {
   transportationTripStudents  TransportationTripStudent[]
   transportationIncidents     TransportationIncident[]
   communicationRequests       CommunicationRequest[]
+  importRows                  StudentImportRow[]           @relation("StudentImportRows")
+  importDuplicates            StudentImportRow[]           @relation("StudentImportDuplicates")
 
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
@@ -1773,9 +1794,17 @@ model Student {
 
   @@unique([organizationId, studentNumber])
   @@unique([organizationId, personProfileId])
+  @@unique([organizationId, nationalId])
+  @@unique([organizationId, schoolStudentCode])
+  @@unique([organizationId, studentCode])
+  @@unique([organizationId, registrationNumber])
   @@unique([organizationId, id])
   @@index([organizationId, branchId, status])
   @@index([organizationId, studentNumber])
+  @@index([organizationId, nationalId])
+  @@index([organizationId, schoolStudentCode])
+  @@index([organizationId, studentCode])
+  @@index([organizationId, registrationNumber])
   @@map("students")
 }
 
@@ -1786,6 +1815,8 @@ model Guardian {
   branchId        String? @map("branch_id")
   personProfileId String  @unique @map("person_profile_id")
   guardianNumber  String  @map("guardian_number")
+  nationalId      String? @map("national_id")
+  qualification   String?
   phone           String?
   email           String?
   address         String?
@@ -1806,6 +1837,7 @@ model Guardian {
   @@unique([organizationId, id])
   @@index([organizationId, branchId, isActive])
   @@index([organizationId, phone])
+  @@index([organizationId, nationalId])
   @@map("guardians")
 }
 
@@ -1972,20 +2004,26 @@ model StudentStatusHistory {
 
 /// Annual academic enrollment. Only one enrollment per student may be ACTIVE at a time.
 model StudentEnrollment {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  branchId       String   @map("branch_id")
-  studentId      String   @map("student_id")
-  applicationId  String?  @map("application_id")
-  academicYearId String   @map("academic_year_id")
-  stageId        String   @map("stage_id")
-  gradeId        String   @map("grade_id")
-  sectionId      String   @map("section_id")
-  enrollmentDate DateTime @map("enrollment_date")
-  enrollmentType String   @map("enrollment_type")
-  status         String   @default("ACTIVE")
-  notes          String?
-  createdBy      String   @map("created_by")
+  id                         String   @id @default(uuid())
+  organizationId             String   @map("organization_id")
+  branchId                   String   @map("branch_id")
+  studentId                  String   @map("student_id")
+  applicationId              String?  @map("application_id")
+  academicYearId             String   @map("academic_year_id")
+  stageId                    String   @map("stage_id")
+  gradeId                    String   @map("grade_id")
+  sectionId                  String   @map("section_id")
+  enrollmentDate             DateTime @map("enrollment_date")
+  enrollmentType             String   @map("enrollment_type")
+  enrollmentRegistrationType String?  @map("enrollment_registration_type")
+  enrollmentNote             String?  @map("enrollment_note")
+  foreignLanguage            String?  @map("foreign_language")
+  secondLanguage             String?  @map("second_language")
+  exemptions                 String?
+  specialization             String?
+  status                     String   @default("ACTIVE")
+  notes                      String?
+  createdBy                  String   @map("created_by")
 
   organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch             Branch                @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -2013,6 +2051,70 @@ model StudentEnrollment {
   @@index([organizationId, branchId, academicYearId, status])
   @@index([organizationId, sectionId, status])
   @@map("student_enrollments")
+}
+
+/// One previewed or committed Excel registration import. The uploaded file is parsed in memory;
+/// only validated row metadata is retained for history, audit, and downloadable reports.
+model StudentImportBatch {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  academicYearId String    @map("academic_year_id")
+  fileName       String    @map("file_name")
+  status         String    @default("PREVIEWED")
+  totalRows      Int       @default(0) @map("total_rows")
+  validRows      Int       @default(0) @map("valid_rows")
+  invalidRows    Int       @default(0) @map("invalid_rows")
+  duplicateRows  Int       @default(0) @map("duplicate_rows")
+  importedRows   Int       @default(0) @map("imported_rows")
+  skippedRows    Int       @default(0) @map("skipped_rows")
+  failedRows     Int       @default(0) @map("failed_rows")
+  uploadedBy     String    @map("uploaded_by")
+  completedAt    DateTime? @map("completed_at")
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  academicYear   AcademicYear       @relation(fields: [organizationId, academicYearId], references: [organizationId, id], onDelete: Restrict)
+  uploadedByUser User               @relation("StudentImportUploadedBy", fields: [organizationId, uploadedBy], references: [organizationId, id], onDelete: Restrict)
+  rows           StudentImportRow[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
+  @@index([organizationId, branchId, academicYearId])
+  @@map("student_import_batches")
+}
+
+/// Per-row result for an Excel registration import. Raw row values are retained only for the
+/// authorized result report and are never written to application logs.
+model StudentImportRow {
+  id                 String  @id @default(uuid())
+  organizationId     String  @map("organization_id")
+  batchId            String  @map("batch_id")
+  rowNumber          Int     @map("row_number")
+  status             String  @default("VALID")
+  studentId          String? @map("student_id")
+  duplicateStudentId String? @map("duplicate_student_id")
+  duplicateReason    String? @map("duplicate_reason")
+  errorsJson         String? @map("errors_json")
+  rawData            String  @map("raw_data")
+  normalizedData     String? @map("normalized_data")
+
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  batch            StudentImportBatch @relation(fields: [organizationId, batchId], references: [organizationId, id], onDelete: Cascade)
+  student          Student?           @relation("StudentImportRows", fields: [organizationId, studentId], references: [organizationId, id], onDelete: Restrict)
+  duplicateStudent Student?           @relation("StudentImportDuplicates", fields: [organizationId, duplicateStudentId], references: [organizationId, id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, batchId, status])
+  @@index([organizationId, rowNumber])
+  @@map("student_import_rows")
 }
 
 /// Historical transfer record. The previous enrollment is retained and marked TRANSFERRED.

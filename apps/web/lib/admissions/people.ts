@@ -41,12 +41,24 @@ export interface StudentSummary {
   dateOfBirth: string;
   currentEnrollment: {
     id: string;
+    branchId: string;
+    academicYearId: string;
     academicYearName: string;
+    gradeId: string;
     gradeNameEn: string;
     gradeNameAr: string;
+    sectionId: string;
     sectionNameEn: string;
     sectionNameAr: string;
     status: string;
+    enrollmentDate: string;
+    enrollmentType: string;
+    enrollmentRegistrationType: string | null;
+    enrollmentNote: string | null;
+    foreignLanguage: string | null;
+    secondLanguage: string | null;
+    exemptions: string | null;
+    specialization: string | null;
   } | null;
 }
 
@@ -56,8 +68,12 @@ export interface StudentGuardianView {
   nameEn: string;
   nameAr: string | null;
   relationship: string | null;
+  nationalId: string | null;
+  qualification: string | null;
+  occupation: string | null;
   phone: string | null;
   email: string | null;
+  address: string | null;
   isPrimary: boolean;
   isEmergency: boolean;
   isAuthorizedPickup: boolean;
@@ -71,6 +87,20 @@ export interface StudentDetail extends StudentSummary {
   phone: string | null;
   email: string | null;
   previousSchool: string | null;
+  schoolStudentCode: string | null;
+  nationalId: string | null;
+  studentCode: string | null;
+  registrationNumber: string | null;
+  nonEgyptianBirthDate: string | null;
+  originalNationality: string | null;
+  countryComingFrom: string | null;
+  otherNationality: string | null;
+  religion: string | null;
+  registrationType: string | null;
+  inclusionStatus: string | null;
+  educationalGovernorate: string | null;
+  guardianshipReason: string | null;
+  chronicDiseases: string | null;
   photoAttachment: { id: string; originalName: string; mimeType: string } | null;
   guardians: StudentGuardianView[];
   applications: Array<{
@@ -159,12 +189,24 @@ function currentEnrollment(record: StudentRecord) {
   if (!active) return null;
   return {
     id: active.id,
+    branchId: active.branchId,
+    academicYearId: active.academicYearId,
     academicYearName: active.academicYear.name,
+    gradeId: active.gradeId,
     gradeNameEn: active.grade.nameEn,
     gradeNameAr: active.grade.nameAr,
+    sectionId: active.sectionId,
     sectionNameEn: active.section.nameEn,
     sectionNameAr: active.section.nameAr,
     status: active.status,
+    enrollmentDate: active.enrollmentDate.toISOString(),
+    enrollmentType: active.enrollmentType,
+    enrollmentRegistrationType: active.enrollmentRegistrationType,
+    enrollmentNote: active.enrollmentNote,
+    foreignLanguage: active.foreignLanguage,
+    secondLanguage: active.secondLanguage,
+    exemptions: active.exemptions,
+    specialization: active.specialization,
   };
 }
 
@@ -197,8 +239,12 @@ function guardianViews(record: StudentRecord): StudentGuardianView[] {
         nameEn: link.guardian.nameEn,
         nameAr: link.guardian.nameAr,
         relationship: link.relationship,
+        nationalId: guardian.nationalId,
+        qualification: guardian.qualification,
+        occupation: guardian.occupation,
         phone: guardian.phone,
         email: guardian.email,
+        address: guardian.address,
         isPrimary: link.isPrimary,
         isEmergency: link.isEmergency,
         isAuthorizedPickup: link.isAuthorizedPickup,
@@ -307,6 +353,20 @@ export async function getStudent(context: AuthContext, studentId: string): Promi
     phone: record.phone,
     email: record.email,
     previousSchool: record.previousSchool,
+    schoolStudentCode: record.schoolStudentCode,
+    nationalId: record.nationalId,
+    studentCode: record.studentCode,
+    registrationNumber: record.registrationNumber,
+    nonEgyptianBirthDate: record.nonEgyptianBirthDate?.toISOString() ?? null,
+    originalNationality: record.originalNationality,
+    countryComingFrom: record.countryComingFrom,
+    otherNationality: record.otherNationality,
+    religion: record.religion,
+    registrationType: record.registrationType,
+    inclusionStatus: record.inclusionStatus,
+    educationalGovernorate: record.educationalGovernorate,
+    guardianshipReason: record.guardianshipReason,
+    chronicDiseases: record.chronicDiseases,
     photoAttachment: record.photoAttachment,
     guardians: guardianViews(record),
     applications: record.applications.map((application) => ({
@@ -363,6 +423,130 @@ export async function getStudent(context: AuthContext, studentId: string): Promi
   };
 }
 
+type GuardianGroupInput = {
+  nameEn?: string | null;
+  nameAr?: string | null;
+  nationalId?: string | null;
+  qualification?: string | null;
+  occupation?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  relationship?: string | null;
+};
+
+function normalizeRelationship(value: string | null | undefined): string {
+  const normalized = (value ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  if (['الأب', 'الاب', 'FATHER'].includes(normalized)) return 'FATHER';
+  if (['الأم', 'الام', 'MOTHER'].includes(normalized)) return 'MOTHER';
+  if (['ولي الأمر', 'ولي الامر', 'LEGAL_GUARDIAN', 'GUARDIAN'].includes(normalized)) {
+    return 'LEGAL_GUARDIAN';
+  }
+  return normalized;
+}
+
+function hasGuardianGroupData(input: GuardianGroupInput): boolean {
+  return Object.values(input).some((value) => typeof value === 'string' && value.trim().length > 0);
+}
+
+async function loadSectionForWrite(tx: TransactionClient, context: AuthContext, sectionId: string) {
+  const section = await tx.section.findFirst({
+    where: { id: sectionId, organizationId: context.user.organizationId },
+    include: { academicYear: true, branch: true, grade: true },
+  });
+  if (!section) throw notFound('Section was not found');
+  if (!context.allBranches && !context.branchIds.has(section.branchId)) {
+    throw notFound('Section was not found');
+  }
+  if (!section.branch.isActive) throw conflict('The branch is not active');
+  if (!section.academicYear.isActive)
+    throw conflict('The academic year is not open for enrollment');
+  return section;
+}
+
+async function updateGuardianGroup(
+  tx: TransactionClient,
+  context: AuthContext,
+  student: { id: string; branchId: string; personProfileId: string },
+  relationship: 'FATHER' | 'MOTHER' | 'LEGAL_GUARDIAN',
+  input: GuardianGroupInput,
+): Promise<void> {
+  if (!hasGuardianGroupData(input)) return;
+  const links = await tx.guardianStudentLink.findMany({
+    where: {
+      organizationId: context.user.organizationId,
+      studentProfileId: student.personProfileId,
+    },
+    include: { guardian: { include: { guardianRecord: true } } },
+  });
+  const existingLink =
+    relationship === 'LEGAL_GUARDIAN'
+      ? (links.find((link) => link.isPrimary) ??
+        links.find((link) => normalizeRelationship(link.relationship) === 'LEGAL_GUARDIAN'))
+      : links.find((link) => normalizeRelationship(link.relationship) === relationship);
+
+  if (existingLink) {
+    const guardian = existingLink.guardian.guardianRecord;
+    if (!guardian) throw notFound('Guardian was not found');
+    await tx.personProfile.update({
+      where: { id: guardian.personProfileId },
+      data: {
+        ...(input.nameEn?.trim() ? { nameEn: input.nameEn.trim() } : {}),
+        ...(input.nameAr !== undefined ? { nameAr: textOrNull(input.nameAr) } : {}),
+      },
+    });
+    await tx.guardian.update({
+      where: { id: guardian.id },
+      data: {
+        ...(input.nationalId !== undefined ? { nationalId: textOrNull(input.nationalId) } : {}),
+        ...(input.qualification !== undefined
+          ? { qualification: textOrNull(input.qualification) }
+          : {}),
+        ...(input.occupation !== undefined ? { occupation: textOrNull(input.occupation) } : {}),
+        ...(input.phone !== undefined ? { phone: textOrNull(input.phone) } : {}),
+        ...(input.address !== undefined ? { address: textOrNull(input.address) } : {}),
+      },
+    });
+    if (relationship === 'LEGAL_GUARDIAN') {
+      await tx.guardianStudentLink.updateMany({
+        where: {
+          organizationId: context.user.organizationId,
+          guardianProfileId: guardian.personProfileId,
+          studentProfileId: student.personProfileId,
+        },
+        data: {
+          isPrimary: true,
+          ...(input.relationship?.trim() ? { relationship: input.relationship.trim() } : {}),
+        },
+      });
+    }
+    return;
+  }
+
+  const nameEn = input.nameEn?.trim() || input.nameAr?.trim();
+  if (!nameEn) throw badRequest('A guardian name is required');
+  const guardian = await findOrCreateGuardianInTransaction(tx, context, {
+    branchId: student.branchId,
+    nameEn,
+    nameAr: input.nameAr,
+    nationalId: input.nationalId,
+    qualification: input.qualification,
+    occupation: input.occupation,
+    phone: input.phone,
+    address: input.address,
+    relationship: input.relationship,
+  });
+  await linkGuardianInTransaction(tx, context, student, guardian, {
+    relationship: input.relationship?.trim() || relationship,
+    isPrimary: relationship === 'LEGAL_GUARDIAN',
+    isEmergency: relationship === 'LEGAL_GUARDIAN',
+    isAuthorizedPickup: relationship === 'LEGAL_GUARDIAN',
+    canReceiveCommunications: true,
+  });
+}
+
 export async function updateStudent(
   context: AuthContext,
   studentId: string,
@@ -378,13 +562,61 @@ export async function updateStudent(
     email?: string | null;
     previousSchool?: string | null;
     photoAttachmentId?: string | null;
+    schoolStudentCode?: string | null;
+    nationalId?: string | null;
+    studentCode?: string | null;
+    registrationNumber?: string | null;
+    nonEgyptianBirthDate?: Date | null;
+    originalNationality?: string | null;
+    countryComingFrom?: string | null;
+    otherNationality?: string | null;
+    religion?: string | null;
+    registrationType?: string | null;
+    inclusionStatus?: string | null;
+    educationalGovernorate?: string | null;
+    guardianshipReason?: string | null;
+    chronicDiseases?: string | null;
+    sectionId?: string;
+    gradeId?: string;
+    enrollmentDate?: Date;
+    enrollmentRegistrationType?: string | null;
+    enrollmentNote?: string | null;
+    foreignLanguage?: string | null;
+    secondLanguage?: string | null;
+    exemptions?: string | null;
+    specialization?: string | null;
+    fatherNameEn?: string | null;
+    fatherNameAr?: string | null;
+    fatherNationalId?: string | null;
+    fatherQualification?: string | null;
+    fatherOccupation?: string | null;
+    fatherPhone?: string | null;
+    fatherAddress?: string | null;
+    motherNameEn?: string | null;
+    motherNameAr?: string | null;
+    motherNationalId?: string | null;
+    motherQualification?: string | null;
+    motherOccupation?: string | null;
+    motherPhone?: string | null;
+    motherAddress?: string | null;
+    guardianNameEn?: string | null;
+    guardianNameAr?: string | null;
+    guardianPhone?: string | null;
+    guardianRelationship?: string | null;
+    guardianNationalId?: string | null;
+    guardianQualification?: string | null;
+    guardianOccupation?: string | null;
+    guardianAddress?: string | null;
   },
 ): Promise<StudentDetail> {
   requirePermissionForService(context, 'student.profile.update');
   const existing = await withSqliteRetry(() =>
     prisma.student.findFirst({
       where: { id: studentId, organizationId: context.user.organizationId },
-      include: { personProfile: true },
+      include: {
+        personProfile: true,
+        enrollments: { where: { status: 'ACTIVE' }, take: 1 },
+      },
     }),
   );
   if (!existing) throw notFound('Student was not found');
@@ -404,6 +636,31 @@ export async function updateStudent(
       }),
     );
     if (!attachment) throw notFound('Photo attachment was not found');
+  }
+  const activeEnrollment = existing.enrollments[0];
+  if (input.sectionId && !activeEnrollment) {
+    throw badRequest('The student has no active enrollment to update');
+  }
+  const duplicate = await withSqliteRetry(() =>
+    prisma.student.findFirst({
+      where: {
+        organizationId: context.user.organizationId,
+        id: { not: existing.id },
+        OR: [
+          ...(input.nationalId ? [{ nationalId: input.nationalId }] : []),
+          ...(input.schoolStudentCode ? [{ schoolStudentCode: input.schoolStudentCode }] : []),
+          ...(input.studentCode ? [{ studentCode: input.studentCode }] : []),
+          ...(input.registrationNumber ? [{ registrationNumber: input.registrationNumber }] : []),
+        ],
+      },
+      select: { id: true },
+    }),
+  );
+  if (duplicate) {
+    throw conflict(
+      'A student with the same national ID, school code, student code, or registration number already exists',
+      'duplicate_student',
+    );
   }
   try {
     await withSqliteRetry(() =>
@@ -432,11 +689,147 @@ export async function updateStudent(
             ...(input.previousSchool !== undefined
               ? { previousSchool: textOrNull(input.previousSchool) }
               : {}),
+            ...(input.schoolStudentCode !== undefined
+              ? { schoolStudentCode: textOrNull(input.schoolStudentCode) }
+              : {}),
+            ...(input.nationalId !== undefined ? { nationalId: textOrNull(input.nationalId) } : {}),
+            ...(input.studentCode !== undefined
+              ? { studentCode: textOrNull(input.studentCode) }
+              : {}),
+            ...(input.registrationNumber !== undefined
+              ? { registrationNumber: textOrNull(input.registrationNumber) }
+              : {}),
+            ...(input.nonEgyptianBirthDate !== undefined
+              ? { nonEgyptianBirthDate: input.nonEgyptianBirthDate }
+              : {}),
+            ...(input.originalNationality !== undefined
+              ? { originalNationality: textOrNull(input.originalNationality) }
+              : {}),
+            ...(input.countryComingFrom !== undefined
+              ? { countryComingFrom: textOrNull(input.countryComingFrom) }
+              : {}),
+            ...(input.otherNationality !== undefined
+              ? { otherNationality: textOrNull(input.otherNationality) }
+              : {}),
+            ...(input.religion !== undefined ? { religion: textOrNull(input.religion) } : {}),
+            ...(input.registrationType !== undefined
+              ? { registrationType: textOrNull(input.registrationType) }
+              : {}),
+            ...(input.inclusionStatus !== undefined
+              ? { inclusionStatus: textOrNull(input.inclusionStatus) }
+              : {}),
+            ...(input.educationalGovernorate !== undefined
+              ? { educationalGovernorate: textOrNull(input.educationalGovernorate) }
+              : {}),
+            ...(input.guardianshipReason !== undefined
+              ? { guardianshipReason: textOrNull(input.guardianshipReason) }
+              : {}),
+            ...(input.chronicDiseases !== undefined
+              ? { chronicDiseases: textOrNull(input.chronicDiseases) }
+              : {}),
             ...(input.photoAttachmentId !== undefined
               ? { photoAttachmentId: input.photoAttachmentId }
               : {}),
           },
         });
+
+        if (activeEnrollment) {
+          const section = input.sectionId
+            ? await loadSectionForWrite(tx, context, input.sectionId)
+            : null;
+          if (section && section.branchId !== existing.branchId) {
+            throw badRequest(
+              'Use the enrollment transfer workflow to move a student to another branch',
+            );
+          }
+          if (section && input.gradeId && section.gradeId !== input.gradeId) {
+            throw badRequest('The selected section does not match the selected grade');
+          }
+          if (section && section.id !== activeEnrollment.sectionId) {
+            const previousSection = await tx.section.findFirst({
+              where: {
+                id: activeEnrollment.sectionId,
+                organizationId: context.user.organizationId,
+              },
+            });
+            if (!previousSection) throw notFound('Current section was not found');
+            if (section.enrolledCount >= section.capacity) {
+              throw conflict('The target section is full');
+            }
+            await tx.section.update({
+              where: { id: previousSection.id },
+              data: { enrolledCount: { decrement: 1 } },
+            });
+            await tx.section.update({
+              where: { id: section.id },
+              data: { enrolledCount: { increment: 1 } },
+            });
+          }
+          await tx.studentEnrollment.update({
+            where: { id: activeEnrollment.id },
+            data: {
+              ...(section
+                ? {
+                    sectionId: section.id,
+                    gradeId: section.gradeId,
+                    stageId: section.grade.stageId,
+                    academicYearId: section.academicYearId,
+                  }
+                : {}),
+              ...(input.enrollmentDate !== undefined
+                ? { enrollmentDate: input.enrollmentDate }
+                : {}),
+              ...(input.enrollmentRegistrationType !== undefined
+                ? { enrollmentRegistrationType: textOrNull(input.enrollmentRegistrationType) }
+                : {}),
+              ...(input.enrollmentNote !== undefined
+                ? { enrollmentNote: textOrNull(input.enrollmentNote) }
+                : {}),
+              ...(input.foreignLanguage !== undefined
+                ? { foreignLanguage: textOrNull(input.foreignLanguage) }
+                : {}),
+              ...(input.secondLanguage !== undefined
+                ? { secondLanguage: textOrNull(input.secondLanguage) }
+                : {}),
+              ...(input.exemptions !== undefined
+                ? { exemptions: textOrNull(input.exemptions) }
+                : {}),
+              ...(input.specialization !== undefined
+                ? { specialization: textOrNull(input.specialization) }
+                : {}),
+            },
+          });
+        }
+
+        await updateGuardianGroup(tx, context, existing, 'FATHER', {
+          nameEn: input.fatherNameEn,
+          nameAr: input.fatherNameAr,
+          nationalId: input.fatherNationalId,
+          qualification: input.fatherQualification,
+          occupation: input.fatherOccupation,
+          phone: input.fatherPhone,
+          address: input.fatherAddress,
+        });
+        await updateGuardianGroup(tx, context, existing, 'MOTHER', {
+          nameEn: input.motherNameEn,
+          nameAr: input.motherNameAr,
+          nationalId: input.motherNationalId,
+          qualification: input.motherQualification,
+          occupation: input.motherOccupation,
+          phone: input.motherPhone,
+          address: input.motherAddress,
+        });
+        await updateGuardianGroup(tx, context, existing, 'LEGAL_GUARDIAN', {
+          nameEn: input.guardianNameEn,
+          nameAr: input.guardianNameAr,
+          nationalId: input.guardianNationalId,
+          qualification: input.guardianQualification,
+          occupation: input.guardianOccupation,
+          phone: input.guardianPhone,
+          address: input.guardianAddress,
+          relationship: input.guardianRelationship,
+        });
+
         await recordAdmissionAudit(tx, context, {
           branchId: existing.branchId,
           action: SECURITY_AUDIT_ACTIONS.studentUpdated,
@@ -549,7 +942,21 @@ export async function createStudentRecordInTransaction(
     phone?: string | null;
     email?: string | null;
     previousSchool?: string | null;
-    source?: 'ADMISSION_APPROVAL' | 'DIRECT_REGISTRATION';
+    schoolStudentCode?: string | null;
+    nationalId?: string | null;
+    studentCode?: string | null;
+    registrationNumber?: string | null;
+    nonEgyptianBirthDate?: Date | null;
+    originalNationality?: string | null;
+    countryComingFrom?: string | null;
+    otherNationality?: string | null;
+    religion?: string | null;
+    registrationType?: string | null;
+    inclusionStatus?: string | null;
+    educationalGovernorate?: string | null;
+    guardianshipReason?: string | null;
+    chronicDiseases?: string | null;
+    source?: 'ADMISSION_APPROVAL' | 'DIRECT_REGISTRATION' | 'EXCEL_IMPORT';
   },
 ) {
   const source = input.source ?? 'ADMISSION_APPROVAL';
@@ -577,6 +984,20 @@ export async function createStudentRecordInTransaction(
       phone: textOrNull(input.phone),
       email: textOrNull(input.email),
       previousSchool: textOrNull(input.previousSchool),
+      schoolStudentCode: textOrNull(input.schoolStudentCode),
+      nationalId: textOrNull(input.nationalId),
+      studentCode: textOrNull(input.studentCode),
+      registrationNumber: textOrNull(input.registrationNumber),
+      nonEgyptianBirthDate: input.nonEgyptianBirthDate ?? null,
+      originalNationality: textOrNull(input.originalNationality),
+      countryComingFrom: textOrNull(input.countryComingFrom),
+      otherNationality: textOrNull(input.otherNationality),
+      religion: textOrNull(input.religion),
+      registrationType: textOrNull(input.registrationType),
+      inclusionStatus: textOrNull(input.inclusionStatus),
+      educationalGovernorate: textOrNull(input.educationalGovernorate),
+      guardianshipReason: textOrNull(input.guardianshipReason),
+      chronicDiseases: textOrNull(input.chronicDiseases),
       status: 'ACTIVE',
       createdBy: context.user.id,
     },
@@ -591,7 +1012,9 @@ export async function createStudentRecordInTransaction(
       reason:
         source === 'DIRECT_REGISTRATION'
           ? 'Student profile created through direct registration'
-          : 'Student profile created through admission approval',
+          : source === 'EXCEL_IMPORT'
+            ? 'Student profile created through Excel registration import'
+            : 'Student profile created through admission approval',
       changedBy: context.user.id,
     },
   });
@@ -613,9 +1036,12 @@ export async function findOrCreateGuardianInTransaction(
     branchId: string;
     nameEn: string;
     nameAr?: string | null;
+    nationalId?: string | null;
+    qualification?: string | null;
     phone?: string | null;
     email?: string | null;
     address?: string | null;
+    occupation?: string | null;
     relationship?: string | null;
   },
 ) {
@@ -633,13 +1059,18 @@ export async function findOrCreateGuardianInTransaction(
 
   const phone = textOrNull(input.phone);
   const email = textOrNull(input.email)?.toLowerCase() ?? null;
+  const nationalId = textOrNull(input.nationalId);
   const candidates = await tx.guardian.findMany({
     where: {
       organizationId: context.user.organizationId,
       isActive: true,
-      ...(phone || email
+      ...(phone || email || nationalId
         ? {
-            OR: [...(phone ? [{ phone }] : []), ...(email ? [{ email }] : [])],
+            OR: [
+              ...(phone ? [{ phone }] : []),
+              ...(email ? [{ email }] : []),
+              ...(nationalId ? [{ nationalId }] : []),
+            ],
           }
         : { id: '__no_match__' }),
     },
@@ -677,9 +1108,12 @@ export async function findOrCreateGuardianInTransaction(
       branchId: input.branchId,
       personProfileId: profile.id,
       guardianNumber,
+      nationalId,
+      qualification: textOrNull(input.qualification),
       phone,
       email,
       address: textOrNull(input.address),
+      occupation: textOrNull(input.occupation),
       createdBy: context.user.id,
     },
     include: { personProfile: true },

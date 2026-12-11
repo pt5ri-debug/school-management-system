@@ -80,6 +80,11 @@ function buildSections(
       can('student-affairs.report.view'),
     ),
     tab(path('/admin/students'), admissions.nav.students, can('student.profile.view')),
+    tab(
+      path('/admin/students/import'),
+      admissions.nav.importStudents,
+      can('student.profile.create') && can('enrollment.create') && can('guardian.manage'),
+    ),
     tab(path('/admin/admissions'), admissions.nav.applications, can('admission.application.view')),
     tab(
       path('/admin/students/new'),

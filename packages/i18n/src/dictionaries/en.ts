@@ -304,6 +304,7 @@ export const en = {
       nav: {
         applications: 'Admissions',
         students: 'Students',
+        importStudents: 'Import students',
         registerStudent: 'Register student',
         guardians: 'Guardians',
         enrollments: 'Enrollments',

@@ -1,0 +1,622 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type {
+  StudentImportBatchView,
+  StudentImportPreview,
+  StudentImportRowView,
+} from '@/lib/admissions/import';
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface StudentImportWorkspaceProps {
+  locale: string;
+  csrfToken: string | null;
+  branches: Option[];
+  academicYears: Option[];
+  history: StudentImportBatchView[];
+}
+
+const UI = {
+  titleAr: 'استيراد تسجيل الطلاب من Excel',
+  titleEn: 'Student registration Excel import',
+  subtitleAr:
+    'ارفع ملف Excel مطابقًا للقالب الرسمي. يعرض النظام معاينة كاملة قبل أي حفظ، ولا تُستورد الصفوف إلا بعد التأكيد.',
+  subtitleEn:
+    'Upload an Excel workbook that matches the official template. The system previews every row before saving; rows are imported only after confirmation.',
+  templateAr: 'تنزيل قالب Excel',
+  templateEn: 'Download Excel template',
+  branchAr: 'الفرع',
+  branchEn: 'Branch',
+  yearAr: 'السنة الدراسية',
+  yearEn: 'Academic year',
+  fileAr: 'ملف Excel',
+  fileEn: 'Excel workbook',
+  previewAr: 'معاينة الملف',
+  previewEn: 'Preview workbook',
+  previewingAr: 'جارٍ تحليل الملف…',
+  previewingEn: 'Parsing workbook…',
+  confirmAr: 'تأكيد استيراد الصفوف الصالحة',
+  confirmEn: 'Import valid rows',
+  confirmingAr: 'جارٍ الاستيراد…',
+  confirmingEn: 'Importing…',
+  chooseFileAr: 'اختر ملف .xlsx',
+  chooseFileEn: 'Choose an .xlsx workbook',
+  selectBranchAr: 'اختر الفرع',
+  selectBranchEn: 'Select a branch',
+  selectYearAr: 'اختر السنة الدراسية',
+  selectYearEn: 'Select an academic year',
+  totalAr: 'إجمالي الصفوف',
+  totalEn: 'Total rows',
+  validAr: 'صالح',
+  validEn: 'Valid',
+  invalidAr: 'به أخطاء',
+  invalidEn: 'Invalid',
+  duplicateAr: 'مكرر',
+  duplicateEn: 'Duplicate',
+  importedAr: 'تم استيراده',
+  importedEn: 'Imported',
+  skippedAr: 'تم تخطيه',
+  skippedEn: 'Skipped',
+  failedAr: 'فشل',
+  failedEn: 'Failed',
+  rowAr: 'الصف',
+  rowEn: 'Row',
+  nameAr: 'اسم الطالب',
+  nameEn: 'Student name',
+  nationalIdAr: 'الرقم القومي',
+  nationalIdEn: 'National ID',
+  gradeAr: 'الصف الدراسي',
+  gradeEn: 'Grade',
+  sectionAr: 'الشعبة',
+  sectionEn: 'Section',
+  statusAr: 'الحالة',
+  statusEn: 'Status',
+  errorsAr: 'الأخطاء',
+  errorsEn: 'Errors',
+  searchAr: 'بحث بالاسم أو الرقم القومي',
+  searchEn: 'Search by name or national ID',
+  allStatusesAr: 'كل الحالات',
+  allStatusesEn: 'All statuses',
+  previousAr: 'السابق',
+  previousEn: 'Previous',
+  nextAr: 'التالي',
+  nextEn: 'Next',
+  historyAr: 'سجل عمليات الاستيراد',
+  historyEn: 'Import history',
+  noHistoryAr: 'لا توجد عمليات استيراد سابقة.',
+  noHistoryEn: 'No previous imports.',
+  downloadResultsAr: 'تنزيل تقرير النتائج',
+  downloadResultsEn: 'Download results report',
+  noPreviewAr: 'اختر فرعًا وسنة دراسية وملفًا ثم اضغط معاينة.',
+  noPreviewEn: 'Select a branch, academic year, and workbook, then preview.',
+  fileTypeAr: 'يُسمح بملفات .xlsx حتى 5 ميجابايت وبحد أقصى 1000 صف.',
+  fileTypeEn: '.xlsx workbooks up to 5 MB and 1000 data rows are allowed.',
+  headerWarningsAr: 'عناوين مكررة تم تجاهلها',
+  headerWarningsEn: 'Duplicate headers ignored',
+  duplicateSkippedAr: 'سيتم تخطي الصفوف المكررة تلقائيًا.',
+  duplicateSkippedEn: 'Duplicate rows will be skipped automatically.',
+  resultAr: 'اكتملت المعالجة.',
+  resultEn: 'Processing completed.',
+  failedRequestAr: 'تعذر إكمال الطلب.',
+  failedRequestEn: 'The request could not be completed.',
+  pageAr: 'صفحة',
+  pageEn: 'Page',
+  ofAr: 'من',
+  ofEn: 'of',
+  rowsAr: 'صفوف',
+  rowsEn: 'rows',
+} as const;
+
+function statusLabel(status: string, locale: string): string {
+  const labels: Record<string, [string, string]> = {
+    PREVIEWED: ['معاينة', 'Previewed'],
+    PROCESSING: ['قيد المعالجة', 'Processing'],
+    COMPLETED: ['مكتمل', 'Completed'],
+    PARTIAL: ['مكتمل جزئيًا', 'Partially completed'],
+    FAILED: ['فشل', 'Failed'],
+    VALID: ['صالح', 'Valid'],
+    INVALID: ['به أخطاء', 'Invalid'],
+    DUPLICATE: ['مكرر', 'Duplicate'],
+    IMPORTED: ['تم استيراده', 'Imported'],
+    SKIPPED: ['تم تخطيه', 'Skipped'],
+  };
+  const pair = labels[status] ?? [status, status];
+  return locale === 'ar' ? pair[0] : pair[1];
+}
+
+function statusClass(status: string): string {
+  if (['COMPLETED', 'IMPORTED', 'VALID'].includes(status)) {
+    return 'bg-emerald-50 text-emerald-800';
+  }
+  if (['FAILED', 'INVALID'].includes(status)) return 'bg-red-50 text-red-800';
+  if (['DUPLICATE', 'SKIPPED', 'PARTIAL'].includes(status)) {
+    return 'bg-amber-50 text-amber-800';
+  }
+  return 'bg-sky-50 text-sky-800';
+}
+
+export function StudentImportWorkspace({
+  locale,
+  csrfToken,
+  branches,
+  academicYears,
+  history,
+}: StudentImportWorkspaceProps) {
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [branchId, setBranchId] = useState(branches[0]?.value ?? '');
+  const [academicYearId, setAcademicYearId] = useState(academicYears[0]?.value ?? '');
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<StudentImportPreview | null>(null);
+  const [busy, setBusy] = useState<'preview' | 'confirm' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
+
+  const templateHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (branchId) params.set('branchId', branchId);
+    if (academicYearId) params.set('academicYearId', academicYearId);
+    return `/api/v1/admin/students/import/template${params.size ? `?${params.toString()}` : ''}`;
+  }, [branchId, academicYearId]);
+
+  const filteredRows = useMemo(() => {
+    const rows = preview?.rows ?? [];
+    const wanted = search.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (statusFilter && row.status !== statusFilter) return false;
+      if (!wanted) return true;
+      return [row.name, row.nationalId, row.grade, row.section]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(wanted));
+    });
+  }, [preview, search, statusFilter]);
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const visibleRows = filteredRows.slice((page - 1) * pageSize, page * pageSize);
+
+  async function previewFile(): Promise<void> {
+    if (!file || !branchId || !academicYearId) {
+      setError(locale === 'ar' ? UI.noPreviewAr : UI.noPreviewEn);
+      return;
+    }
+    setBusy('preview');
+    setError(null);
+    setNotice(null);
+    setPreview(null);
+    try {
+      const form = new FormData();
+      form.set('file', file);
+      form.set('branchId', branchId);
+      form.set('academicYearId', academicYearId);
+      const response = await fetch('/api/v1/admin/students/import/preview', {
+        method: 'POST',
+        headers: { 'x-csrf-token': csrfToken ?? '' },
+        body: form,
+      });
+      const body = (await response.json().catch(() => null)) as
+        | (StudentImportPreview & { message?: string; details?: { missingRequired?: string[] } })
+        | null;
+      if (!response.ok || !body) {
+        const missing = body?.details?.missingRequired?.join(', ');
+        throw new Error(
+          missing
+            ? `${body?.message ?? ''} ${missing}`
+            : (body?.message ?? (locale === 'ar' ? UI.failedRequestAr : UI.failedRequestEn)),
+        );
+      }
+      setPreview(body);
+      setPage(1);
+    } catch (previewError) {
+      setError(
+        previewError instanceof Error
+          ? previewError.message
+          : locale === 'ar'
+            ? UI.failedRequestAr
+            : UI.failedRequestEn,
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function confirmImport(): Promise<void> {
+    if (!preview) return;
+    setBusy('confirm');
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch('/api/v1/admin/students/import/confirm', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-csrf-token': csrfToken ?? '',
+        },
+        body: JSON.stringify({ batchId: preview.batch.id, duplicateStrategy: 'SKIP' }),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        batch?: StudentImportBatchView;
+        rows?: StudentImportRowView[];
+        message?: string;
+      } | null;
+      if (!response.ok || !body?.batch || !body.rows) {
+        throw new Error(
+          body?.message ?? (locale === 'ar' ? UI.failedRequestAr : UI.failedRequestEn),
+        );
+      }
+      setPreview({ batch: body.batch, rows: body.rows, headerWarnings: [] });
+      setNotice(locale === 'ar' ? UI.resultAr : UI.resultEn);
+      router.refresh();
+    } catch (confirmError) {
+      setError(
+        confirmError instanceof Error
+          ? confirmError.message
+          : locale === 'ar'
+            ? UI.failedRequestAr
+            : UI.failedRequestEn,
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const summary = preview?.batch;
+  return (
+    <div className="space-y-8">
+      <section className="rounded-2xl border border-ink/10 bg-card p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold text-ink">
+              {locale === 'ar' ? UI.titleAr : UI.titleEn}
+            </h2>
+            <p className="mt-1 max-w-3xl text-sm text-ink/65">
+              {locale === 'ar' ? UI.subtitleAr : UI.subtitleEn}
+            </p>
+          </div>
+          <a
+            href={templateHref}
+            className="rounded-lg border border-brand/30 bg-brand/5 px-4 py-2 text-sm font-semibold text-brand"
+          >
+            {locale === 'ar' ? UI.templateAr : UI.templateEn}
+          </a>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <label className="space-y-1 text-sm text-ink">
+            <span className="block font-medium">{locale === 'ar' ? UI.branchAr : UI.branchEn}</span>
+            <select
+              className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2"
+              value={branchId}
+              onChange={(event) => {
+                setBranchId(event.target.value);
+                setPreview(null);
+              }}
+            >
+              <option value="">{locale === 'ar' ? UI.selectBranchAr : UI.selectBranchEn}</option>
+              {branches.map((branch) => (
+                <option key={branch.value} value={branch.value}>
+                  {branch.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-ink">
+            <span className="block font-medium">{locale === 'ar' ? UI.yearAr : UI.yearEn}</span>
+            <select
+              className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2"
+              value={academicYearId}
+              onChange={(event) => {
+                setAcademicYearId(event.target.value);
+                setPreview(null);
+              }}
+            >
+              <option value="">{locale === 'ar' ? UI.selectYearAr : UI.selectYearEn}</option>
+              {academicYears.map((year) => (
+                <option key={year.value} value={year.value}>
+                  {year.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-ink">
+            <span className="block font-medium">{locale === 'ar' ? UI.fileAr : UI.fileEn}</span>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              className="w-full rounded-lg border border-ink/15 bg-white px-3 py-1.5 text-sm"
+              onChange={(event) => {
+                setFile(event.target.files?.[0] ?? null);
+                setPreview(null);
+              }}
+            />
+            <span className="block text-xs text-ink/55">
+              {locale === 'ar' ? UI.fileTypeAr : UI.fileTypeEn}
+            </span>
+          </label>
+          <div className="flex items-end">
+            <button
+              type="button"
+              onClick={previewFile}
+              disabled={busy !== null || !file || !branchId || !academicYearId}
+              className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy === 'preview'
+                ? locale === 'ar'
+                  ? UI.previewingAr
+                  : UI.previewingEn
+                : locale === 'ar'
+                  ? UI.previewAr
+                  : UI.previewEn}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {error ? (
+        <p className="rounded-lg bg-red-50 p-4 text-sm font-medium text-red-800" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p
+          className="rounded-lg bg-emerald-50 p-4 text-sm font-medium text-emerald-800"
+          role="status"
+        >
+          {notice}
+        </p>
+      ) : null}
+
+      {!preview ? (
+        <p className="rounded-2xl border border-dashed border-ink/20 bg-card p-8 text-center text-sm text-ink/55">
+          {locale === 'ar' ? UI.noPreviewAr : UI.noPreviewEn}
+        </p>
+      ) : (
+        <section className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            {[
+              [UI.totalAr, UI.totalEn, summary?.totalRows ?? 0],
+              [UI.validAr, UI.validEn, summary?.validRows ?? 0],
+              [UI.invalidAr, UI.invalidEn, summary?.invalidRows ?? 0],
+              [UI.duplicateAr, UI.duplicateEn, summary?.duplicateRows ?? 0],
+              [UI.importedAr, UI.importedEn, summary?.importedRows ?? 0],
+              [UI.failedAr, UI.failedEn, summary?.failedRows ?? 0],
+            ].map(([ar, en, value]) => (
+              <div key={String(en)} className="rounded-xl border border-ink/10 bg-card p-4">
+                <div className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+                  {locale === 'ar' ? ar : en}
+                </div>
+                <div className="mt-1 text-2xl font-semibold text-ink">{value}</div>
+              </div>
+            ))}
+          </div>
+
+          {preview.headerWarnings.length > 0 ? (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+              {locale === 'ar' ? UI.headerWarningsAr : UI.headerWarningsEn}:{' '}
+              {preview.headerWarnings.join(', ')}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder={locale === 'ar' ? UI.searchAr : UI.searchEn}
+              className="min-w-64 flex-1 rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm"
+            />
+            <select
+              value={statusFilter}
+              onChange={(event) => {
+                setStatusFilter(event.target.value);
+                setPage(1);
+              }}
+              className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">{locale === 'ar' ? UI.allStatusesAr : UI.allStatusesEn}</option>
+              {['VALID', 'INVALID', 'DUPLICATE', 'IMPORTED', 'SKIPPED', 'FAILED'].map((status) => (
+                <option key={status} value={status}>
+                  {statusLabel(status, locale)}
+                </option>
+              ))}
+            </select>
+            {summary?.status === 'PREVIEWED' ? (
+              <button
+                type="button"
+                onClick={confirmImport}
+                disabled={busy !== null || (summary.validRows ?? 0) === 0}
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busy === 'confirm'
+                  ? locale === 'ar'
+                    ? UI.confirmingAr
+                    : UI.confirmingEn
+                  : locale === 'ar'
+                    ? UI.confirmAr
+                    : UI.confirmEn}
+              </button>
+            ) : null}
+            {summary ? (
+              <a
+                href={`/api/v1/admin/students/import/batches/${summary.id}/results`}
+                className="rounded-lg border border-ink/15 px-4 py-2 text-sm font-semibold text-ink/75"
+              >
+                {locale === 'ar' ? UI.downloadResultsAr : UI.downloadResultsEn}
+              </a>
+            ) : null}
+          </div>
+          <p className="text-xs text-ink/55">
+            {locale === 'ar' ? UI.duplicateSkippedAr : UI.duplicateSkippedEn}
+          </p>
+
+          <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-card">
+            <table className="min-w-full text-sm">
+              <thead className="bg-ink/5 text-xs uppercase tracking-wide text-ink/55">
+                <tr>
+                  <th className="px-3 py-2 text-start">{locale === 'ar' ? UI.rowAr : UI.rowEn}</th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.statusAr : UI.statusEn}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.nameAr : UI.nameEn}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.nationalIdAr : UI.nationalIdEn}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.gradeAr : UI.gradeEn}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.sectionAr : UI.sectionEn}
+                  </th>
+                  <th className="px-3 py-2 text-start">
+                    {locale === 'ar' ? UI.errorsAr : UI.errorsEn}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleRows.map((row) => (
+                  <tr key={row.id} className="border-t border-ink/5 align-top">
+                    <td className="px-3 py-2 font-mono text-xs">{row.rowNumber}</td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`rounded-full px-2 py-1 text-xs font-semibold ${statusClass(row.status)}`}
+                      >
+                        {statusLabel(row.status, locale)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">{row.name ?? '—'}</td>
+                    <td className="px-3 py-2 font-mono text-xs" dir="ltr">
+                      {row.nationalId ?? '—'}
+                    </td>
+                    <td className="px-3 py-2">{row.grade ?? '—'}</td>
+                    <td className="px-3 py-2">{row.section ?? '—'}</td>
+                    <td className="px-3 py-2 text-xs text-red-700">
+                      {row.errors.length > 0
+                        ? row.errors.map((error) => errorMessage(error, locale)).join(' | ')
+                        : row.duplicateReason
+                          ? `${locale === 'ar' ? UI.duplicateAr : UI.duplicateEn}: ${row.duplicateReason}`
+                          : '—'}
+                    </td>
+                  </tr>
+                ))}
+                {visibleRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-3 py-6 text-center text-ink/55">
+                      {locale === 'ar' ? UI.noPreviewAr : UI.noPreviewEn}
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink/65">
+            <span>
+              {locale === 'ar' ? UI.pageAr : UI.pageEn} {page} {locale === 'ar' ? UI.ofAr : UI.ofEn}{' '}
+              {totalPages} · {filteredRows.length} {locale === 'ar' ? UI.rowsAr : UI.rowsEn}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                className="rounded border border-ink/15 px-3 py-1.5 disabled:opacity-40"
+              >
+                {locale === 'ar' ? UI.previousAr : UI.previousEn}
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                className="rounded border border-ink/15 px-3 py-1.5 disabled:opacity-40"
+              >
+                {locale === 'ar' ? UI.nextAr : UI.nextEn}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <h3 className="text-lg font-semibold text-ink">
+          {locale === 'ar' ? UI.historyAr : UI.historyEn}
+        </h3>
+        <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-card">
+          <table className="min-w-full text-sm">
+            <thead className="bg-ink/5 text-xs uppercase tracking-wide text-ink/55">
+              <tr>
+                <th className="px-3 py-2 text-start">{locale === 'ar' ? UI.fileAr : UI.fileEn}</th>
+                <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.statusAr : UI.statusEn}
+                </th>
+                <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.totalAr : UI.totalEn}
+                </th>
+                <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.importedAr : UI.importedEn}
+                </th>
+                <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.failedAr : UI.failedEn}
+                </th>
+                <th className="px-3 py-2 text-start">
+                  {locale === 'ar' ? UI.downloadResultsAr : UI.downloadResultsEn}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((batch) => (
+                <tr key={batch.id} className="border-t border-ink/5">
+                  <td className="px-3 py-2">
+                    <div className="font-medium text-ink">{batch.fileName}</div>
+                    <div className="text-xs text-ink/50">
+                      {batch.branchNameAr || batch.branchNameEn} · {batch.academicYearName}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    <span
+                      className={`rounded-full px-2 py-1 text-xs font-semibold ${statusClass(batch.status)}`}
+                    >
+                      {statusLabel(batch.status, locale)}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2">{batch.totalRows}</td>
+                  <td className="px-3 py-2">{batch.importedRows}</td>
+                  <td className="px-3 py-2">{batch.failedRows}</td>
+                  <td className="px-3 py-2">
+                    <a
+                      className="rounded border border-ink/15 px-2 py-1 text-xs font-semibold"
+                      href={`/api/v1/admin/students/import/batches/${batch.id}/results`}
+                    >
+                      {locale === 'ar' ? UI.downloadResultsAr : UI.downloadResultsEn}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+              {history.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-6 text-center text-ink/55">
+                    {locale === 'ar' ? UI.noHistoryAr : UI.noHistoryEn}
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function errorMessage(error: { messageAr: string; messageEn: string }, locale: string): string {
+  return locale === 'ar' ? error.messageAr : error.messageEn;
+}
