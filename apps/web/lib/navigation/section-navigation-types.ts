@@ -6,11 +6,6 @@ export interface SectionNavigationTab {
   activePrefixes?: string[];
 }
 
-export interface SectionNavigationGroup {
-  key: string;
-  label: string;
-}
-
 export interface SectionNavigationSection {
   key: string;
   title: string;
@@ -19,7 +14,5 @@ export interface SectionNavigationSection {
   workspaceHref?: string;
   selfNavigating?: boolean;
   showOnWorkspace?: boolean;
-  layout?: 'tabs' | 'sidebar';
-  groups?: SectionNavigationGroup[];
   tabs: SectionNavigationTab[];
 }

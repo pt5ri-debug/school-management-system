@@ -387,7 +387,7 @@ export function DocumentsShell({
   documentId?: string;
 }) {
   const text = TEXT[locale];
-  const [tab] = useState<Tab>(initialTab);
+  const tab = initialTab;
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [document, setDocument] = useState<DocumentItem | null>(null);
@@ -458,26 +458,6 @@ export function DocumentsShell({
     void load(tab, documentId);
   }, [tab, documentId, load]);
 
-  function tabLink(target: Tab, label: string) {
-    const href =
-      target === 'overview'
-        ? `/${locale}/admin/documents`
-        : target === 'detail' && documentId
-          ? `/${locale}/admin/documents/${documentId}`
-          : `/${locale}/admin/documents/${target}`;
-    return (
-      <Link
-        key={target}
-        href={href}
-        className={`rounded-lg px-3 py-2 text-sm font-medium ${
-          tab === target ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:bg-ink/5'
-        }`}
-      >
-        {label}
-      </Link>
-    );
-  }
-
   async function mutate(path: string, options: RequestInit, success: string) {
     setError(null);
     setMessage(null);
@@ -522,15 +502,6 @@ export function DocumentsShell({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        {tabLink('overview', text.tabs.overview)}
-        {tabLink('register', text.tabs.register)}
-        {tabLink('new', text.tabs.new)}
-        {tabLink('categories', text.tabs.categories)}
-        {tabLink('settings', text.tabs.settings)}
-        {tabLink('retention', text.tabs.retention)}
-        {tabLink('audit', text.tabs.audit)}
-      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold text-ink">{title}</h2>

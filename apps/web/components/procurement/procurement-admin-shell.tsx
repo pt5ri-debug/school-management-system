@@ -171,7 +171,7 @@ export function ProcurementAdminShell({
   dashboard?: Record<string, unknown>;
 }) {
   const t = dictionary.admin.procurement;
-  const [tab, setTab] = useState(initialTab);
+  const tab = initialTab;
   const [branchId, setBranchId] = useState(options.branches[0]?.id ?? '');
   const [data, setData] = useState<Record<string, unknown>>({});
   const [rows, setRows] = useState<Row[]>([]);
@@ -290,30 +290,8 @@ export function ProcurementAdminShell({
     }
   }
 
-  const tabLabels: Array<[string, string]> = [
-    ['overview', t.nav.overview],
-    ['settings', t.tabs.settings],
-    ['suppliers', t.tabs.suppliers],
-    ['items', t.tabs.items],
-    ['warehouses', t.tabs.warehouses],
-    ['requisitions', t.tabs.requisitions],
-    ['purchaseOrders', t.tabs.purchaseOrders],
-    ['receipts', t.tabs.receipts],
-    ['stock', t.tabs.stock],
-    ['issues', t.tabs.issues],
-    ['transfers', t.tabs.transfers],
-    ['adjustments', t.tabs.adjustments],
-    ['stockCounts', t.tabs.stockCounts],
-    ['assets', t.tabs.assets],
-    ['reports', t.tabs.reports],
-  ];
-
   return (
     <section className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-semibold text-ink">{t.title}</h2>
-        <p className="mt-1 max-w-3xl text-sm text-ink/60">{t.subtitle}</p>
-      </div>
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 bg-white p-4">
         <Field label={t.common.branch}>
           <select
@@ -339,20 +317,6 @@ export function ProcurementAdminShell({
         {busy ? <span className="text-sm text-ink/50">{t.common.loading}</span> : null}
         {message ? <span className="text-sm text-emerald-700">{message}</span> : null}
         {error ? <span className="text-sm text-rose-700">{error}</span> : null}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {tabLabels.map(([key, tabLabel]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => {
-              setTab(key);
-            }}
-            className={key === tab ? buttonClass : secondaryButtonClass}
-          >
-            {tabLabel}
-          </button>
-        ))}
       </div>
       <div className="rounded-xl border border-ink/10 bg-white p-5">
         {tab === 'overview' ? <Overview dashboard={dashboard ?? data} t={t} /> : null}

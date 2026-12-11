@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import type { Dictionary } from '@sms/i18n';
 import type { TransportationPageOptions } from '@/lib/transportation/page-options';
 import { Panel, StatCard } from './transportation-admin';
@@ -95,34 +94,10 @@ export function TransportationAdminShell({
   const allowedTabs = tabs.filter((item) => item.visible).map((item) => item.key);
   const fallbackTab: Tab = allowedTabs[0] ?? 'dashboard';
   const requestedTab = initialTab as Tab | undefined;
-  const [tab, setTab] = useState<Tab>(
-    requestedTab && allowedTabs.includes(requestedTab) ? requestedTab : fallbackTab,
-  );
+  const tab: Tab = requestedTab && allowedTabs.includes(requestedTab) ? requestedTab : fallbackTab;
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-slate-900">{t.title}</h1>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600">{t.subtitle}</p>
-      </div>
-      <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label={t.title}>
-        {tabs
-          .filter((item) => item.visible)
-          .map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={`rounded-md px-3 py-2 text-sm font-semibold ${
-                tab === item.key
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 bg-white text-slate-700'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-      </nav>
       {tab === 'dashboard' && permissions.dashboardView ? (
         <Panel title={t.dashboard.title} subtitle={t.dashboard.subtitle}>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

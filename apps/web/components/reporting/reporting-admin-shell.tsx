@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { Dictionary, Locale } from '@sms/i18n';
 
 type Labels = Dictionary['admin']['reporting'];
@@ -101,17 +100,7 @@ type AuditRow = {
   createdAt: string;
 };
 
-const TABS = [
-  'overview',
-  'catalog',
-  'custom',
-  'saved',
-  'schedules',
-  'runs',
-  'quality',
-  'audit',
-] as const;
-type Tab = (typeof TABS)[number];
+type Tab = 'overview' | 'catalog' | 'custom' | 'saved' | 'schedules' | 'runs' | 'quality' | 'audit';
 const FORMATS = ['CSV', 'XLSX', 'PDF', 'HTML'];
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -147,7 +136,7 @@ export function ReportingAdminShell({
   csrfToken: string;
   initialTab: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const tab = initialTab;
   const [options, setOptions] = useState<Options | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [definitions, setDefinitions] = useState<SavedDefinition[]>([]);
@@ -499,24 +488,6 @@ export function ReportingAdminShell({
 
   return (
     <section className="mt-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{labels.title}</p>
-      <p className="mt-1 max-w-3xl text-sm text-ink/70">{labels.subtitle}</p>
-      <nav
-        className="mb-5 mt-4 flex flex-wrap gap-2 border-b border-ink/10 pb-3"
-        aria-label={labels.title}
-      >
-        {TABS.map((item) => (
-          <Link
-            key={item}
-            href={`/${locale}/admin/reporting${item === 'overview' ? '' : `/${item}`}`}
-            onClick={() => setTab(item)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ${tab === item ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:bg-ink/5'}`}
-          >
-            {labels.nav[item]}
-          </Link>
-        ))}
-      </nav>
-
       <div className="mb-5 grid gap-3 rounded-xl border border-ink/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink/70">{labels.filters.branch}</span>

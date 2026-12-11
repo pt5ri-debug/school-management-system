@@ -31,7 +31,7 @@ export default async function LibraryOverviewPage({
 
   return (
     <section className="space-y-6">
-      <LibraryHeader locale={locale} dictionary={dictionary} context={context} active="overview" />
+      <LibraryHeader dictionary={dictionary} active="overview" />
       <LibraryPageHeader
         title={t.dashboardTitle}
         subtitle={t.dashboardSubtitle}

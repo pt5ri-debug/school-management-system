@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Labels, Options, Branch } from './communications-ui';
 import { dateValue } from './communications-ui';
@@ -185,45 +184,23 @@ export function CommunicationsAdminShell({
 
   return (
     <div className="space-y-6">
-      <header className="rounded-3xl border border-ink/10 bg-card p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          {labels.nav.overview}
-        </p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-ink">{labels.title}</h2>
-            <p className="mt-1 max-w-4xl text-sm text-ink/65">{labels.subtitle}</p>
-          </div>
-          <label className="text-sm text-ink/70">
-            <span className="mb-1 block text-xs uppercase tracking-wide text-ink/45">
-              {labels.common.branch}
-            </span>
-            <select
-              value={branchId}
-              onChange={(event) => setBranchId(event.target.value)}
-              className="min-w-56 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm"
-            >
-              {branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {locale === 'ar' ? branch.nameAr : branch.nameEn}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <nav className="mt-5 flex flex-wrap gap-2" aria-label={labels.nav.overview}>
-          {allowedTabs.map((item) => (
-            <Link
-              key={item}
-              href={`/${locale}/admin/communications${item === 'overview' ? '' : `/${item}`}`}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                item === tab ? 'bg-brand text-white' : 'bg-ink/5 text-ink/65 hover:bg-ink/10'
-              }`}
-            >
-              {labels.tabs[item]}
-            </Link>
-          ))}
-        </nav>
+      <header className="flex justify-end rounded-3xl border border-ink/10 bg-card p-4">
+        <label className="text-sm text-ink/70">
+          <span className="mb-1 block text-xs uppercase tracking-wide text-ink/45">
+            {labels.common.branch}
+          </span>
+          <select
+            value={branchId}
+            onChange={(event) => setBranchId(event.target.value)}
+            className="min-w-56 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm"
+          >
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {locale === 'ar' ? branch.nameAr : branch.nameEn}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
 
       {error ? (
