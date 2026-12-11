@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDictionary, isLocale } from '@sms/i18n';
-import { AcademicForm, type AcademicFormField } from '@/components/academic/academic-form';
+import {
+  StudentRegistrationForm,
+  type StudentRegistrationSectionOption,
+} from '@/components/admissions/student-registration-form';
 import { listSections } from '@/lib/academic/service';
 import { hasPermission } from '@/lib/security/authorization';
 import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
@@ -9,6 +12,18 @@ import { getServerCsrfToken, getServerSession } from '@/lib/security/server-cont
 export const dynamic = 'force-dynamic';
 
 type PageProps = { params: Promise<{ locale: string }> };
+
+async function loadSections(context: NonNullable<Awaited<ReturnType<typeof getServerSession>>>) {
+  const items = [];
+  let page = 1;
+  for (;;) {
+    const result = await listSections(context, { status: 'ACTIVE', pageSize: 100, page });
+    items.push(...result.items);
+    if (page >= result.totalPages || page >= 20) break;
+    page += 1;
+  }
+  return items;
+}
 
 export default async function RegisterStudentPage({ params }: PageProps) {
   const { locale } = await params;
@@ -26,68 +41,19 @@ export default async function RegisterStudentPage({ params }: PageProps) {
       <p className="rounded-lg bg-red-50 p-4 text-sm text-red-800">{labels.messages.forbidden}</p>
     );
   }
-  const sectionsResult = hasPermission(context, 'academic.section.view')
-    ? await listSections(context, { status: 'ACTIVE', pageSize: 100 })
-    : { items: [] };
-  const sectionOptions = sectionsResult.items.map((section) => ({
-    value: section.id,
-    label: `${locale === 'ar' ? section.branchNameAr : section.branchNameEn} / ${
-      section.academicYearName
-    } / ${locale === 'ar' ? section.gradeNameAr : section.gradeNameEn} / ${
-      locale === 'ar' ? section.nameAr : section.nameEn
-    } (${section.enrolledCount}/${section.capacity})`,
+  const sections = hasPermission(context, 'academic.section.view')
+    ? await loadSections(context)
+    : [];
+  const sectionOptions: StudentRegistrationSectionOption[] = sections.map((section) => ({
+    id: section.id,
+    gradeId: section.gradeId,
+    gradeLabel: locale === 'ar' ? section.gradeNameAr : section.gradeNameEn,
+    sectionLabel: locale === 'ar' ? section.nameAr : section.nameEn,
+    branchLabel: locale === 'ar' ? section.branchNameAr : section.branchNameEn,
+    academicYearLabel: section.academicYearName,
+    capacity: section.capacity,
+    enrolledCount: section.enrolledCount,
   }));
-  const fields: AcademicFormField[] = [
-    {
-      name: 'sectionId',
-      label: labels.fields.section,
-      type: 'select',
-      required: true,
-      options: sectionOptions,
-    },
-    {
-      name: 'enrollmentDate',
-      label: labels.fields.enrollmentDate,
-      type: 'date',
-      required: true,
-    },
-    {
-      name: 'enrollmentType',
-      label: labels.fields.enrollmentType,
-      type: 'select',
-      required: true,
-      options: Object.entries(labels.enrollmentTypes)
-        .filter(([value]) => ['NEW', 'TRANSFER'].includes(value))
-        .map(([value, label]) => ({ value, label })),
-    },
-    { name: 'nameEn', label: labels.fields.studentNameEn, type: 'text', required: true },
-    { name: 'nameAr', label: labels.fields.studentNameAr, type: 'text', required: true },
-    { name: 'dateOfBirth', label: labels.fields.dateOfBirth, type: 'date', required: true },
-    { name: 'placeOfBirth', label: labels.fields.placeOfBirth, type: 'text', nullable: true },
-    {
-      name: 'gender',
-      label: labels.fields.gender,
-      type: 'select',
-      required: true,
-      options: Object.entries(labels.genders).map(([value, label]) => ({ value, label })),
-    },
-    { name: 'nationality', label: labels.fields.nationality, type: 'text', nullable: true },
-    { name: 'phone', label: labels.fields.phone, type: 'text', nullable: true },
-    { name: 'email', label: labels.fields.email, type: 'text', nullable: true },
-    { name: 'address', label: labels.fields.address, type: 'textarea', nullable: true },
-    { name: 'previousSchool', label: labels.fields.previousSchool, type: 'text', nullable: true },
-    { name: 'guardianNameEn', label: labels.fields.guardianNameEn, type: 'text', required: true },
-    { name: 'guardianNameAr', label: labels.fields.guardianNameAr, type: 'text', nullable: true },
-    { name: 'guardianPhone', label: labels.fields.guardianPhone, type: 'text', required: true },
-    { name: 'guardianEmail', label: labels.fields.guardianEmail, type: 'text', nullable: true },
-    {
-      name: 'guardianRelationship',
-      label: labels.fields.guardianRelationship,
-      type: 'text',
-      nullable: true,
-    },
-    { name: 'notes', label: labels.fields.notes, type: 'textarea', nullable: true },
-  ];
   return (
     <div className="space-y-6">
       <header>
@@ -110,21 +76,12 @@ export default async function RegisterStudentPage({ params }: PageProps) {
           ) : null}
         </div>
       ) : (
-        <AcademicForm
+        <StudentRegistrationForm
+          locale={locale}
+          mode="create"
           endpoint="/api/v1/admin/students/register"
-          method="POST"
           csrfToken={await getServerCsrfToken()}
-          fields={fields}
-          initial={{ enrollmentDate: new Date().toISOString().slice(0, 10), enrollmentType: 'NEW' }}
-          labels={{
-            save: labels.actions.save,
-            saved: labels.messages.registered,
-            actionFailed: labels.messages.actionFailed,
-            select: labels.fields.section,
-            none: labels.fields.allSections,
-          }}
-          submitLabel={labels.actions.registerStudent}
-          onDoneHref={`/${locale}/admin/students`}
+          sections={sectionOptions}
         />
       )}
     </div>

@@ -12,9 +12,53 @@ const idSchema = z.string().uuid();
 const nameSchema = z.string().trim().min(1).max(160);
 const optionalNameSchema = z.string().trim().max(160).nullable().optional();
 const optionalTextSchema = z.string().trim().max(1000).nullable().optional();
+const optionalLongTextSchema = z.string().trim().max(4000).nullable().optional();
 const emailSchema = z.string().trim().toLowerCase().email().max(320).nullable().optional();
 const phoneSchema = z.string().trim().max(40).nullable().optional();
+const identifierSchema = z.string().trim().max(80).nullable().optional();
 const dateSchema = z.coerce.date();
+
+const registrationDetailShape = {
+  schoolStudentCode: identifierSchema,
+  nationalId: identifierSchema,
+  studentCode: identifierSchema,
+  registrationNumber: identifierSchema,
+  nonEgyptianBirthDate: z.coerce.date().nullable().optional(),
+  originalNationality: optionalNameSchema,
+  countryComingFrom: optionalNameSchema,
+  otherNationality: optionalNameSchema,
+  religion: optionalNameSchema,
+  registrationType: optionalNameSchema,
+  inclusionStatus: optionalNameSchema,
+  educationalGovernorate: optionalNameSchema,
+  guardianshipReason: optionalNameSchema,
+  chronicDiseases: optionalLongTextSchema,
+  fatherNameEn: optionalNameSchema,
+  fatherNameAr: optionalNameSchema,
+  fatherNationalId: identifierSchema,
+  fatherQualification: optionalNameSchema,
+  fatherOccupation: optionalNameSchema,
+  fatherPhone: phoneSchema,
+  fatherAddress: optionalTextSchema,
+  motherNameEn: optionalNameSchema,
+  motherNameAr: optionalNameSchema,
+  motherNationalId: identifierSchema,
+  motherQualification: optionalNameSchema,
+  motherOccupation: optionalNameSchema,
+  motherPhone: phoneSchema,
+  motherAddress: optionalTextSchema,
+  guardianNationalId: identifierSchema,
+  guardianQualification: optionalNameSchema,
+  guardianOccupation: optionalNameSchema,
+  guardianAddress: optionalTextSchema,
+  enrollmentRegistrationType: optionalNameSchema,
+  enrollmentNote: optionalLongTextSchema,
+  foreignLanguage: optionalNameSchema,
+  secondLanguage: optionalNameSchema,
+  exemptions: optionalLongTextSchema,
+  specialization: optionalNameSchema,
+  gradeId: idSchema.optional(),
+};
 const codeSchema = z
   .string()
   .trim()
@@ -162,6 +206,13 @@ export const updateStudentSchema = atLeastOneField(
       email: emailSchema,
       previousSchool: optionalNameSchema,
       photoAttachmentId: idSchema.nullable().optional(),
+      sectionId: idSchema.optional(),
+      enrollmentDate: dateSchema.optional(),
+      guardianNameEn: optionalNameSchema,
+      guardianNameAr: optionalNameSchema,
+      guardianPhone: phoneSchema,
+      guardianRelationship: optionalNameSchema,
+      ...registrationDetailShape,
     })
     .strict(),
 );
@@ -218,6 +269,12 @@ export const createEnrollmentSchema = z
     enrollmentDate: dateSchema,
     enrollmentType: z.enum(ENROLLMENT_TYPES),
     notes: z.string().trim().max(2000).nullable().optional(),
+    enrollmentRegistrationType: optionalNameSchema,
+    enrollmentNote: optionalLongTextSchema,
+    foreignLanguage: optionalNameSchema,
+    secondLanguage: optionalNameSchema,
+    exemptions: optionalLongTextSchema,
+    specialization: optionalNameSchema,
   })
   .strict();
 
@@ -242,6 +299,7 @@ export const registerStudentSchema = z
     guardianEmail: emailSchema,
     guardianRelationship: optionalNameSchema,
     notes: optionalTextSchema,
+    ...registrationDetailShape,
   })
   .strict();
 
@@ -306,3 +364,10 @@ export const updateDocumentCategorySchema = atLeastOneField(
 );
 
 export const applicationStatusSchema = z.enum(APPLICATION_STATUSES);
+
+export const confirmStudentImportSchema = z
+  .object({
+    batchId: z.string().uuid(),
+    duplicateStrategy: z.enum(['SKIP', 'FAIL']).optional(),
+  })
+  .strict();

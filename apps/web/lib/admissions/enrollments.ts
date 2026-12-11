@@ -134,6 +134,12 @@ export interface CreateEnrollmentInput {
   enrollmentDate: Date;
   enrollmentType: EnrollmentType;
   notes?: string | null;
+  enrollmentRegistrationType?: string | null;
+  enrollmentNote?: string | null;
+  foreignLanguage?: string | null;
+  secondLanguage?: string | null;
+  exemptions?: string | null;
+  specialization?: string | null;
 }
 
 interface InternalEnrollmentOptions {
@@ -247,6 +253,12 @@ export async function createEnrollmentInTransaction(
       sectionId: section.id,
       enrollmentDate: input.enrollmentDate,
       enrollmentType: input.enrollmentType,
+      enrollmentRegistrationType: input.enrollmentRegistrationType?.trim() || null,
+      enrollmentNote: input.enrollmentNote?.trim() || null,
+      foreignLanguage: input.foreignLanguage?.trim() || null,
+      secondLanguage: input.secondLanguage?.trim() || null,
+      exemptions: input.exemptions?.trim() || null,
+      specialization: input.specialization?.trim() || null,
       status: 'ACTIVE',
       notes: input.notes?.trim() || null,
       createdBy: context.user.id,

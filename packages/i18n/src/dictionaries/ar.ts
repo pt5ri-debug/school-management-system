@@ -302,6 +302,7 @@ export const ar: Dictionary = {
       nav: {
         applications: 'القبول',
         students: 'الطلاب',
+        importStudents: 'استيراد الطلاب',
         registerStudent: 'تسجيل طالب',
         guardians: 'أولياء الأمور',
         enrollments: 'التسجيلات',

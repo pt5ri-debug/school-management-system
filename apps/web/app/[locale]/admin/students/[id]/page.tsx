@@ -3,6 +3,13 @@ import { notFound } from 'next/navigation';
 import { getDictionary, isLocale } from '@sms/i18n';
 import { StudentActions } from '@/components/admissions/student-actions';
 import { getStudent, listGuardians } from '@/lib/admissions/people';
+import {
+  REGISTRATION_FIELDS,
+  REGISTRATION_SECTIONS,
+  registrationFieldLabel,
+  registrationSectionLabel,
+  type RegistrationField,
+} from '@/lib/admissions/registration-fields';
 import { hasPermission } from '@/lib/security/authorization';
 import { getServerCsrfToken, getServerSession } from '@/lib/security/server-context';
 
@@ -39,6 +46,104 @@ export default async function StudentDetailPage({ params }: PageProps) {
       <dd className="mt-1 text-sm text-ink">{value || '—'}</dd>
     </div>
   );
+  const relationshipKey = (value: string | null | undefined): string => {
+    const normalized = (value ?? '')
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, '_');
+    if (['الأب', 'الاب', 'FATHER'].includes(normalized)) return 'FATHER';
+    if (['الأم', 'الام', 'MOTHER'].includes(normalized)) return 'MOTHER';
+    if (['ولي الأمر', 'ولي الامر', 'LEGAL_GUARDIAN', 'GUARDIAN'].includes(normalized)) {
+      return 'LEGAL_GUARDIAN';
+    }
+    return normalized;
+  };
+  const guardianByRelationship = (relationship: string) =>
+    student.guardians.find((guardian) => relationshipKey(guardian.relationship) === relationship);
+  const father = guardianByRelationship('FATHER');
+  const mother = guardianByRelationship('MOTHER');
+  const legalGuardian =
+    student.guardians.find((guardian) => guardian.isPrimary) ??
+    student.guardians.find((guardian) =>
+      ['LEGAL_GUARDIAN', 'GUARDIAN'].includes((guardian.relationship ?? '').trim().toUpperCase()),
+    );
+  const registrationValue = (registrationField: RegistrationField): string | null => {
+    const enrollment = student.currentEnrollment;
+    switch (registrationField.key) {
+      case 'studentName':
+        return [student.nameAr, student.nameEn].filter(Boolean).join(' / ') || null;
+      case 'gradeId':
+        return enrollment
+          ? locale === 'ar'
+            ? enrollment.gradeNameAr
+            : enrollment.gradeNameEn
+          : null;
+      case 'sectionId':
+        return enrollment
+          ? locale === 'ar'
+            ? enrollment.sectionNameAr
+            : enrollment.sectionNameEn
+          : null;
+      case 'enrollmentDate':
+        return enrollment?.enrollmentDate?.slice(0, 10) ?? null;
+      case 'enrollmentRegistrationType':
+        return enrollment?.enrollmentRegistrationType ?? null;
+      case 'enrollmentNote':
+        return enrollment?.enrollmentNote ?? null;
+      case 'foreignLanguage':
+        return enrollment?.foreignLanguage ?? null;
+      case 'secondLanguage':
+        return enrollment?.secondLanguage ?? null;
+      case 'exemptions':
+        return enrollment?.exemptions ?? null;
+      case 'specialization':
+        return enrollment?.specialization ?? null;
+      case 'fatherName':
+        return [father?.nameAr, father?.nameEn].filter(Boolean).join(' / ') || null;
+      case 'fatherNationalId':
+        return father?.nationalId ?? null;
+      case 'fatherQualification':
+        return father?.qualification ?? null;
+      case 'fatherOccupation':
+        return father?.occupation ?? null;
+      case 'fatherPhone':
+        return father?.phone ?? null;
+      case 'fatherAddress':
+        return father?.address ?? null;
+      case 'motherName':
+        return [mother?.nameAr, mother?.nameEn].filter(Boolean).join(' / ') || null;
+      case 'motherNationalId':
+        return mother?.nationalId ?? null;
+      case 'motherQualification':
+        return mother?.qualification ?? null;
+      case 'motherOccupation':
+        return mother?.occupation ?? null;
+      case 'motherPhone':
+        return mother?.phone ?? null;
+      case 'motherAddress':
+        return mother?.address ?? null;
+      case 'guardianName':
+        return [legalGuardian?.nameAr, legalGuardian?.nameEn].filter(Boolean).join(' / ') || null;
+      case 'guardianRelationship':
+        return legalGuardian?.relationship ?? null;
+      case 'guardianNationalId':
+        return legalGuardian?.nationalId ?? null;
+      case 'guardianQualification':
+        return legalGuardian?.qualification ?? null;
+      case 'guardianOccupation':
+        return legalGuardian?.occupation ?? null;
+      case 'guardianPhone':
+        return legalGuardian?.phone ?? null;
+      case 'guardianAddress':
+        return legalGuardian?.address ?? null;
+      case 'gender':
+        return labels.genders[student.gender as keyof typeof labels.genders] ?? student.gender;
+      case 'nonEgyptianBirthDate':
+        return student.nonEgyptianBirthDate?.slice(0, 10) ?? null;
+      default:
+        return (student[registrationField.key as keyof typeof student] as string | null) ?? null;
+    }
+  };
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -56,6 +161,14 @@ export default async function StudentDetailPage({ params }: PageProps) {
           <span className="rounded-full bg-brand/10 px-3 py-1.5 text-sm font-semibold text-brand">
             {labels.statuses[student.status as keyof typeof labels.statuses] ?? student.status}
           </span>
+          {hasPermission(context, 'student.profile.update') ? (
+            <Link
+              href={`/${locale}/admin/students/${student.id}/edit`}
+              className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-semibold text-ink/75"
+            >
+              {labels.actions.edit}
+            </Link>
+          ) : null}
           {hasPermission(context, 'student-affairs.record.view') ? (
             <Link
               href={`/${locale}/admin/student-affairs/records/${student.id}`}
@@ -74,6 +187,33 @@ export default async function StudentDetailPage({ params }: PageProps) {
           ) : null}
         </div>
       </header>
+
+      <section className="space-y-5 rounded-2xl border border-ink/10 bg-card p-5">
+        <h3 className="text-lg font-semibold text-ink">
+          {locale === 'ar' ? 'بيانات التسجيل الكاملة' : 'Complete registration data'}
+        </h3>
+        {REGISTRATION_SECTIONS.map((registrationSection) => (
+          <div key={registrationSection.key}>
+            <h4 className="mb-3 border-b border-ink/10 pb-2 text-sm font-semibold text-ink/75">
+              {registrationSectionLabel(registrationSection, locale)}
+            </h4>
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {REGISTRATION_FIELDS.filter(
+                (registrationField) => registrationField.section === registrationSection.key,
+              ).map((registrationField) => (
+                <div key={registrationField.key}>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+                    {registrationField.order}. {registrationFieldLabel(registrationField, locale)}
+                  </dt>
+                  <dd className="mt-1 text-sm text-ink">
+                    {registrationValue(registrationField) || '—'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </section>
 
       <section className="rounded-2xl border border-ink/10 bg-card p-5">
         <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

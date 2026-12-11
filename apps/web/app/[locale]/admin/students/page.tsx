@@ -66,12 +66,20 @@ export default async function StudentsPage({ params, searchParams }: PageProps) 
         {hasPermission(context, 'student.profile.create') &&
         hasPermission(context, 'enrollment.create') &&
         hasPermission(context, 'guardian.manage') ? (
-          <Link
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
-            href={`/${locale}/admin/students/new`}
-          >
-            {labels.actions.registerStudent}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              className="rounded-lg border border-brand/30 bg-brand/5 px-4 py-2 text-sm font-semibold text-brand"
+              href={`/${locale}/admin/students/import`}
+            >
+              {labels.nav.importStudents}
+            </Link>
+            <Link
+              className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
+              href={`/${locale}/admin/students/new`}
+            >
+              {labels.actions.registerStudent}
+            </Link>
+          </div>
         ) : null}
       </header>
       <form

@@ -1,0 +1,457 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import ExcelJS from 'exceljs';
+import type { PrismaClient } from '@/src/generated/prisma/client';
+import type { AuthContext } from '@/lib/security/session';
+import { ensureSecurityPermissions } from '@/lib/security/permissions';
+import {
+  TEST_ORIGIN,
+  authHeaders,
+  createOrganization,
+  createRole,
+  createTestDatabase,
+  createTestUser,
+  loginUser,
+  type TestDatabase,
+} from '../security/helpers';
+import { REGISTRATION_FIELD_BY_ORDER } from '@/lib/admissions/registration-fields';
+
+let database: TestDatabase;
+let prisma: PrismaClient;
+let organizationId: string;
+let branchAId: string;
+let branchBId: string;
+let yearId: string;
+let gradeId: string;
+let sectionId: string;
+let allContext: AuthContext;
+let branchAContext: AuthContext;
+
+async function contextFor(email: string): Promise<AuthContext> {
+  const session = await loginUser(email);
+  const { getSessionFromRequest } = await import('@/lib/security/session');
+  const context = await getSessionFromRequest(
+    new Request(`${TEST_ORIGIN}/admin`, {
+      headers: authHeaders(session.session.token, session.session.csrfToken),
+    }),
+  );
+  if (!context) throw new Error('Session context was not created');
+  return context;
+}
+
+function validRow(overrides: Record<string, string> = {}): Record<string, string> {
+  return {
+    schoolStudentCode: 'SCH-IMP-1001',
+    gradeId: 'الصف الأول',
+    studentName: 'طالب استيراد اختبار',
+    nationalId: '30101011234567',
+    studentCode: 'STD-IMP-1001',
+    registrationNumber: 'REG-IMP-1001',
+    nonEgyptianBirthDate: '',
+    placeOfBirth: 'القاهرة',
+    originalNationality: 'مصري',
+    countryComingFrom: 'مصر',
+    otherNationality: '',
+    religion: 'الإسلام',
+    gender: 'MALE',
+    registrationType: 'جديد',
+    inclusionStatus: 'غير مدمج',
+    educationalGovernorate: 'القاهرة',
+    guardianshipReason: '',
+    fatherName: 'أحمد الأب',
+    fatherNationalId: '',
+    fatherQualification: 'بكالوريوس',
+    fatherOccupation: 'مهندس',
+    fatherPhone: '01000000001',
+    fatherAddress: 'القاهرة',
+    motherName: 'منى الأم',
+    motherNationalId: '',
+    motherQualification: 'بكالوريوس',
+    motherOccupation: 'طبيبة',
+    motherPhone: '01000000002',
+    motherAddress: 'القاهرة',
+    guardianName: 'أحمد الأب',
+    guardianRelationship: 'الأب',
+    guardianNationalId: '',
+    guardianQualification: 'بكالوريوس',
+    guardianOccupation: 'مهندس',
+    guardianPhone: '01000000001',
+    guardianAddress: 'القاهرة',
+    chronicDiseases: 'لا يوجد',
+    enrollmentDate: '2026-09-01',
+    enrollmentRegistrationType: 'جديد',
+    enrollmentNote: 'ملاحظة استيراد',
+    foreignLanguage: 'الإنجليزية',
+    secondLanguage: 'الفرنسية',
+    sectionId: 'الصف الأول أ',
+    exemptions: '',
+    specialization: '',
+    ...overrides,
+  };
+}
+
+async function workbookFile(rows: Array<Record<string, string>>): Promise<File> {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet('Students');
+  worksheet.addRow(REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr));
+  for (const row of rows) {
+    worksheet.addRow(REGISTRATION_FIELD_BY_ORDER.map((field) => row[field.key] ?? ''));
+  }
+  const buffer = await workbook.xlsx.writeBuffer();
+  return new File([buffer as ArrayBuffer], 'students.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+}
+
+beforeAll(async () => {
+  database = await createTestDatabase('registration-import');
+  prisma = database.prisma;
+  const organization = await createOrganization(prisma, 'registration-import', 'A1');
+  organizationId = organization.organizationId;
+  branchAId = organization.branchId;
+  await ensureSecurityPermissions(prisma);
+  const permissions = await prisma.permission.findMany({ select: { code: true } });
+  const role = await createRole(
+    prisma,
+    organizationId,
+    'registration-import-administrator',
+    permissions.map((permission) => permission.code),
+  );
+  await createTestUser(prisma, {
+    organizationId,
+    branchId: branchAId,
+    email: 'registration-import-admin@example.test',
+    roleId: role.id,
+    allBranches: true,
+  });
+  await createTestUser(prisma, {
+    organizationId,
+    branchId: branchAId,
+    email: 'registration-import-branch@example.test',
+    roleId: role.id,
+    allBranches: false,
+  });
+  allContext = await contextFor('registration-import-admin@example.test');
+  branchAContext = await contextFor('registration-import-branch@example.test');
+
+  const academic = await import('@/lib/academic/service');
+  const stage = await academic.createEducationalStage(allContext, {
+    code: 'primary',
+    nameEn: 'Primary',
+    nameAr: 'الابتدائي',
+    displayOrder: 1,
+  });
+  const grade = await academic.createGrade(allContext, {
+    stageId: stage.id,
+    code: 'G1',
+    nameEn: 'Grade 1',
+    nameAr: 'الصف الأول',
+    displayOrder: 1,
+  });
+  gradeId = grade.id;
+  const branchB = await academic.createBranch(allContext, {
+    code: 'B2',
+    nameEn: 'Branch B',
+    nameAr: 'الفرع ب',
+    stageIds: [stage.id],
+  });
+  branchBId = branchB.id;
+  await prisma.branchStage.upsert({
+    where: { branchId_stageId: { branchId: branchAId, stageId: stage.id } },
+    create: { organizationId, branchId: branchAId, stageId: stage.id },
+    update: {},
+  });
+  const year = await academic.createAcademicYear(allContext, {
+    name: '2026-2027',
+    startsOn: new Date('2026-08-20T00:00:00.000Z'),
+    endsOn: new Date('2027-06-20T00:00:00.000Z'),
+    isActive: true,
+  });
+  yearId = year.id;
+  const section = await academic.createSection(allContext, {
+    branchId: branchAId,
+    academicYearId: yearId,
+    gradeId,
+    code: 'G1-A',
+    nameEn: 'Grade 1 A',
+    nameAr: 'الصف الأول أ',
+    capacity: 5,
+  });
+  sectionId = section.id;
+  await academic.createSection(allContext, {
+    branchId: branchBId,
+    academicYearId: yearId,
+    gradeId,
+    code: 'G1-B',
+    nameEn: 'Grade 1 B',
+    nameAr: 'الصف الأول ب',
+    capacity: 5,
+  });
+  const settings = await import('@/lib/admissions/settings');
+  await settings.updateAdmissionSettings(allContext, { requireDocumentsForApproval: false });
+  const shared = await import('@/lib/admissions/shared');
+  await shared.ensureDocumentCategories(prisma, organizationId);
+});
+
+afterAll(async () => {
+  await database.close();
+});
+
+describe('student registration Excel import', () => {
+  it('builds a template containing every field and both registration type headers', async () => {
+    const { buildStudentRegistrationTemplate } = await import('@/lib/admissions/import-template');
+    const buffer = await buildStudentRegistrationTemplate(allContext, {
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
+    const worksheet = workbook.getWorksheet('Students');
+    expect(worksheet).toBeTruthy();
+    const headers = REGISTRATION_FIELD_BY_ORDER.map((field) =>
+      String(worksheet?.getRow(1).getCell(field.order).value ?? ''),
+    );
+    expect(headers).toHaveLength(45);
+    expect(headers.filter((header) => header === 'نوع القيد')).toHaveLength(2);
+    expect(workbook.getWorksheet('Instructions')).toBeTruthy();
+    expect(workbook.getWorksheet('Sample')).toBeTruthy();
+  });
+
+  it('previews, validates, deduplicates, and imports rows in one confirmation', async () => {
+    const { previewStudentImport, confirmStudentImport, buildStudentImportResults } =
+      await import('@/lib/admissions/import');
+    const file = await workbookFile([
+      validRow(),
+      validRow({ studentName: 'طالب مكرر', studentCode: 'STD-IMP-1002' }),
+      validRow({ studentName: '', nationalId: '', studentCode: 'STD-IMP-1003' }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    expect(preview.batch.totalRows).toBe(3);
+    expect(preview.batch.validRows).toBe(1);
+    expect(preview.batch.duplicateRows).toBe(1);
+    expect(preview.batch.invalidRows).toBe(1);
+    expect(preview.rows.find((row) => row.rowNumber === 2)?.status).toBe('VALID');
+    expect(preview.rows.find((row) => row.rowNumber === 3)?.status).toBe('DUPLICATE');
+    expect(preview.rows.find((row) => row.rowNumber === 4)?.status).toBe('INVALID');
+
+    const result = await confirmStudentImport(allContext, {
+      batchId: preview.batch.id,
+      duplicateStrategy: 'SKIP',
+    });
+    expect(result.batch.status).toBe('PARTIAL');
+    expect(result.batch.importedRows).toBe(1);
+    expect(result.batch.skippedRows).toBe(1);
+    expect(result.batch.failedRows).toBe(1);
+    expect(result.rows.find((row) => row.rowNumber === 2)?.status).toBe('IMPORTED');
+    expect(result.rows.find((row) => row.rowNumber === 3)?.status).toBe('SKIPPED');
+
+    const student = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId: '30101011234567' },
+      include: {
+        personProfile: {
+          include: {
+            studentLinks: { include: { guardian: { include: { guardianRecord: true } } } },
+          },
+        },
+        enrollments: true,
+      },
+    });
+    expect(student.schoolStudentCode).toBe('SCH-IMP-1001');
+    expect(student.registrationType).toBe('جديد');
+    expect(student.chronicDiseases).toBe('لا يوجد');
+    expect(student.personProfile.nameAr).toBe('طالب استيراد اختبار');
+    expect(student.personProfile.studentLinks).toHaveLength(2);
+    const primary = student.personProfile.studentLinks.find((link) => link.isPrimary);
+    expect(primary?.relationship).toBe('الأب');
+    expect(primary?.guardian.guardianRecord?.qualification).toBe('بكالوريوس');
+    const enrollment = student.enrollments[0];
+    expect(enrollment?.sectionId).toBe(sectionId);
+    expect(enrollment?.foreignLanguage).toBe('الإنجليزية');
+    expect(enrollment?.secondLanguage).toBe('الفرنسية');
+    expect(enrollment?.enrollmentRegistrationType).toBe('جديد');
+    expect(enrollment?.enrollmentNote).toBe('ملاحظة استيراد');
+
+    const report = await buildStudentImportResults(allContext, preview.batch.id);
+    expect(report.buffer.byteLength).toBeGreaterThan(0);
+    const reportWorkbook = new ExcelJS.Workbook();
+    await reportWorkbook.xlsx.load(report.buffer as unknown as ArrayBuffer);
+    expect(reportWorkbook.getWorksheet('Rows')?.rowCount).toBe(4);
+  });
+
+  it('updates every registration group without losing history', async () => {
+    const people = await import('@/lib/admissions/people');
+    const student = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId: '30101011234567' },
+    });
+    const updated = await people.updateStudent(allContext, student.id, {
+      nameAr: 'اسم محدث',
+      nameEn: 'Updated Student',
+      registrationType: 'تحويل',
+      chronicDiseases: 'ربو',
+      fatherNameAr: 'أحمد المحدث',
+      fatherNameEn: 'Ahmed Updated',
+      fatherQualification: 'ماجستير',
+      fatherPhone: '01000000001',
+      guardianNameAr: 'أحمد المحدث',
+      guardianNameEn: 'Ahmed Updated',
+      guardianPhone: '01000000001',
+      guardianRelationship: 'الأب',
+      enrollmentRegistrationType: 'مستجد',
+      enrollmentNote: 'ملاحظة محدثة',
+      foreignLanguage: 'الإنجليزية',
+      secondLanguage: 'الألمانية',
+      exemptions: 'إعفاء',
+      specialization: 'رياضيات',
+    });
+    expect(updated.nameAr).toBe('اسم محدث');
+    expect(updated.registrationType).toBe('تحويل');
+    expect(updated.chronicDiseases).toBe('ربو');
+    expect(updated.currentEnrollment?.enrollmentRegistrationType).toBe('مستجد');
+    expect(updated.currentEnrollment?.secondLanguage).toBe('الألمانية');
+    expect(updated.currentEnrollment?.exemptions).toBe('إعفاء');
+    expect(updated.currentEnrollment?.specialization).toBe('رياضيات');
+    const father = updated.guardians.find((guardian) => guardian.relationship === 'الأب');
+    expect(father?.nameEn).toBe('Ahmed Updated');
+    expect(father?.qualification).toBe('ماجستير');
+    const history = await prisma.studentStatusHistory.count({ where: { studentId: student.id } });
+    expect(history).toBeGreaterThan(0);
+  });
+
+  it('serializes concurrent duplicate creation and duplicate import confirmation', async () => {
+    const { registerStudent } = await import('@/lib/admissions/registration');
+    const input = {
+      sectionId,
+      gradeId,
+      enrollmentDate: new Date('2026-09-01T00:00:00.000Z'),
+      enrollmentType: 'NEW' as const,
+      nameAr: 'طالب تزامن',
+      nameEn: 'Concurrent Student',
+      dateOfBirth: new Date('2001-01-01T00:00:00.000Z'),
+      gender: 'MALE' as const,
+      guardianNameEn: 'Concurrent Guardian',
+      guardianNameAr: 'ولي أمر التزامن',
+      guardianPhone: '01000000019',
+      guardianRelationship: 'LEGAL_GUARDIAN',
+      nationalId: '30101011234570',
+    };
+    const registrationResults = await Promise.allSettled([
+      registerStudent(allContext, input),
+      registerStudent(allContext, input),
+    ]);
+    expect(registrationResults.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const registrationFailure = registrationResults.find((result) => result.status === 'rejected');
+    expect(registrationFailure?.status).toBe('rejected');
+    if (registrationFailure?.status === 'rejected') {
+      expect(registrationFailure.reason).toMatchObject({ status: 409 });
+    }
+
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const file = await workbookFile([
+      validRow({
+        nationalId: '30101011234571',
+        schoolStudentCode: 'SCH-IMP-2001',
+        studentCode: 'STD-IMP-2001',
+        registrationNumber: 'REG-IMP-2001',
+        studentName: 'طالب تأكيد متزامن',
+      }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    const confirmationResults = await Promise.allSettled([
+      confirmStudentImport(allContext, { batchId: preview.batch.id }),
+      confirmStudentImport(allContext, { batchId: preview.batch.id }),
+    ]);
+    expect(confirmationResults.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const confirmationFailure = confirmationResults.find((result) => result.status === 'rejected');
+    expect(confirmationFailure?.status).toBe('rejected');
+    if (confirmationFailure?.status === 'rejected') {
+      expect(confirmationFailure.reason).toMatchObject({ status: 409 });
+    }
+    expect(
+      await prisma.student.count({
+        where: { organizationId, nationalId: '30101011234571' },
+      }),
+    ).toBe(1);
+  });
+
+  it('rejects cross-branch imports and unauthorized templates', async () => {
+    const { previewStudentImport } = await import('@/lib/admissions/import');
+    const file = await workbookFile([validRow({ nationalId: '30101011234568' })]);
+    await expect(
+      previewStudentImport(branchAContext, {
+        file,
+        branchId: branchBId,
+        academicYearId: yearId,
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+
+    const { buildStudentRegistrationTemplate } = await import('@/lib/admissions/import-template');
+    const limitedPermissions = await prisma.permission.findMany({
+      where: { code: { in: ['student.profile.view'] } },
+      select: { code: true },
+    });
+    const limitedRole = await createRole(
+      prisma,
+      organizationId,
+      'registration-import-viewer',
+      limitedPermissions.map((permission) => permission.code),
+    );
+    await createTestUser(prisma, {
+      organizationId,
+      branchId: branchAId,
+      email: 'registration-import-viewer@example.test',
+      roleId: limitedRole.id,
+      allBranches: false,
+    });
+    const viewerContext = await contextFor('registration-import-viewer@example.test');
+    await expect(
+      buildStudentRegistrationTemplate(viewerContext, {
+        branchId: branchAId,
+        academicYearId: yearId,
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('prevents duplicate identifiers and rejects duplicate workbook headers', async () => {
+    const { registerStudent } = await import('@/lib/admissions/registration');
+    await expect(
+      registerStudent(allContext, {
+        sectionId,
+        gradeId,
+        enrollmentDate: new Date('2026-09-01T00:00:00.000Z'),
+        enrollmentType: 'NEW',
+        nameAr: 'طالب مكرر',
+        nameEn: 'Duplicate Student',
+        dateOfBirth: new Date('2001-01-01T00:00:00.000Z'),
+        gender: 'MALE',
+        guardianNameEn: 'Guardian Duplicate',
+        guardianNameAr: 'ولي أمر مكرر',
+        guardianPhone: '01000000009',
+        guardianRelationship: 'LEGAL_GUARDIAN',
+        nationalId: '30101011234567',
+      }),
+    ).rejects.toMatchObject({ status: 409, code: 'duplicate_student' });
+
+    const { previewStudentImport } = await import('@/lib/admissions/import');
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Students');
+    const headers = REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr);
+    worksheet.addRow([...headers, 'نوع القيد']);
+    worksheet.addRow([
+      ...REGISTRATION_FIELD_BY_ORDER.map((field) => validRow()[field.key] ?? ''),
+      'جديد',
+    ]);
+    const buffer = await workbook.xlsx.writeBuffer();
+    const file = new File([buffer as ArrayBuffer], 'duplicate-header.xlsx');
+    await expect(
+      previewStudentImport(allContext, { file, branchId: branchAId, academicYearId: yearId }),
+    ).rejects.toMatchObject({ status: 400, code: 'ambiguous_import_headers' });
+  });
+});
