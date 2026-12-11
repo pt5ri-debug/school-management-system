@@ -245,7 +245,12 @@ export function OrganizationTab({
               className="h-20 w-20 rounded-2xl border border-ink/10 bg-white object-contain p-2"
             />
           ) : null}
-          <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="text-sm" />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="text-sm"
+          />
           <PrimaryButton onClick={uploadLogo} disabled={saving}>
             {labels.organization.uploadLogo}
           </PrimaryButton>

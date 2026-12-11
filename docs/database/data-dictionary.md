@@ -36,6 +36,10 @@ Tenant root.
 | `slug`               | TEXT     | No   | Unique organization slug                                      |
 | `name_en`            | TEXT     | No   | English name                                                  |
 | `name_ar`            | TEXT     | No   | Arabic name                                                   |
+| `short_name_en`      | TEXT     | Yes  | Optional compact English institution name                     |
+| `short_name_ar`      | TEXT     | Yes  | Optional compact Arabic institution name                      |
+| `slogan_en`          | TEXT     | Yes  | Optional English institution slogan                           |
+| `slogan_ar`          | TEXT     | Yes  | Optional Arabic institution slogan                            |
 | `default_locale`     | TEXT     | No   | Default `ar`; check `ar`/`en`                                 |
 | `time_zone`          | TEXT     | No   | Default `UTC`                                                 |
 | `base_currency_code` | TEXT     | No   | FK to `currencies.code`, RESTRICT                             |

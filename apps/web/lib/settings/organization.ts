@@ -3,6 +3,8 @@ import type { Prisma } from '@/src/generated/prisma/client';
 import { prisma } from '../db';
 import { withSqliteRetry } from '../sqlite-retry';
 import { recordAuditEvent } from '../audit';
+import { inspectLogoImage } from '../branding/image';
+import { getEnvironment } from '../env';
 import { assertBranchAccess, hasAnyPermission } from '../security/authorization';
 import type { AuthContext } from '../security/session';
 import { deleteUpload, readUpload, saveUpload, StorageError } from '../storage';
@@ -47,6 +49,10 @@ export interface FieldMap {
 export const ORG_FIELDS: FieldMap[] = [
   { key: 'organization.nameEn', input: 'nameEn', column: 'nameEn', type: 'string' },
   { key: 'organization.nameAr', input: 'nameAr', column: 'nameAr', type: 'string' },
+  { key: 'organization.shortNameEn', input: 'shortNameEn', column: 'shortNameEn', type: 'string' },
+  { key: 'organization.shortNameAr', input: 'shortNameAr', column: 'shortNameAr', type: 'string' },
+  { key: 'organization.sloganEn', input: 'sloganEn', column: 'sloganEn', type: 'string' },
+  { key: 'organization.sloganAr', input: 'sloganAr', column: 'sloganAr', type: 'string' },
   { key: 'organization.legalNameEn', input: 'legalNameEn', column: 'legalNameEn', type: 'string' },
   { key: 'organization.legalNameAr', input: 'legalNameAr', column: 'legalNameAr', type: 'string' },
   {
@@ -205,6 +211,10 @@ export function organizationView(row: OrganizationRow) {
     slug: row.slug,
     nameEn: row.nameEn,
     nameAr: row.nameAr,
+    shortNameEn: row.shortNameEn,
+    shortNameAr: row.shortNameAr,
+    sloganEn: row.sloganEn,
+    sloganAr: row.sloganAr,
     legalNameEn: row.legalNameEn,
     legalNameAr: row.legalNameAr,
     registrationNumber: row.registrationNumber,
@@ -542,13 +552,44 @@ export async function updateBranchSettings(
   return getBranchSettings(context, branchId);
 }
 
-function validateLogo(file: unknown): File {
+const LOGO_EXTENSIONS: Record<string, readonly string[]> = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+};
+
+async function validateLogo(file: unknown): Promise<File> {
   if (!(file instanceof File)) throw settingsError(400, 'file_required', 'A logo file is required');
-  if (file.size > MAX_LOGO_BYTES) {
-    throw settingsError(413, 'too_large', 'The logo exceeds the 2 MB limit');
+  const limit = getEnvironment().MAX_LOGO_BYTES ?? MAX_LOGO_BYTES;
+  if (file.size > limit) {
+    throw settingsError(
+      413,
+      'too_large',
+      `The logo exceeds the ${Math.round(limit / 1024)} KB limit`,
+    );
   }
-  if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
-    throw settingsError(415, 'unsupported_type', 'Only PNG and JPEG logos are allowed');
+  const allowedExtensions = LOGO_EXTENSIONS[file.type];
+  if (!allowedExtensions) {
+    throw settingsError(415, 'unsupported_type', 'Only PNG, JPEG, and WebP logos are allowed');
+  }
+  const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+  if (!allowedExtensions.includes(extension)) {
+    throw settingsError(415, 'extension_mismatch', 'The logo extension does not match its type');
+  }
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const image = inspectLogoImage(bytes);
+  if (!image || image.mimeType !== file.type) {
+    throw settingsError(
+      415,
+      'invalid_image',
+      'The logo content is not a valid PNG, JPEG, or WebP image',
+    );
+  }
+  if (image.width < 16 || image.height < 16) {
+    throw settingsError(400, 'image_too_small', 'The logo must be at least 16 by 16 pixels');
+  }
+  if (image.width > 4096 || image.height > 4096) {
+    throw settingsError(400, 'image_too_large', 'The logo must not exceed 4096 by 4096 pixels');
   }
   return file;
 }
@@ -566,7 +607,7 @@ export async function uploadLogo(
   } else {
     requireAllBranches(context);
   }
-  const file = validateLogo(form.get('file'));
+  const file = await validateLogo(form.get('file'));
   let stored: Awaited<ReturnType<typeof saveUpload>>;
   try {
     stored = await saveUpload(file, {
@@ -783,6 +824,10 @@ export async function getEffectiveOrganizationDisplay(context: AuthContext) {
   return {
     nameEn: row.nameEn,
     nameAr: row.nameAr,
+    shortNameEn: row.shortNameEn,
+    shortNameAr: row.shortNameAr,
+    sloganEn: row.sloganEn,
+    sloganAr: row.sloganAr,
     defaultLocale: row.defaultLocale,
     supportedLocales: parseJsonArray(row.supportedLocalesJson),
     timeZone: row.timeZone,

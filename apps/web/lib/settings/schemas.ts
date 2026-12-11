@@ -38,6 +38,10 @@ export const organizationProfileSchema = z
   .object({
     nameEn: requiredText(200).optional(),
     nameAr: requiredText(200).optional(),
+    shortNameEn: optionalText(120),
+    shortNameAr: optionalText(120),
+    sloganEn: optionalText(300),
+    sloganAr: optionalText(300),
     legalNameEn: optionalText(200),
     legalNameAr: optionalText(200),
     registrationNumber: optionalText(120),
@@ -70,6 +74,12 @@ export const regionalSettingsSchema = z
 
 export const brandingSettingsSchema = z
   .object({
+    nameEn: requiredText(200).optional(),
+    nameAr: requiredText(200).optional(),
+    shortNameEn: optionalText(120),
+    shortNameAr: optionalText(120),
+    sloganEn: optionalText(300),
+    sloganAr: optionalText(300),
     theme: z.enum(THEMES).optional(),
     loginMessageEn: optionalText(500),
     loginMessageAr: optionalText(500),

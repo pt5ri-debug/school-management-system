@@ -502,6 +502,7 @@ appropriate permission. Unsafe cookie-authenticated routes require `x-csrf-token
 | `DATABASE_URL`                 | No       | `file:../../SchoolData/database/school.db` | SQLite URL. Relative paths resolve from `apps/web/`.               |
 | `UPLOAD_DIR`                   | No       | `../../SchoolData/documents`               | Attachment folder outside `public/`.                               |
 | `MAX_UPLOAD_BYTES`             | No       | `10485760`                                 | Per-file upload limit.                                             |
+| `MAX_LOGO_BYTES`               | No       | `2097152`                                  | Institution logo limit; must be lower than the upload limit.       |
 | `BACKUP_DIR`                   | No       | `../../SchoolData/backups`                 | Backup destination.                                                |
 | `BACKUP_RETENTION_DAYS`        | No       | `14`                                       | Old backup folders pruned after a successful backup.               |
 | `LOG_DIR`                      | No       | `../../SchoolData/logs`                    | Windows start-script log destination.                              |

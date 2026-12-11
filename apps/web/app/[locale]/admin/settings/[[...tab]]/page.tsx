@@ -11,6 +11,7 @@ const TAB_MAP: Record<string, string> = {
   '': 'dashboard',
   dashboard: 'dashboard',
   organization: 'organization',
+  branding: 'branding',
   branches: 'branches',
   localization: 'localization',
   languages: 'localization',
@@ -56,6 +57,7 @@ export default async function Page({
     can('settings.printing.manage')
       ? ['organization']
       : []),
+    ...(can('settings.branding.manage') ? ['branding'] : []),
     ...(can('settings.branch.view') ||
     can('settings.branch.edit') ||
     can('settings.branding.manage')
