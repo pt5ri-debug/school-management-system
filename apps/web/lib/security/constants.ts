@@ -555,6 +555,16 @@ export const SECURITY_PERMISSIONS: readonly SecurityPermissionDefinition[] = [
     description: 'Create student profiles through the approval workflow.',
   },
   {
+    code: 'student.import.force',
+    module: 'student.import',
+    action: 'create',
+    scope: 'branch',
+    nameEn: 'Force import incomplete student rows',
+    nameAr: 'استيراد قسري لصفوف الطلاب غير المكتملة',
+    description:
+      'Import Excel rows with validation errors as inactive student profiles with placeholder data for correction.',
+  },
+  {
     code: 'student.profile.update',
     module: 'student.profile',
     action: 'update',
@@ -3424,6 +3434,7 @@ export const SECURITY_AUDIT_ACTIONS = {
   admissionDocumentUploaded: 'admission.document_uploaded',
   admissionDocumentReviewed: 'admission.document_reviewed',
   studentCreated: 'student.created',
+  studentImportForced: 'student.import.forced',
   studentUpdated: 'student.updated',
   studentStatusChanged: 'student.status_changed',
   guardianCreated: 'guardian.created',

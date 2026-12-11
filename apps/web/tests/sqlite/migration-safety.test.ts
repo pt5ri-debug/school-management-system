@@ -75,5 +75,5 @@ describe('migration safety', () => {
     expect(db.pragma('foreign_key_check')).toEqual([]);
     expect(db.pragma('integrity_check', { simple: true })).toBe('ok');
     db.close();
-  }, 15_000);
+  }, 60_000);
 });

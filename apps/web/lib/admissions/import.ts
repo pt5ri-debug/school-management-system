@@ -4,9 +4,18 @@ import ExcelJS from 'exceljs';
 import { prisma } from '../db';
 import { withSqliteRetry } from '../sqlite-retry';
 import { SecurityError } from '../security/errors';
+import { SECURITY_AUDIT_ACTIONS } from '../security/constants';
 import { assertBranchAccess } from '../security/authorization';
 import type { AuthContext } from '../security/session';
-import { badRequest, conflict, notFound, requirePermissionForService } from './shared';
+import {
+  badRequest,
+  conflict,
+  ensureAdmissionSettings,
+  formatNumber,
+  nextSequence,
+  notFound,
+  requirePermissionForService,
+} from './shared';
 import { IMPORT_MAX_FILE_BYTES, IMPORT_MAX_ROWS } from './import-template';
 import {
   REGISTRATION_FIELDS,
@@ -24,9 +33,10 @@ import {
   type RegistrationValidationError,
 } from './registration-validation';
 import { registerStudentInTransaction, type RegisterStudentInput } from './registration';
+import { createStudentRecordInTransaction } from './people';
 
 export type StudentImportRowStatus =
-  'VALID' | 'INVALID' | 'DUPLICATE' | 'IMPORTED' | 'SKIPPED' | 'FAILED';
+  'VALID' | 'INVALID' | 'DUPLICATE' | 'IMPORTED' | 'IMPORTED_WITH_ERRORS' | 'SKIPPED' | 'FAILED';
 
 export interface StudentImportRowView {
   id: string;
@@ -56,6 +66,7 @@ export interface StudentImportBatchView {
   invalidRows: number;
   duplicateRows: number;
   importedRows: number;
+  forcedRows: number;
   skippedRows: number;
   failedRows: number;
   uploadedByName: string | null;
@@ -534,6 +545,7 @@ function batchView(batch: {
   invalidRows: number;
   duplicateRows: number;
   importedRows: number;
+  forcedRows: number;
   skippedRows: number;
   failedRows: number;
   uploadedByUser?: { nameEn: string; nameAr: string | null } | null;
@@ -554,12 +566,166 @@ function batchView(batch: {
     invalidRows: batch.invalidRows,
     duplicateRows: batch.duplicateRows,
     importedRows: batch.importedRows,
+    forcedRows: batch.forcedRows,
     skippedRows: batch.skippedRows,
     failedRows: batch.failedRows,
     uploadedByName: batch.uploadedByUser?.nameEn ?? batch.uploadedByUser?.nameAr ?? null,
     createdAt: batch.createdAt.toISOString(),
     completedAt: batch.completedAt?.toISOString() ?? null,
   };
+}
+
+const FORCE_IMPORT_PLACEHOLDER_DOB = new Date(Date.UTC(1900, 0, 1));
+
+function parseRawData(value: string): Record<string, string> {
+  try {
+    return JSON.parse(value) as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+function parseRowErrors(value: string | null): RegistrationValidationError[] {
+  try {
+    return value ? (JSON.parse(value) as RegistrationValidationError[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function forceImportStudentRow(
+  context: AuthContext,
+  batch: {
+    id: string;
+    branchId: string;
+    academicYearId: string;
+    academicYear: { startsOn: Date };
+  },
+  row: {
+    id: string;
+    rowNumber: number;
+    rawData: string;
+    errorsJson: string | null;
+    duplicateStudentId: string | null;
+    duplicateReason: string | null;
+  },
+): Promise<{ studentId: string; placeholders: string[] }> {
+  const raw = parseRawData(row.rawData);
+  const errors = parseRowErrors(row.errorsJson);
+  const rawName = (raw.studentName ?? '').trim();
+  const normalizedGender = normalizeGender(raw.gender);
+  const nationalIdRaw = normalizeIdentifier(raw.nationalId);
+  const validNationalId = nationalIdRaw && /^\d{14}$/.test(nationalIdRaw) ? nationalIdRaw : null;
+  const birthDate = resolveRegistrationDateOfBirth(nationalIdRaw, raw.nonEgyptianBirthDate);
+  const schoolStudentCode = normalizeIdentifier(raw.schoolStudentCode);
+  const studentCode = normalizeIdentifier(raw.studentCode);
+  const registrationNumber = normalizeIdentifier(raw.registrationNumber);
+
+  return withSqliteRetry(() =>
+    prisma.$transaction(async (tx) => {
+      const placeholders: string[] = [];
+      if (!rawName) placeholders.push('studentName');
+      if (!normalizedGender) placeholders.push('gender');
+      if (!birthDate) placeholders.push('dateOfBirth');
+      if (!validNationalId) placeholders.push('nationalId');
+
+      const identifiers = [
+        ...(validNationalId ? [{ nationalId: validNationalId }] : []),
+        ...(schoolStudentCode ? [{ schoolStudentCode }] : []),
+        ...(studentCode ? [{ studentCode }] : []),
+        ...(registrationNumber ? [{ registrationNumber }] : []),
+      ];
+      const duplicate =
+        identifiers.length > 0
+          ? await tx.student.findFirst({
+              where: {
+                organizationId: context.user.organizationId,
+                OR: identifiers,
+              },
+              select: { id: true },
+            })
+          : null;
+      if (duplicate) placeholders.push('duplicateIdentifiers');
+      const keepIdentifiers = duplicate === null;
+
+      const settings = await ensureAdmissionSettings(tx, context.user.organizationId);
+      const studentNumber = formatNumber(
+        settings.studentPrefix,
+        await nextSequence(tx, context.user.organizationId, 'STUDENT'),
+        batch.academicYear.startsOn.getUTCFullYear(),
+      );
+      const created = await createStudentRecordInTransaction(tx, context, {
+        branchId: batch.branchId,
+        studentNumber,
+        nameEn: rawName || `Incomplete student - row ${row.rowNumber}`,
+        nameAr: rawName || `طالب غير مكتمل - صف ${row.rowNumber}`,
+        dateOfBirth: birthDate ?? FORCE_IMPORT_PLACEHOLDER_DOB,
+        placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
+        gender: normalizedGender ?? 'UNSPECIFIED',
+        nationality: normalizeIdentifier(raw.originalNationality),
+        address: null,
+        phone: null,
+        email: null,
+        previousSchool: null,
+        schoolStudentCode: keepIdentifiers ? schoolStudentCode : null,
+        nationalId: keepIdentifiers ? validNationalId : null,
+        studentCode: keepIdentifiers ? studentCode : null,
+        registrationNumber: keepIdentifiers ? registrationNumber : null,
+        nonEgyptianBirthDate: parseRegistrationDate(raw.nonEgyptianBirthDate),
+        originalNationality: normalizeIdentifier(raw.originalNationality),
+        countryComingFrom: normalizeIdentifier(raw.countryComingFrom),
+        otherNationality: normalizeIdentifier(raw.otherNationality),
+        religion: normalizeIdentifier(raw.religion),
+        registrationType: normalizeIdentifier(raw.registrationType),
+        inclusionStatus: normalizeIdentifier(raw.inclusionStatus),
+        educationalGovernorate: normalizeIdentifier(raw.educationalGovernorate),
+        guardianshipReason: normalizeIdentifier(raw.guardianshipReason),
+        chronicDiseases: normalizeIdentifier(raw.chronicDiseases),
+        source: 'EXCEL_IMPORT',
+        status: 'INACTIVE',
+        statusReason:
+          'Force-imported from Excel with validation errors; enrollment and guardian data pending correction.',
+      });
+      await tx.studentAdministrativeNote.create({
+        data: {
+          organizationId: context.user.organizationId,
+          branchId: batch.branchId,
+          studentId: created.id,
+          category: 'GENERAL',
+          title: 'بيانات استيراد قسري / Forced import data',
+          content: JSON.stringify({
+            batchId: batch.id,
+            rowNumber: row.rowNumber,
+            placeholders,
+            errors,
+            raw,
+            duplicateStudentId: duplicate?.id ?? row.duplicateStudentId,
+            duplicateReason: row.duplicateReason,
+          }),
+          confidentiality: 'NORMAL',
+          authorId: context.user.id,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          organizationId: context.user.organizationId,
+          branchId: batch.branchId,
+          actorType: 'USER',
+          actorId: context.user.id,
+          action: SECURITY_AUDIT_ACTIONS.studentImportForced,
+          entityType: 'Student',
+          entityId: created.id,
+          details: JSON.stringify({
+            batchId: batch.id,
+            rowNumber: row.rowNumber,
+            placeholders,
+            duplicateStudentId: duplicate?.id ?? null,
+          }),
+        },
+      });
+      return { studentId: created.id, placeholders };
+    }),
+  );
 }
 
 export async function previewStudentImport(
@@ -716,12 +882,14 @@ export async function previewStudentImport(
 
 export async function confirmStudentImport(
   context: AuthContext,
-  input: { batchId: string; duplicateStrategy?: 'SKIP' | 'FAIL' },
+  input: { batchId: string; duplicateStrategy?: 'SKIP' | 'FAIL'; forceImport?: boolean },
 ): Promise<StudentImportConfirmResult> {
   requirePermissionForService(context, 'student.profile.create');
   requirePermissionForService(context, 'student.profile.view');
   requirePermissionForService(context, 'guardian.manage');
   requirePermissionForService(context, 'enrollment.create');
+  const forceImport = input.forceImport === true;
+  if (forceImport) requirePermissionForService(context, 'student.import.force');
   const batch = await withSqliteRetry(() =>
     prisma.studentImportBatch.findFirst({
       where: { id: input.batchId, organizationId: context.user.organizationId },
@@ -750,13 +918,31 @@ export async function confirmStudentImport(
   );
   if (claimed.count === 0) throw conflict('This import batch was already processed');
   let imported = 0;
+  let forced = 0;
   let skipped = 0;
   let failed = 0;
+
+  async function failRow(rowId: string, error: unknown): Promise<void> {
+    const message = error instanceof Error ? error.message : 'Import failed';
+    await withSqliteRetry(() =>
+      prisma.studentImportRow.update({
+        where: { id: rowId },
+        data: {
+          status: 'FAILED',
+          errorsJson: JSON.stringify([
+            {
+              field: 'row',
+              code: 'IMPORT_FAILED',
+              messageAr: 'تعذر استيراد الصف.',
+              messageEn: message.slice(0, 300),
+            },
+          ]),
+        },
+      }),
+    );
+  }
+
   for (const row of rows) {
-    if (row.status === 'INVALID') {
-      failed += 1;
-      continue;
-    }
     if (row.status === 'DUPLICATE') {
       if (strategy === 'SKIP') {
         await withSqliteRetry(() =>
@@ -769,6 +955,27 @@ export async function confirmStudentImport(
         );
         failed += 1;
       }
+      continue;
+    }
+    if (forceImport && (row.status === 'INVALID' || !row.normalizedData)) {
+      try {
+        const created = await forceImportStudentRow(context, batch, row);
+        await withSqliteRetry(() =>
+          prisma.studentImportRow.update({
+            where: { id: row.id },
+            data: { status: 'IMPORTED_WITH_ERRORS', studentId: created.studentId },
+          }),
+        );
+        imported += 1;
+        forced += 1;
+      } catch (error) {
+        await failRow(row.id, error);
+        failed += 1;
+      }
+      continue;
+    }
+    if (row.status === 'INVALID') {
+      failed += 1;
       continue;
     }
     if (!row.normalizedData) {
@@ -812,34 +1019,41 @@ export async function confirmStudentImport(
       );
       imported += 1;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Import failed';
-      await withSqliteRetry(() =>
-        prisma.studentImportRow.update({
-          where: { id: row.id },
-          data: {
-            status: 'FAILED',
-            errorsJson: JSON.stringify([
-              {
-                field: 'row',
-                code: 'IMPORT_FAILED',
-                messageAr: 'تعذر استيراد الصف.',
-                messageEn: message.slice(0, 300),
-              },
-            ]),
-          },
-        }),
-      );
+      if (forceImport) {
+        try {
+          const created = await forceImportStudentRow(context, batch, row);
+          await withSqliteRetry(() =>
+            prisma.studentImportRow.update({
+              where: { id: row.id },
+              data: { status: 'IMPORTED_WITH_ERRORS', studentId: created.studentId },
+            }),
+          );
+          imported += 1;
+          forced += 1;
+          continue;
+        } catch (forceError) {
+          await failRow(row.id, forceError);
+          failed += 1;
+          continue;
+        }
+      }
+      await failRow(row.id, error);
       failed += 1;
     }
   }
   const finalStatus =
-    imported === 0 && failed > 0 ? 'FAILED' : failed > 0 || skipped > 0 ? 'PARTIAL' : 'COMPLETED';
+    imported === 0 && failed > 0
+      ? 'FAILED'
+      : failed > 0 || skipped > 0 || forced > 0
+        ? 'PARTIAL'
+        : 'COMPLETED';
   const updated = await withSqliteRetry(() =>
     prisma.studentImportBatch.update({
       where: { id: batch.id },
       data: {
         status: finalStatus,
         importedRows: imported,
+        forcedRows: forced,
         skippedRows: skipped,
         failedRows: failed,
         completedAt: new Date(),
@@ -857,7 +1071,14 @@ export async function confirmStudentImport(
         action: 'student.import.confirmed',
         entityType: 'StudentImportBatch',
         entityId: batch.id,
-        details: JSON.stringify({ imported, skipped, failed, status: finalStatus }),
+        details: JSON.stringify({
+          imported,
+          forced,
+          skipped,
+          failed,
+          forceImport,
+          status: finalStatus,
+        }),
       },
     }),
   );
@@ -934,6 +1155,7 @@ export async function buildStudentImportResults(
   summary.addRow(['Invalid', result.batch.invalidRows]);
   summary.addRow(['Duplicate', result.batch.duplicateRows]);
   summary.addRow(['Imported', result.batch.importedRows]);
+  summary.addRow(['Forced import', result.batch.forcedRows]);
   summary.addRow(['Skipped', result.batch.skippedRows]);
   summary.addRow(['Failed', result.batch.failedRows]);
   summary.getColumn(1).width = 24;

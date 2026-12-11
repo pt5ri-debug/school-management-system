@@ -2067,6 +2067,7 @@ model StudentImportBatch {
   invalidRows    Int       @default(0) @map("invalid_rows")
   duplicateRows  Int       @default(0) @map("duplicate_rows")
   importedRows   Int       @default(0) @map("imported_rows")
+  forcedRows     Int       @default(0) @map("forced_rows")
   skippedRows    Int       @default(0) @map("skipped_rows")
   failedRows     Int       @default(0) @map("failed_rows")
   uploadedBy     String    @map("uploaded_by")
