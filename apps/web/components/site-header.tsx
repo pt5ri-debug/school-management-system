@@ -22,7 +22,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink/10 bg-sand/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
         <Link
           href={`/${locale}`}
           className="flex min-w-0 items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -36,20 +36,11 @@ export function SiteHeader({
           </span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center justify-end gap-2 sm:gap-4">
           <nav
             aria-label={dictionary.nav.primary}
             className="hidden items-center gap-5 text-sm text-ink/70 lg:flex"
           >
-            <a href="#about" className="transition hover:text-brand focus-visible:text-brand">
-              {dictionary.home.nav.about}
-            </a>
-            <a href="#services" className="transition hover:text-brand focus-visible:text-brand">
-              {dictionary.home.nav.services}
-            </a>
-            <a href="#stages" className="transition hover:text-brand focus-visible:text-brand">
-              {dictionary.home.nav.stages}
-            </a>
             <Link
               href={`/${locale}/notifications`}
               className="transition hover:text-brand focus-visible:text-brand"

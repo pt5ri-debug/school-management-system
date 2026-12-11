@@ -2,10 +2,12 @@
 
 ## Purpose
 
-The public homepage presents the institution rather than the implementation phase. It introduces the
-system, its objectives, beneficiaries, management areas, educational stages, and benefits in Arabic
-and English. The application header and footer use the institution identity configured by an
-authorized administrator.
+The public homepage presents the institution rather than the implementation phase. It keeps a
+single bilingual hero section with the institution platform introduction, title, and description.
+The application header and footer use the institution identity configured by an authorized
+administrator, and the header keeps the language switcher and sign-in link. Marketing sections such
+as objectives, beneficiaries, management areas, educational stages, benefits, and closing calls to
+action are intentionally absent from the current homepage.
 
 ## Branding data
 

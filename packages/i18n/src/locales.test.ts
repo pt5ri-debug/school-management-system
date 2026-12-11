@@ -47,12 +47,13 @@ describe('locale helpers', () => {
   });
 
   it('exposes complete dictionaries for both languages', () => {
-    expect(getDictionary('en').home.stages.items.secondary).toBe('Secondary');
-    expect(getDictionary('ar').home.stages.items.secondary).toBe('المرحلة الثانوية');
+    expect(getDictionary('en').home.hero.title).toBe(
+      'Towards Smarter and More Efficient Educational Management',
+    );
+    expect(getDictionary('ar').home.hero.title).toBe('نحو إدارة تعليمية أكثر كفاءة وتميزاً');
     expect(Object.keys(getDictionary('ar'))).toEqual(Object.keys(getDictionary('en')));
-    expect(ar.home.objectives.items).toHaveLength(en.home.objectives.items.length);
-    expect(ar.home.beneficiaries.items).toHaveLength(en.home.beneficiaries.items.length);
-    expect(ar.home.services.items).toHaveLength(en.home.services.items.length);
-    expect(ar.home.benefits.items).toHaveLength(en.home.benefits.items.length);
+    expect(Object.keys(ar.home)).toEqual(Object.keys(en.home));
+    expect(ar.home.hero.description.length).toBeGreaterThan(0);
+    expect(ar.home.footer.description.length).toBeGreaterThan(0);
   });
 });

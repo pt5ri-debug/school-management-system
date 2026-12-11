@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Dictionary, Locale } from '@sms/i18n';
 import type { InstitutionBranding } from '@/lib/branding/branding';
 
@@ -23,38 +22,15 @@ export function SiteFooter({
 
   return (
     <footer className="border-t border-white/10 bg-ink text-white/70">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        <div className="lg:col-span-2">
+      <div
+        className={`mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:px-8 ${hasContact ? 'md:grid-cols-2 lg:grid-cols-3' : ''}`}
+      >
+        <div className={hasContact ? 'lg:col-span-2' : ''}>
           <p className="text-lg font-semibold text-white">{name}</p>
           <p className="mt-2 text-sm font-medium text-amber-300">{slogan}</p>
           <p className="mt-4 max-w-xl text-sm leading-7 text-white/60">
             {dictionary.home.footer.description}
           </p>
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-white">{dictionary.home.footer.navigation}</p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li>
-              <a href="#about" className="transition hover:text-amber-300">
-                {dictionary.home.nav.about}
-              </a>
-            </li>
-            <li>
-              <a href="#services" className="transition hover:text-amber-300">
-                {dictionary.home.nav.services}
-              </a>
-            </li>
-            <li>
-              <a href="#stages" className="transition hover:text-amber-300">
-                {dictionary.home.nav.stages}
-              </a>
-            </li>
-            <li>
-              <Link href={`/${locale}/login`} className="transition hover:text-amber-300">
-                {dictionary.home.nav.signIn}
-              </Link>
-            </li>
-          </ul>
         </div>
         {hasContact ? (
           <div>
