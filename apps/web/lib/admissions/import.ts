@@ -165,17 +165,30 @@ function normalizeLookup(value: string): string {
   return normalizeRegistrationHeader(value);
 }
 
-function matchLookup<T extends { id: string; code: string; nameAr: string; nameEn: string }>(
-  items: T[],
-  value: string,
-): T | undefined {
+function matchLookup<
+  T extends {
+    id: string;
+    code: string;
+    nameAr: string;
+    nameEn: string;
+    gradeNameAr?: string;
+    gradeNameEn?: string;
+  },
+>(items: T[], value: string): T | undefined {
   const wanted = normalizeLookup(value);
   if (!wanted) return undefined;
   return items.find((item) => {
-    if (item.id === value) return true;
-    return [item.code, item.nameAr, item.nameEn].some(
-      (candidate) => normalizeLookup(candidate) === wanted,
-    );
+    const candidates = [
+      item.id,
+      item.code,
+      item.nameAr,
+      item.nameEn,
+      `${item.nameAr} (${item.code})`,
+      `${item.nameEn} (${item.code})`,
+      ...(item.gradeNameAr ? [`${item.nameAr} (${item.code}) - ${item.gradeNameAr}`] : []),
+      ...(item.gradeNameEn ? [`${item.nameEn} (${item.code}) - ${item.gradeNameEn}`] : []),
+    ];
+    return candidates.some((candidate) => normalizeLookup(candidate) === wanted);
   });
 }
 
