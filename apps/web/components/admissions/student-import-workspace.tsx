@@ -57,13 +57,13 @@ const UI = {
   forceAr: 'استيراد كل الصفوف (قسري)',
   forceEn: 'Import all rows (force)',
   forceConfirmAr:
-    'سيتم إنشاء ملفات طلاب غير مكتملة وغير نشطة للصفوف غير الصالحة باستخدام بيانات بديلة. هل تريد المتابعة؟',
+    'سيتم إنشاء ملفات طلاب غير مكتملة وغير نشطة للصفوف غير الصالحة باستخدام بيانات بديلة، ما عدا الصفوف التي لا تحتوي على اسم الطالب فلن تُستورد. هل تريد المتابعة؟',
   forceConfirmEn:
-    'Incomplete inactive student profiles will be created for invalid rows using placeholder data. Continue?',
+    'Incomplete inactive student profiles will be created for invalid rows using placeholder data. Rows without a student name will not be imported. Continue?',
   forceHintAr:
-    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. لن يتم قيدها في الصفوف، وتبقى الصفوف المكررة متجاهلة.',
+    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. لن يتم قيدها في الصفوف، وتبقى الصفوف المكررة متجاهلة. لا تُستورد الصفوف التي ينقصها اسم الطالب.',
   forceHintEn:
-    'Force import creates incomplete student profiles for invalid rows for later correction. They will not be enrolled, and duplicate rows remain skipped.',
+    'Force import creates incomplete student profiles for invalid rows for later correction. They will not be enrolled, duplicate rows remain skipped, and rows without a student name are not imported.',
   forceResultAr: 'تم الاستيراد القسري. راجع الصفوف ذات الحالة «تم استيراده مع أخطاء» لتصحيحها.',
   forceResultEn:
     'Force import completed. Review rows marked "Imported with errors" and correct them.',

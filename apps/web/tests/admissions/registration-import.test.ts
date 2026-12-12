@@ -310,7 +310,7 @@ describe('student registration Excel import', () => {
         studentName: 'طالب استيراد قسري صالح',
       }),
       validRow({
-        studentName: '',
+        studentName: 'طالب ناقص البيانات',
         nationalId: '',
         schoolStudentCode: '',
         studentCode: '',
@@ -353,10 +353,10 @@ describe('student registration Excel import', () => {
     });
     expect(forcedStudent.status).toBe('INACTIVE');
     expect(forcedStudent.enrollments).toHaveLength(0);
-    expect(forcedStudent.personProfile.nameEn).toBe('Incomplete student - row 3');
-    expect(forcedStudent.personProfile.nameAr).toBe('طالب غير مكتمل - صف 3');
+    expect(forcedStudent.personProfile.nameEn).toBe('طالب ناقص البيانات');
+    expect(forcedStudent.personProfile.nameAr).toBe('طالب ناقص البيانات');
     expect(forcedStudent.administrativeNotes).toHaveLength(1);
-    expect(forcedStudent.administrativeNotes[0]?.content).toContain('"studentName"');
+    expect(forcedStudent.administrativeNotes[0]?.content).toContain('"gender"');
     expect(forcedStudent.statusHistory[0]?.reason).toContain('Force-imported');
     expect(
       await prisma.auditLog.count({
@@ -373,7 +373,7 @@ describe('student registration Excel import', () => {
     const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
     const file = await workbookFile([
       validRow({
-        studentName: '',
+        studentName: 'طالب بلا بيانات أخرى',
         nationalId: '',
         schoolStudentCode: '',
         studentCode: '',
@@ -401,6 +401,40 @@ describe('student registration Excel import', () => {
     expect(result.batch.forcedRows).toBe(1);
     expect(result.batch.failedRows).toBe(0);
     expect(result.rows[0]?.status).toBe('IMPORTED_WITH_ERRORS');
+  });
+
+  it('does not force-import rows without a student name', async () => {
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const file = await workbookFile([
+      validRow({
+        studentName: '',
+        nationalId: '',
+        schoolStudentCode: '',
+        studentCode: '',
+        registrationNumber: '',
+        sectionId: '',
+        gradeId: '',
+        nonEgyptianBirthDate: '',
+      }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    const result = await confirmStudentImport(allContext, {
+      batchId: preview.batch.id,
+      duplicateStrategy: 'SKIP',
+      forceImport: true,
+    });
+    expect(result.batch.status).toBe('FAILED');
+    expect(result.batch.importedRows).toBe(0);
+    expect(result.batch.forcedRows).toBe(0);
+    expect(result.batch.failedRows).toBe(1);
+    expect(result.rows[0]?.status).toBe('FAILED');
+    expect(result.rows[0]?.errors).toContainEqual(
+      expect.objectContaining({ code: 'FORCE_IMPORT_NAME_REQUIRED' }),
+    );
   });
 
   it('rejects force import without the dedicated permission', async () => {
