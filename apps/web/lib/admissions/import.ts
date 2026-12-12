@@ -613,6 +613,12 @@ async function forceImportStudentRow(
   const raw = parseRawData(row.rawData);
   const errors = parseRowErrors(row.errorsJson);
   const rawName = (raw.studentName ?? '').trim();
+  if (!rawName) {
+    throw badRequest(
+      'Student name is required for force import',
+      'force_import_student_name_required',
+    );
+  }
   const normalizedGender = normalizeGender(raw.gender);
   const nationalIdRaw = normalizeIdentifier(raw.nationalId);
   const validNationalId = nationalIdRaw && /^\d{14}$/.test(nationalIdRaw) ? nationalIdRaw : null;
@@ -624,7 +630,6 @@ async function forceImportStudentRow(
   return withSqliteRetry(() =>
     prisma.$transaction(async (tx) => {
       const placeholders: string[] = [];
-      if (!rawName) placeholders.push('studentName');
       if (!normalizedGender) placeholders.push('gender');
       if (!birthDate) placeholders.push('dateOfBirth');
       if (!validNationalId) placeholders.push('nationalId');
@@ -657,8 +662,8 @@ async function forceImportStudentRow(
       const created = await createStudentRecordInTransaction(tx, context, {
         branchId: batch.branchId,
         studentNumber,
-        nameEn: rawName || `Incomplete student - row ${row.rowNumber}`,
-        nameAr: rawName || `طالب غير مكتمل - صف ${row.rowNumber}`,
+        nameEn: rawName,
+        nameAr: rawName,
         dateOfBirth: birthDate ?? FORCE_IMPORT_PLACEHOLDER_DOB,
         placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
         gender: normalizedGender ?? 'UNSPECIFIED',
@@ -958,6 +963,27 @@ export async function confirmStudentImport(
       continue;
     }
     if (forceImport && (row.status === 'INVALID' || !row.normalizedData)) {
+      const raw = parseRawData(row.rawData);
+      if (!(raw.studentName ?? '').trim()) {
+        await withSqliteRetry(() =>
+          prisma.studentImportRow.update({
+            where: { id: row.id },
+            data: {
+              status: 'FAILED',
+              errorsJson: JSON.stringify([
+                {
+                  field: 'studentName',
+                  code: 'FORCE_IMPORT_NAME_REQUIRED',
+                  messageAr: 'اسم الطالب مطلوب للاستيراد القسري.',
+                  messageEn: 'Student name is required for force import.',
+                },
+              ]),
+            },
+          }),
+        );
+        failed += 1;
+        continue;
+      }
       try {
         const created = await forceImportStudentRow(context, batch, row);
         await withSqliteRetry(() =>
