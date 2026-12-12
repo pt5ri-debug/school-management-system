@@ -98,6 +98,22 @@ function validRow(overrides: Record<string, string> = {}): Record<string, string
   };
 }
 
+async function workbookFileWithHeaders(
+  headers: string[],
+  rows: Array<Record<string, string>>,
+): Promise<File> {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet('Students');
+  worksheet.addRow(headers);
+  for (const row of rows) {
+    worksheet.addRow(ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => row[field.key] ?? ''));
+  }
+  const buffer = await workbook.xlsx.writeBuffer();
+  return new File([buffer as ArrayBuffer], 'students.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+}
+
 async function workbookFile(rows: Array<Record<string, string>>): Promise<File> {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Students');
@@ -310,6 +326,126 @@ describe('student registration Excel import', () => {
     const reportWorkbook = new ExcelJS.Workbook();
     await reportWorkbook.xlsx.load(report.buffer as unknown as ArrayBuffer);
     expect(reportWorkbook.getWorksheet('Rows')?.rowCount).toBe(4);
+  });
+
+  it('imports template grade and section labels with guardian qualifications and languages', async () => {
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const file = await workbookFile([
+      validRow({
+        gradeId: 'الصف الأول (G1)',
+        sectionId: 'الصف الأول أ (G1-A) - الصف الأول',
+        schoolStudentCode: 'SCH-TPL-1001',
+        nationalId: '30101011234592',
+        studentCode: 'STD-TPL-1001',
+        registrationNumber: 'REG-TPL-1001',
+        studentName: 'طالب قالب',
+        email: 'student-tpl@example.test',
+        fatherName: 'أحمد قالب',
+        fatherPhone: '01000000011',
+        fatherQualification: 'دكتوراه',
+        motherName: 'منى قالب',
+        motherPhone: '01000000012',
+        motherQualification: 'ماجستير',
+        guardianName: 'ولي الأمر قالب',
+        guardianPhone: '01000000013',
+        guardianRelationship: 'ولي الأمر',
+        guardianQualification: 'ليسانس',
+        guardianEmail: 'guardian-tpl@example.test',
+      }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    expect(preview.rows[0]?.status).toBe('VALID');
+
+    const result = await confirmStudentImport(allContext, {
+      batchId: preview.batch.id,
+      duplicateStrategy: 'SKIP',
+    });
+    expect(result.rows[0]?.status).toBe('IMPORTED');
+
+    const student = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId: '30101011234592' },
+      include: {
+        personProfile: {
+          include: {
+            studentLinks: { include: { guardian: { include: { guardianRecord: true } } } },
+          },
+        },
+        enrollments: true,
+      },
+    });
+    expect(student.enrollments[0]?.sectionId).toBe(sectionId);
+    expect(student.enrollments[0]?.gradeId).toBe(gradeId);
+    expect(student.enrollments[0]?.foreignLanguage).toBe('الإنجليزية');
+    expect(student.enrollments[0]?.secondLanguage).toBe('الفرنسية');
+    const qualification = (relationship: string) =>
+      student.personProfile.studentLinks.find((link) => link.relationship === relationship)
+        ?.guardian.guardianRecord?.qualification;
+    expect(qualification('FATHER')).toBe('دكتوراه');
+    expect(qualification('MOTHER')).toBe('ماجستير');
+    expect(qualification('ولي الأمر')).toBe('ليسانس');
+  });
+
+  it('accepts repeated plain qualification headers', async () => {
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const headers = ALL_REGISTRATION_FIELD_BY_ORDER.map((field) =>
+      ['fatherQualification', 'motherQualification', 'guardianQualification'].includes(field.key)
+        ? 'المؤهل'
+        : field.labelAr,
+    );
+    const file = await workbookFileWithHeaders(headers, [
+      validRow({
+        schoolStudentCode: 'SCH-PLAIN-1001',
+        nationalId: '30101011234593',
+        studentCode: 'STD-PLAIN-1001',
+        registrationNumber: 'REG-PLAIN-1001',
+        studentName: 'طالب مؤهل',
+        email: 'student-plain@example.test',
+        fatherName: 'أحمد مؤهل',
+        fatherPhone: '01000000021',
+        fatherQualification: 'دبلوم',
+        motherName: 'منى مؤهل',
+        motherPhone: '01000000022',
+        motherQualification: 'بكالوريوس',
+        guardianName: 'ولي مؤهل',
+        guardianPhone: '01000000023',
+        guardianRelationship: 'ولي الأمر',
+        guardianQualification: 'ماجستير',
+        guardianEmail: 'guardian-plain@example.test',
+      }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    expect(preview.rows[0]?.status).toBe('VALID');
+
+    const result = await confirmStudentImport(allContext, {
+      batchId: preview.batch.id,
+      duplicateStrategy: 'SKIP',
+    });
+    expect(result.rows[0]?.status).toBe('IMPORTED');
+
+    const student = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId: '30101011234593' },
+      include: {
+        personProfile: {
+          include: {
+            studentLinks: { include: { guardian: { include: { guardianRecord: true } } } },
+          },
+        },
+      },
+    });
+    const qualification = (relationship: string) =>
+      student.personProfile.studentLinks.find((link) => link.relationship === relationship)
+        ?.guardian.guardianRecord?.qualification;
+    expect(qualification('FATHER')).toBe('دبلوم');
+    expect(qualification('MOTHER')).toBe('بكالوريوس');
+    expect(qualification('ولي الأمر')).toBe('ماجستير');
   });
 
   it('force-imports invalid rows as inactive incomplete student profiles', async () => {
