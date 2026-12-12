@@ -1091,7 +1091,49 @@ export async function findOrCreateGuardianInTransaction(
       (wantedAr.length > 0 && candidateAr === wantedAr)
     );
   });
-  if (existing) return existing;
+  if (existing) {
+    const updates: {
+      nationalId?: string;
+      qualification?: string;
+      phone?: string;
+      email?: string;
+      address?: string;
+      occupation?: string;
+    } = {};
+    if (!existing.nationalId && nationalId) updates.nationalId = nationalId;
+    if (!existing.qualification && input.qualification?.trim()) {
+      updates.qualification = input.qualification.trim();
+    }
+    if (!existing.phone && phone) updates.phone = phone;
+    if (!existing.email && email) updates.email = email;
+    if (!existing.address && input.address?.trim()) updates.address = input.address.trim();
+    if (!existing.occupation && input.occupation?.trim()) {
+      updates.occupation = input.occupation.trim();
+    }
+    let enriched = existing;
+    if (Object.keys(updates).length > 0) {
+      enriched = await tx.guardian.update({
+        where: { id: existing.id },
+        data: updates,
+        include: { personProfile: true },
+      });
+      await recordAdmissionAudit(tx, context, {
+        branchId: enriched.branchId ?? input.branchId,
+        action: SECURITY_AUDIT_ACTIONS.guardianUpdated,
+        entityType: 'Guardian',
+        entityId: enriched.id,
+        details: { fields: Object.keys(updates), source: 'guardian_match_enrichment' },
+      });
+    }
+    if (!existing.personProfile.nameAr && input.nameAr?.trim()) {
+      const profile = await tx.personProfile.update({
+        where: { id: existing.personProfileId },
+        data: { nameAr: input.nameAr.trim() },
+      });
+      enriched = { ...enriched, personProfile: profile };
+    }
+    return enriched;
+  }
 
   const guardianNumber = `GRD-${String(
     await nextSequence(tx, context.user.organizationId, 'GUARDIAN'),

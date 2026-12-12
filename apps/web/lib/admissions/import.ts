@@ -18,8 +18,9 @@ import {
 } from './shared';
 import { IMPORT_MAX_FILE_BYTES, IMPORT_MAX_ROWS } from './import-template';
 import {
+  ALL_REGISTRATION_FIELDS,
+  ALL_REGISTRATION_FIELD_BY_ORDER,
   REGISTRATION_FIELDS,
-  REGISTRATION_FIELD_BY_ORDER,
   matchRegistrationHeader,
   normalizeRegistrationHeader,
   type RegistrationField,
@@ -33,7 +34,12 @@ import {
   type RegistrationValidationError,
 } from './registration-validation';
 import { registerStudentInTransaction, type RegisterStudentInput } from './registration';
-import { createStudentRecordInTransaction } from './people';
+import {
+  createStudentRecordInTransaction,
+  findOrCreateGuardianInTransaction,
+  linkGuardianInTransaction,
+} from './people';
+import { createEnrollmentInTransaction } from './enrollments';
 
 export type StudentImportRowStatus =
   'VALID' | 'INVALID' | 'DUPLICATE' | 'IMPORTED' | 'IMPORTED_WITH_ERRORS' | 'SKIPPED' | 'FAILED';
@@ -171,6 +177,44 @@ function matchLookup<T extends { id: string; code: string; nameAr: string; nameE
   });
 }
 
+function normalizeEnrollmentType(value: string | null | undefined): 'NEW' | 'TRANSFER' {
+  const normalized = (value ?? '').trim().toUpperCase();
+  return ['TRANSFER', 'تحويل', 'نقل'].includes(normalized) ? 'TRANSFER' : 'NEW';
+}
+
+function guardianDisplayName(value: string | null | undefined): string | null {
+  return normalizeIdentifier(value);
+}
+
+function hasAnyValue(values: Array<string | null | undefined>): boolean {
+  return values.some((value) => Boolean(value?.trim()));
+}
+
+function resolveSectionAndGrade(
+  raw: Record<string, string>,
+  importContext: ImportContext,
+): {
+  section: ImportContext['sections'][number] | undefined;
+  grade: ImportContext['grades'][number] | undefined;
+  sectionText: string;
+  gradeText: string;
+} {
+  const sectionText = raw.sectionId?.trim() ?? '';
+  const gradeText = raw.gradeId?.trim() ?? '';
+  const section = sectionText
+    ? (matchLookup(importContext.sections, sectionText) ??
+      importContext.sections.find((candidate) => candidate.id === sectionText))
+    : undefined;
+  let grade = gradeText
+    ? (matchLookup(importContext.grades, gradeText) ??
+      importContext.grades.find((candidate) => candidate.id === gradeText))
+    : undefined;
+  if (!grade && section) {
+    grade = importContext.grades.find((candidate) => candidate.id === section.gradeId);
+  }
+  return { section, grade, sectionText, gradeText };
+}
+
 async function loadImportContext(
   context: AuthContext,
   branchId: string,
@@ -230,29 +274,32 @@ function resolveHeaderMap(worksheet: ExcelJS.Worksheet): {
   warnings: string[];
 } {
   const columns = new Map<string, number>();
-  const warnings: string[] = [];
-  const columnCount = Math.max(worksheet.columnCount, REGISTRATION_FIELDS.length);
+  const ambiguous: string[] = [];
+  const ignored: string[] = [];
+  const columnCount = Math.max(worksheet.columnCount, ALL_REGISTRATION_FIELDS.length);
   for (let column = 1; column <= columnCount; column += 1) {
     const header = text(worksheet.getRow(1).getCell(column).value);
     if (!header) continue;
     const candidates = matchRegistrationHeader(header).sort((left, right) => {
-      const leftField = REGISTRATION_FIELD_BY_ORDER.find((field) => field.key === left);
-      const rightField = REGISTRATION_FIELD_BY_ORDER.find((field) => field.key === right);
+      const leftField = ALL_REGISTRATION_FIELD_BY_ORDER.find((field) => field.key === left);
+      const rightField = ALL_REGISTRATION_FIELD_BY_ORDER.find((field) => field.key === right);
       return (leftField?.order ?? 0) - (rightField?.order ?? 0);
     });
     const available = candidates.find((key) => !columns.has(key));
     if (available) {
       columns.set(available, column);
     } else if (candidates.length > 0) {
-      warnings.push(header);
+      ambiguous.push(header);
+    } else {
+      ignored.push(header);
     }
   }
-  if (warnings.length > 0) {
+  if (ambiguous.length > 0) {
     throw new SecurityError(
       400,
       'ambiguous_import_headers',
-      `Ambiguous or duplicate import headers: ${warnings.join(', ')}`,
-      { ambiguousHeaders: warnings },
+      `Ambiguous or duplicate import headers: ${ambiguous.join(', ')}`,
+      { ambiguousHeaders: ambiguous },
     );
   }
   const missingRequired = REGISTRATION_FIELDS.filter(
@@ -266,7 +313,7 @@ function resolveHeaderMap(worksheet: ExcelJS.Worksheet): {
       { missingRequired },
     );
   }
-  return { columns, warnings };
+  return { columns, warnings: ignored };
 }
 
 function buildRowPayload(
@@ -286,16 +333,7 @@ function buildRowPayload(
   const gender = normalizeGender(raw.gender);
   const nationalId = normalizeIdentifier(raw.nationalId);
   const birthDate = resolveRegistrationDateOfBirth(nationalId, raw.nonEgyptianBirthDate);
-  const sectionText = raw.sectionId?.trim() ?? '';
-  const gradeText = raw.gradeId?.trim() ?? '';
-  const section = sectionText
-    ? (matchLookup(importContext.sections, sectionText) ??
-      importContext.sections.find((candidate) => candidate.id === sectionText))
-    : undefined;
-  let grade = gradeText
-    ? (matchLookup(importContext.grades, gradeText) ??
-      importContext.grades.find((candidate) => candidate.id === gradeText))
-    : undefined;
+  const { section, grade, sectionText, gradeText } = resolveSectionAndGrade(raw, importContext);
 
   if (section && grade && section.gradeId !== grade.id) {
     add(
@@ -315,9 +353,6 @@ function buildRowPayload(
   }
   if (!section && !sectionText) {
     add('sectionId', 'REQUIRED', 'الشعبة مطلوبة.', 'Section is required.');
-  }
-  if (!grade && !gradeText && section) {
-    grade = importContext.grades.find((candidate) => candidate.id === section?.gradeId);
   }
   if (!grade && gradeText) {
     add(
@@ -366,23 +401,23 @@ function buildRowPayload(
     sectionId: section.id,
     gradeId: grade.id,
     enrollmentDate,
-    enrollmentType: 'NEW',
+    enrollmentType: normalizeEnrollmentType(raw.enrollmentType),
     nameAr: studentName,
     nameEn: studentName,
     dateOfBirth: birthDate,
     placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
     gender: gender as RegisterStudentInput['gender'],
     nationality: normalizeIdentifier(raw.originalNationality),
-    address: null,
-    phone: null,
-    email: null,
-    previousSchool: null,
+    address: normalizeIdentifier(raw.address),
+    phone: normalizeIdentifier(raw.phone),
+    email: normalizeIdentifier(raw.email)?.toLowerCase() ?? null,
+    previousSchool: normalizeIdentifier(raw.previousSchool),
     guardianNameEn: (raw.guardianName ?? '').trim(),
     guardianNameAr: (raw.guardianName ?? '').trim() || null,
     guardianPhone: (raw.guardianPhone ?? '').trim(),
-    guardianEmail: null,
+    guardianEmail: normalizeIdentifier(raw.guardianEmail)?.toLowerCase() ?? null,
     guardianRelationship: (raw.guardianRelationship ?? '').trim() || null,
-    notes: null,
+    notes: normalizeIdentifier(raw.notes),
     schoolStudentCode: normalizeIdentifier(raw.schoolStudentCode),
     nationalId,
     studentCode: normalizeIdentifier(raw.studentCode),
@@ -609,6 +644,7 @@ async function forceImportStudentRow(
     duplicateStudentId: string | null;
     duplicateReason: string | null;
   },
+  importContext: ImportContext,
 ): Promise<{ studentId: string; placeholders: string[] }> {
   const raw = parseRawData(row.rawData);
   const errors = parseRowErrors(row.errorsJson);
@@ -626,13 +662,50 @@ async function forceImportStudentRow(
   const schoolStudentCode = normalizeIdentifier(raw.schoolStudentCode);
   const studentCode = normalizeIdentifier(raw.studentCode);
   const registrationNumber = normalizeIdentifier(raw.registrationNumber);
+  const { section, grade } = resolveSectionAndGrade(raw, importContext);
+  const enrollmentDate = parseRegistrationDate(raw.enrollmentDate);
+  const enrollmentType = normalizeEnrollmentType(raw.enrollmentType);
+  const canEnroll = Boolean(section && grade && enrollmentDate);
+  const fatherName = guardianDisplayName(raw.fatherName);
+  const motherName = guardianDisplayName(raw.motherName);
+  const legalGuardianName = guardianDisplayName(raw.guardianName);
+  const hasFatherData = hasAnyValue([
+    raw.fatherName,
+    raw.fatherNationalId,
+    raw.fatherQualification,
+    raw.fatherOccupation,
+    raw.fatherPhone,
+    raw.fatherAddress,
+  ]);
+  const hasMotherData = hasAnyValue([
+    raw.motherName,
+    raw.motherNationalId,
+    raw.motherQualification,
+    raw.motherOccupation,
+    raw.motherPhone,
+    raw.motherAddress,
+  ]);
+  const hasGuardianData = hasAnyValue([
+    raw.guardianName,
+    raw.guardianRelationship,
+    raw.guardianNationalId,
+    raw.guardianQualification,
+    raw.guardianOccupation,
+    raw.guardianPhone,
+    raw.guardianEmail,
+    raw.guardianAddress,
+  ]);
 
-  return withSqliteRetry(() =>
+  const base = await withSqliteRetry(() =>
     prisma.$transaction(async (tx) => {
       const placeholders: string[] = [];
       if (!normalizedGender) placeholders.push('gender');
       if (!birthDate) placeholders.push('dateOfBirth');
       if (!validNationalId) placeholders.push('nationalId');
+      if (!canEnroll) placeholders.push('enrollment');
+      if (hasFatherData && !fatherName) placeholders.push('fatherName');
+      if (hasMotherData && !motherName) placeholders.push('motherName');
+      if (hasGuardianData && !legalGuardianName) placeholders.push('guardianName');
 
       const identifiers = [
         ...(validNationalId ? [{ nationalId: validNationalId }] : []),
@@ -668,10 +741,10 @@ async function forceImportStudentRow(
         placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
         gender: normalizedGender ?? 'UNSPECIFIED',
         nationality: normalizeIdentifier(raw.originalNationality),
-        address: null,
-        phone: null,
-        email: null,
-        previousSchool: null,
+        address: normalizeIdentifier(raw.address),
+        phone: normalizeIdentifier(raw.phone),
+        email: normalizeIdentifier(raw.email)?.toLowerCase() ?? null,
+        previousSchool: normalizeIdentifier(raw.previousSchool),
         schoolStudentCode: keepIdentifiers ? schoolStudentCode : null,
         nationalId: keepIdentifiers ? validNationalId : null,
         studentCode: keepIdentifiers ? studentCode : null,
@@ -688,9 +761,78 @@ async function forceImportStudentRow(
         chronicDiseases: normalizeIdentifier(raw.chronicDiseases),
         source: 'EXCEL_IMPORT',
         status: 'INACTIVE',
-        statusReason:
-          'Force-imported from Excel with validation errors; enrollment and guardian data pending correction.',
+        statusReason: 'Force-imported from Excel with validation errors; review and complete data.',
       });
+
+      const linkedGuardians: string[] = [];
+      if (fatherName) {
+        const father = await findOrCreateGuardianInTransaction(tx, context, {
+          branchId: batch.branchId,
+          nameEn: fatherName,
+          nameAr: fatherName,
+          nationalId: normalizeIdentifier(raw.fatherNationalId),
+          qualification: normalizeIdentifier(raw.fatherQualification),
+          occupation: normalizeIdentifier(raw.fatherOccupation),
+          phone: normalizeIdentifier(raw.fatherPhone),
+          address: normalizeIdentifier(raw.fatherAddress),
+          relationship: 'FATHER',
+        });
+        await linkGuardianInTransaction(tx, context, created, father, {
+          relationship: 'FATHER',
+          isPrimary: !legalGuardianName,
+          isEmergency: true,
+          isAuthorizedPickup: true,
+          canReceiveCommunications: true,
+        });
+        linkedGuardians.push('father');
+      }
+
+      if (motherName) {
+        const mother = await findOrCreateGuardianInTransaction(tx, context, {
+          branchId: batch.branchId,
+          nameEn: motherName,
+          nameAr: motherName,
+          nationalId: normalizeIdentifier(raw.motherNationalId),
+          qualification: normalizeIdentifier(raw.motherQualification),
+          occupation: normalizeIdentifier(raw.motherOccupation),
+          phone: normalizeIdentifier(raw.motherPhone),
+          address: normalizeIdentifier(raw.motherAddress),
+          relationship: 'MOTHER',
+        });
+        await linkGuardianInTransaction(tx, context, created, mother, {
+          relationship: 'MOTHER',
+          isPrimary: !legalGuardianName && !fatherName,
+          isEmergency: true,
+          isAuthorizedPickup: true,
+          canReceiveCommunications: true,
+        });
+        linkedGuardians.push('mother');
+      }
+
+      if (legalGuardianName) {
+        const guardian = await findOrCreateGuardianInTransaction(tx, context, {
+          branchId: batch.branchId,
+          nameEn: legalGuardianName,
+          nameAr: legalGuardianName,
+          nationalId: normalizeIdentifier(raw.guardianNationalId),
+          qualification: normalizeIdentifier(raw.guardianQualification),
+          occupation: normalizeIdentifier(raw.guardianOccupation),
+          phone: normalizeIdentifier(raw.guardianPhone),
+          email: normalizeIdentifier(raw.guardianEmail)?.toLowerCase() ?? null,
+          address: normalizeIdentifier(raw.guardianAddress),
+          relationship: normalizeIdentifier(raw.guardianRelationship),
+        });
+        await linkGuardianInTransaction(tx, context, created, guardian, {
+          relationship: normalizeIdentifier(raw.guardianRelationship) || 'LEGAL_GUARDIAN',
+          isPrimary: true,
+          isEmergency: true,
+          isAuthorizedPickup: true,
+          canReceiveCommunications: true,
+        });
+        linkedGuardians.push('guardian');
+      }
+      if (linkedGuardians.length === 0) placeholders.push('guardian');
+
       await tx.studentAdministrativeNote.create({
         data: {
           organizationId: context.user.organizationId,
@@ -706,6 +848,17 @@ async function forceImportStudentRow(
             raw,
             duplicateStudentId: duplicate?.id ?? row.duplicateStudentId,
             duplicateReason: row.duplicateReason,
+            linkedGuardians,
+            enrollment:
+              section && grade && enrollmentDate
+                ? {
+                    sectionId: section.id,
+                    sectionName: section.nameAr || section.nameEn,
+                    gradeId: grade.id,
+                    enrollmentDate: enrollmentDate.toISOString(),
+                    enrollmentType,
+                  }
+                : null,
           }),
           confidentiality: 'NORMAL',
           authorId: context.user.id,
@@ -725,12 +878,136 @@ async function forceImportStudentRow(
             rowNumber: row.rowNumber,
             placeholders,
             duplicateStudentId: duplicate?.id ?? null,
+            linkedGuardians,
+            enrollmentPending: canEnroll,
           }),
         },
       });
       return { studentId: created.id, placeholders };
     }),
   );
+
+  if (!canEnroll || !section || !enrollmentDate) return base;
+
+  try {
+    await withSqliteRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const student = await tx.student.findFirstOrThrow({
+          where: { id: base.studentId, organizationId: context.user.organizationId },
+          select: { status: true },
+        });
+        if (student.status !== 'ACTIVE') {
+          await tx.student.update({
+            where: { id: base.studentId },
+            data: { status: 'ACTIVE' },
+          });
+          await tx.studentStatusHistory.create({
+            data: {
+              organizationId: context.user.organizationId,
+              studentId: base.studentId,
+              fromStatus: student.status,
+              toStatus: 'ACTIVE',
+              reason: 'Force import enrollment',
+              changedBy: context.user.id,
+            },
+          });
+        }
+        await createEnrollmentInTransaction(
+          tx,
+          context,
+          {
+            studentId: base.studentId,
+            sectionId: section.id,
+            enrollmentDate,
+            enrollmentType,
+            notes: normalizeIdentifier(raw.notes),
+            enrollmentRegistrationType: normalizeIdentifier(raw.enrollmentRegistrationType),
+            enrollmentNote: normalizeIdentifier(raw.enrollmentNote),
+            foreignLanguage: normalizeIdentifier(raw.foreignLanguage),
+            secondLanguage: normalizeIdentifier(raw.secondLanguage),
+            exemptions: normalizeIdentifier(raw.exemptions),
+            specialization: normalizeIdentifier(raw.specialization),
+          },
+          { skipPermission: true },
+        );
+      }),
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Enrollment failed';
+    await withSqliteRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const student = await tx.student.findFirst({
+          where: { id: base.studentId, organizationId: context.user.organizationId },
+          select: { status: true },
+        });
+        if (student?.status === 'ACTIVE') {
+          await tx.student.update({
+            where: { id: base.studentId },
+            data: { status: 'INACTIVE' },
+          });
+          await tx.studentStatusHistory.create({
+            data: {
+              organizationId: context.user.organizationId,
+              studentId: base.studentId,
+              fromStatus: 'ACTIVE',
+              toStatus: 'INACTIVE',
+              reason: `Force import enrollment failed: ${message.slice(0, 200)}`,
+              changedBy: context.user.id,
+            },
+          });
+        }
+        await tx.studentAdministrativeNote.create({
+          data: {
+            organizationId: context.user.organizationId,
+            branchId: batch.branchId,
+            studentId: base.studentId,
+            category: 'GENERAL',
+            title: 'تعذر قيد الطالب / Enrollment failed',
+            content: JSON.stringify({
+              batchId: batch.id,
+              rowNumber: row.rowNumber,
+              enrollmentError: message,
+              enrollment: {
+                sectionId: section.id,
+                sectionName: section.nameAr || section.nameEn,
+                gradeId: grade?.id ?? null,
+                enrollmentDate: enrollmentDate.toISOString(),
+                enrollmentType,
+                enrollmentRegistrationType: normalizeIdentifier(raw.enrollmentRegistrationType),
+                enrollmentNote: normalizeIdentifier(raw.enrollmentNote),
+                foreignLanguage: normalizeIdentifier(raw.foreignLanguage),
+                secondLanguage: normalizeIdentifier(raw.secondLanguage),
+                exemptions: normalizeIdentifier(raw.exemptions),
+                specialization: normalizeIdentifier(raw.specialization),
+              },
+            }),
+            confidentiality: 'NORMAL',
+            authorId: context.user.id,
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            organizationId: context.user.organizationId,
+            branchId: batch.branchId,
+            actorType: 'USER',
+            actorId: context.user.id,
+            action: SECURITY_AUDIT_ACTIONS.studentImportForced,
+            entityType: 'Student',
+            entityId: base.studentId,
+            details: JSON.stringify({
+              batchId: batch.id,
+              rowNumber: row.rowNumber,
+              enrollmentFailed: true,
+              enrollmentError: message.slice(0, 300),
+            }),
+          },
+        });
+      }),
+    );
+    return { studentId: base.studentId, placeholders: [...base.placeholders, 'enrollment'] };
+  }
+
+  return base;
 }
 
 export async function previewStudentImport(
@@ -761,7 +1038,7 @@ export async function previewStudentImport(
   const parsed: ParsedRow[] = [];
   for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
     const raw: Record<string, string> = {};
-    for (const field of REGISTRATION_FIELD_BY_ORDER) {
+    for (const field of ALL_REGISTRATION_FIELD_BY_ORDER) {
       const column = columns.get(field.key);
       raw[field.key] = column ? cellValue(worksheet, rowNumber, column, field) : '';
     }
@@ -904,6 +1181,7 @@ export async function confirmStudentImport(
   if (!batch) throw notFound('Import batch was not found');
   await assertBranchAccess(context, batch.branchId);
   if (batch.status !== 'PREVIEWED') throw conflict('This import batch was already processed');
+  const importContext = await loadImportContext(context, batch.branchId, batch.academicYearId);
   const strategy = input.duplicateStrategy ?? 'SKIP';
   const rows = await withSqliteRetry(() =>
     prisma.studentImportRow.findMany({
@@ -985,7 +1263,7 @@ export async function confirmStudentImport(
         continue;
       }
       try {
-        const created = await forceImportStudentRow(context, batch, row);
+        const created = await forceImportStudentRow(context, batch, row, importContext);
         await withSqliteRetry(() =>
           prisma.studentImportRow.update({
             where: { id: row.id },
@@ -1047,7 +1325,7 @@ export async function confirmStudentImport(
     } catch (error) {
       if (forceImport) {
         try {
-          const created = await forceImportStudentRow(context, batch, row);
+          const created = await forceImportStudentRow(context, batch, row, importContext);
           await withSqliteRetry(() =>
             prisma.studentImportRow.update({
               where: { id: row.id },

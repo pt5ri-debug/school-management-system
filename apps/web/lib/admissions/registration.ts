@@ -199,6 +199,7 @@ export async function registerStudentInTransaction(
     qualification: input.guardianQualification,
     occupation: input.guardianOccupation,
     phone: input.guardianPhone,
+    email: input.guardianEmail,
     address: input.guardianAddress,
     relationship: input.guardianRelationship,
   });

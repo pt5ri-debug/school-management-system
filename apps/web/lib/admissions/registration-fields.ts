@@ -512,6 +512,8 @@ export const ADDITIONAL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
     labelAr: 'هاتف الطالب',
     labelEn: 'Student phone',
     type: 'tel',
+    aliasesAr: ['هاتف الطالب', 'رقم هاتف الطالب', 'موبايل الطالب'],
+    aliasesEn: ['Student phone', 'Student mobile', 'Student telephone'],
   },
   {
     key: 'email',
@@ -520,6 +522,8 @@ export const ADDITIONAL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
     labelAr: 'بريد الطالب الإلكتروني',
     labelEn: 'Student email',
     type: 'text',
+    aliasesAr: ['بريد الطالب الإلكتروني', 'البريد الإلكتروني للطالب', 'بريد الطالب'],
+    aliasesEn: ['Student email', 'Student e-mail', 'Student email address'],
   },
   {
     key: 'address',
@@ -528,6 +532,8 @@ export const ADDITIONAL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
     labelAr: 'عنوان الطالب',
     labelEn: 'Student address',
     type: 'textarea',
+    aliasesAr: ['عنوان الطالب', 'عنوان السكن'],
+    aliasesEn: ['Student address', 'Home address'],
   },
   {
     key: 'previousSchool',
@@ -536,6 +542,8 @@ export const ADDITIONAL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
     labelAr: 'المدرسة السابقة',
     labelEn: 'Previous school',
     type: 'text',
+    aliasesAr: ['المدرسة السابقة', 'مدرسة سابقة'],
+    aliasesEn: ['Previous school', 'Former school'],
   },
   {
     key: 'enrollmentType',
@@ -544,14 +552,49 @@ export const ADDITIONAL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
     labelAr: 'نوع التسجيل الإداري',
     labelEn: 'Administrative enrollment type',
     type: 'select',
+    aliasesAr: ['نوع التسجيل الإداري', 'نوع الالتحاق'],
+    aliasesEn: ['Administrative enrollment type', 'Enrollment type'],
+  },
+  {
+    key: 'guardianEmail',
+    order: 51,
+    section: 'guardian',
+    labelAr: 'بريد ولي الأمر الإلكتروني',
+    labelEn: 'Guardian email',
+    type: 'text',
+    aliasesAr: ['بريد ولي الأمر الإلكتروني', 'البريد الإلكتروني لولي الأمر'],
+    aliasesEn: ['Guardian email', 'Guardian e-mail', 'Guardian email address'],
+  },
+  {
+    key: 'notes',
+    order: 52,
+    section: 'enrollment',
+    labelAr: 'ملاحظات',
+    labelEn: 'Notes',
+    type: 'textarea',
+    aliasesAr: ['ملاحظات', 'ملاحظات إضافية'],
+    aliasesEn: ['Notes', 'Additional notes'],
   },
 ] as const;
+
+export const ALL_REGISTRATION_FIELDS: readonly RegistrationField[] = [
+  ...REGISTRATION_FIELDS,
+  ...ADDITIONAL_REGISTRATION_FIELDS,
+];
 
 export const REGISTRATION_FIELD_BY_KEY = new Map(
   REGISTRATION_FIELDS.map((field) => [field.key, field]),
 );
 
+export const ALL_REGISTRATION_FIELD_BY_KEY = new Map(
+  ALL_REGISTRATION_FIELDS.map((field) => [field.key, field]),
+);
+
 export const REGISTRATION_FIELD_BY_ORDER = [...REGISTRATION_FIELDS].sort(
+  (left, right) => left.order - right.order,
+);
+
+export const ALL_REGISTRATION_FIELD_BY_ORDER = [...ALL_REGISTRATION_FIELDS].sort(
   (left, right) => left.order - right.order,
 );
 
@@ -589,7 +632,7 @@ export function normalizeRegistrationHeader(value: string): string {
 }
 
 const headerAliasMap = new Map<string, string[]>();
-for (const field of REGISTRATION_FIELDS) {
+for (const field of ALL_REGISTRATION_FIELDS) {
   const aliases = new Set<string>([
     normalizeRegistrationHeader(field.labelAr),
     normalizeRegistrationHeader(field.labelEn),

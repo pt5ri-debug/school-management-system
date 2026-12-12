@@ -14,7 +14,7 @@ import {
   loginUser,
   type TestDatabase,
 } from '../security/helpers';
-import { REGISTRATION_FIELD_BY_ORDER } from '@/lib/admissions/registration-fields';
+import { ALL_REGISTRATION_FIELD_BY_ORDER } from '@/lib/admissions/registration-fields';
 
 let database: TestDatabase;
 let prisma: PrismaClient;
@@ -87,6 +87,13 @@ function validRow(overrides: Record<string, string> = {}): Record<string, string
     sectionId: 'الصف الأول أ',
     exemptions: '',
     specialization: '',
+    phone: '01000000009',
+    email: 'student1001@example.test',
+    address: 'القاهرة - مدينة نصر',
+    previousSchool: 'مدرسة النور',
+    enrollmentType: 'NEW',
+    guardianEmail: 'guardian1001@example.test',
+    notes: 'ملاحظات استيراد إضافية',
     ...overrides,
   };
 }
@@ -94,9 +101,9 @@ function validRow(overrides: Record<string, string> = {}): Record<string, string
 async function workbookFile(rows: Array<Record<string, string>>): Promise<File> {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Students');
-  worksheet.addRow(REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr));
+  worksheet.addRow(ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr));
   for (const row of rows) {
-    worksheet.addRow(REGISTRATION_FIELD_BY_ORDER.map((field) => row[field.key] ?? ''));
+    worksheet.addRow(ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => row[field.key] ?? ''));
   }
   const buffer = await workbook.xlsx.writeBuffer();
   return new File([buffer as ArrayBuffer], 'students.xlsx', {
@@ -192,7 +199,7 @@ beforeAll(async () => {
     code: 'G1-A',
     nameEn: 'Grade 1 A',
     nameAr: 'الصف الأول أ',
-    capacity: 5,
+    capacity: 10,
   });
   sectionId = section.id;
   await academic.createSection(allContext, {
@@ -225,10 +232,10 @@ describe('student registration Excel import', () => {
     await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
     const worksheet = workbook.getWorksheet('Students');
     expect(worksheet).toBeTruthy();
-    const headers = REGISTRATION_FIELD_BY_ORDER.map((field) =>
+    const headers = ALL_REGISTRATION_FIELD_BY_ORDER.map((field) =>
       String(worksheet?.getRow(1).getCell(field.order).value ?? ''),
     );
-    expect(headers).toHaveLength(45);
+    expect(headers).toHaveLength(52);
     expect(headers.filter((header) => header === 'نوع القيد')).toHaveLength(2);
     expect(workbook.getWorksheet('Instructions')).toBeTruthy();
     expect(workbook.getWorksheet('Sample')).toBeTruthy();
@@ -280,13 +287,19 @@ describe('student registration Excel import', () => {
     expect(student.schoolStudentCode).toBe('SCH-IMP-1001');
     expect(student.registrationType).toBe('جديد');
     expect(student.chronicDiseases).toBe('لا يوجد');
+    expect(student.phone).toBe('01000000009');
+    expect(student.email).toBe('student1001@example.test');
+    expect(student.address).toBe('القاهرة - مدينة نصر');
+    expect(student.previousSchool).toBe('مدرسة النور');
     expect(student.personProfile.nameAr).toBe('طالب استيراد اختبار');
     expect(student.personProfile.studentLinks).toHaveLength(2);
     const primary = student.personProfile.studentLinks.find((link) => link.isPrimary);
     expect(primary?.relationship).toBe('الأب');
     expect(primary?.guardian.guardianRecord?.qualification).toBe('بكالوريوس');
+    expect(primary?.guardian.guardianRecord?.email).toBe('guardian1001@example.test');
     const enrollment = student.enrollments[0];
     expect(enrollment?.sectionId).toBe(sectionId);
+    expect(enrollment?.enrollmentType).toBe('NEW');
     expect(enrollment?.foreignLanguage).toBe('الإنجليزية');
     expect(enrollment?.secondLanguage).toBe('الفرنسية');
     expect(enrollment?.enrollmentRegistrationType).toBe('جديد');
@@ -345,7 +358,11 @@ describe('student registration Excel import', () => {
     const forcedStudent = await prisma.student.findUniqueOrThrow({
       where: { id: forcedRow?.studentId ?? '' },
       include: {
-        personProfile: true,
+        personProfile: {
+          include: {
+            studentLinks: { include: { guardian: { include: { guardianRecord: true } } } },
+          },
+        },
         enrollments: true,
         administrativeNotes: true,
         statusHistory: true,
@@ -353,8 +370,21 @@ describe('student registration Excel import', () => {
     });
     expect(forcedStudent.status).toBe('INACTIVE');
     expect(forcedStudent.enrollments).toHaveLength(0);
+    expect(forcedStudent.phone).toBe('01000000009');
+    expect(forcedStudent.email).toBe('student1001@example.test');
+    expect(forcedStudent.address).toBe('القاهرة - مدينة نصر');
+    expect(forcedStudent.previousSchool).toBe('مدرسة النور');
     expect(forcedStudent.personProfile.nameEn).toBe('طالب ناقص البيانات');
     expect(forcedStudent.personProfile.nameAr).toBe('طالب ناقص البيانات');
+    expect(forcedStudent.personProfile.studentLinks).toHaveLength(2);
+    const forcedFather = forcedStudent.personProfile.studentLinks.find(
+      (link) => link.relationship === 'الأب',
+    );
+    expect(forcedFather?.guardian.guardianRecord?.qualification).toBe('بكالوريوس');
+    const forcedMother = forcedStudent.personProfile.studentLinks.find(
+      (link) => link.relationship === 'MOTHER',
+    );
+    expect(forcedMother?.guardian.guardianRecord?.occupation).toBe('طبيبة');
     expect(forcedStudent.administrativeNotes).toHaveLength(1);
     expect(forcedStudent.administrativeNotes[0]?.content).toContain('"gender"');
     expect(forcedStudent.statusHistory[0]?.reason).toContain('Force-imported');
@@ -401,6 +431,69 @@ describe('student registration Excel import', () => {
     expect(result.batch.forcedRows).toBe(1);
     expect(result.batch.failedRows).toBe(0);
     expect(result.rows[0]?.status).toBe('IMPORTED_WITH_ERRORS');
+  });
+
+  it('force-imports all available data and enrolls when section data is valid', async () => {
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const file = await workbookFile([
+      validRow({
+        studentName: 'طالب قسري كامل البيانات',
+        nationalId: '',
+        nonEgyptianBirthDate: '',
+        gender: '',
+        guardianPhone: '',
+        schoolStudentCode: 'SCH-IMP-4001',
+        studentCode: 'STD-IMP-4001',
+        registrationNumber: 'REG-IMP-4001',
+        enrollmentType: 'TRANSFER',
+      }),
+    ]);
+    const preview = await previewStudentImport(allContext, {
+      file,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    expect(preview.batch.validRows).toBe(0);
+    expect(preview.batch.invalidRows).toBe(1);
+
+    const result = await confirmStudentImport(allContext, {
+      batchId: preview.batch.id,
+      duplicateStrategy: 'SKIP',
+      forceImport: true,
+    });
+    expect(result.batch.status).toBe('PARTIAL');
+    expect(result.batch.importedRows).toBe(1);
+    expect(result.batch.forcedRows).toBe(1);
+    expect(result.rows[0]?.status).toBe('IMPORTED_WITH_ERRORS');
+
+    const student = await prisma.student.findUniqueOrThrow({
+      where: { id: result.rows[0]?.studentId ?? '' },
+      include: {
+        personProfile: {
+          include: {
+            studentLinks: { include: { guardian: { include: { guardianRecord: true } } } },
+          },
+        },
+        enrollments: true,
+      },
+    });
+    expect(student.status).toBe('ACTIVE');
+    expect(student.phone).toBe('01000000009');
+    expect(student.email).toBe('student1001@example.test');
+    expect(student.address).toBe('القاهرة - مدينة نصر');
+    expect(student.previousSchool).toBe('مدرسة النور');
+    expect(student.personProfile.studentLinks).toHaveLength(2);
+    const primary = student.personProfile.studentLinks.find((link) => link.isPrimary);
+    expect(primary?.relationship).toBe('الأب');
+    expect(primary?.guardian.guardianRecord?.email).toBe('guardian1001@example.test');
+    expect(student.enrollments).toHaveLength(1);
+    expect(student.enrollments[0]?.sectionId).toBe(sectionId);
+    expect(student.enrollments[0]?.enrollmentType).toBe('TRANSFER');
+    expect(student.enrollments[0]?.enrollmentRegistrationType).toBe('جديد');
+    expect(student.enrollments[0]?.enrollmentNote).toBe('ملاحظة استيراد');
+    expect(student.enrollments[0]?.foreignLanguage).toBe('الإنجليزية');
+    expect(student.enrollments[0]?.secondLanguage).toBe('الفرنسية');
+    expect(student.enrollments[0]?.specialization).toBeNull();
   });
 
   it('does not force-import rows without a student name', async () => {
@@ -624,10 +717,10 @@ describe('student registration Excel import', () => {
     const { previewStudentImport } = await import('@/lib/admissions/import');
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Students');
-    const headers = REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr);
+    const headers = ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr);
     worksheet.addRow([...headers, 'نوع القيد']);
     worksheet.addRow([
-      ...REGISTRATION_FIELD_BY_ORDER.map((field) => validRow()[field.key] ?? ''),
+      ...ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => validRow()[field.key] ?? ''),
       'جديد',
     ]);
     const buffer = await workbook.xlsx.writeBuffer();
