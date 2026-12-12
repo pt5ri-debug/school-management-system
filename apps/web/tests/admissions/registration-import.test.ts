@@ -496,6 +496,86 @@ describe('student registration Excel import', () => {
     expect(student.enrollments[0]?.specialization).toBeNull();
   });
 
+  it('force-imports duplicate rows by updating the existing student', async () => {
+    const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
+    const nationalId = '30101011234590';
+    const firstFile = await workbookFile([
+      validRow({
+        studentName: 'طالب تحديث قسري',
+        nationalId,
+        schoolStudentCode: '',
+        studentCode: '',
+        registrationNumber: '',
+        sectionId: '',
+        gradeId: '',
+        nonEgyptianBirthDate: '',
+      }),
+    ]);
+    const firstPreview = await previewStudentImport(allContext, {
+      file: firstFile,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    const firstResult = await confirmStudentImport(allContext, {
+      batchId: firstPreview.batch.id,
+      duplicateStrategy: 'SKIP',
+      forceImport: true,
+    });
+    const firstStudent = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId },
+      include: { enrollments: true },
+    });
+    expect(firstStudent.schoolStudentCode).toBeNull();
+    expect(firstStudent.studentCode).toBeNull();
+    expect(firstStudent.registrationNumber).toBeNull();
+    expect(firstStudent.enrollments).toHaveLength(0);
+    expect(firstResult.rows[0]?.status).toBe('IMPORTED_WITH_ERRORS');
+
+    const secondFile = await workbookFile([
+      validRow({
+        studentName: 'طالب تحديث قسري',
+        nationalId,
+        schoolStudentCode: 'SCH-UPD-5001',
+        studentCode: 'STD-UPD-5001',
+        registrationNumber: 'REG-UPD-5001',
+      }),
+    ]);
+    const secondPreview = await previewStudentImport(allContext, {
+      file: secondFile,
+      branchId: branchAId,
+      academicYearId: yearId,
+    });
+    expect(secondPreview.rows[0]?.status).toBe('DUPLICATE');
+
+    const secondResult = await confirmStudentImport(allContext, {
+      batchId: secondPreview.batch.id,
+      duplicateStrategy: 'SKIP',
+      forceImport: true,
+    });
+    expect(secondResult.batch.importedRows).toBe(1);
+    expect(secondResult.batch.forcedRows).toBe(1);
+    expect(secondResult.batch.skippedRows).toBe(0);
+    expect(secondResult.rows[0]?.status).toBe('IMPORTED');
+
+    const updated = await prisma.student.findFirstOrThrow({
+      where: { organizationId, nationalId },
+      include: { enrollments: true },
+    });
+    expect(updated.id).toBe(firstStudent.id);
+    expect(updated.schoolStudentCode).toBe('SCH-UPD-5001');
+    expect(updated.studentCode).toBe('STD-UPD-5001');
+    expect(updated.registrationNumber).toBe('REG-UPD-5001');
+    expect(updated.status).toBe('ACTIVE');
+    expect(updated.enrollments).toHaveLength(1);
+    expect(updated.enrollments[0]?.sectionId).toBe(sectionId);
+    expect(updated.enrollments[0]?.gradeId).toBe(gradeId);
+    expect(
+      await prisma.student.count({
+        where: { organizationId, nationalId },
+      }),
+    ).toBe(1);
+  });
+
   it('does not force-import rows without a student name', async () => {
     const { previewStudentImport, confirmStudentImport } = await import('@/lib/admissions/import');
     const file = await workbookFile([
