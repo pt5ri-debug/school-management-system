@@ -1,6 +1,7 @@
 import 'server-only';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
+import type { Prisma } from '@/src/generated/prisma/client';
 import { prisma } from '../db';
 import { withSqliteRetry } from '../sqlite-retry';
 import { SecurityError } from '../security/errors';
@@ -15,6 +16,7 @@ import {
   nextSequence,
   notFound,
   requirePermissionForService,
+  type TransactionClient,
 } from './shared';
 import { IMPORT_MAX_FILE_BYTES, IMPORT_MAX_ROWS } from './import-template';
 import {
@@ -209,6 +211,12 @@ function resolveSectionAndGrade(
     ? (matchLookup(importContext.grades, gradeText) ??
       importContext.grades.find((candidate) => candidate.id === gradeText))
     : undefined;
+  if (!grade && gradeText) {
+    const sectionMatch = matchLookup(importContext.sections, gradeText);
+    if (sectionMatch) {
+      grade = importContext.grades.find((candidate) => candidate.id === sectionMatch.gradeId);
+    }
+  }
   if (!grade && section) {
     grade = importContext.grades.find((candidate) => candidate.id === section.gradeId);
   }
@@ -628,6 +636,274 @@ function parseRowErrors(value: string | null): RegistrationValidationError[] {
   }
 }
 
+type ExistingStudentRecord = Prisma.StudentGetPayload<{ include: { personProfile: true } }>;
+
+function addPlaceholder(placeholders: string[], value: string): void {
+  if (!placeholders.includes(value)) placeholders.push(value);
+}
+
+async function linkImportedGuardians(
+  tx: TransactionClient,
+  context: AuthContext,
+  student: { id: string; branchId: string; personProfileId: string },
+  raw: Record<string, string>,
+  branchId: string,
+  placeholders: string[],
+): Promise<string[]> {
+  const fatherName = guardianDisplayName(raw.fatherName);
+  const motherName = guardianDisplayName(raw.motherName);
+  const legalGuardianName = guardianDisplayName(raw.guardianName);
+  const hasFatherData = hasAnyValue([
+    raw.fatherName,
+    raw.fatherNationalId,
+    raw.fatherQualification,
+    raw.fatherOccupation,
+    raw.fatherPhone,
+    raw.fatherAddress,
+  ]);
+  const hasMotherData = hasAnyValue([
+    raw.motherName,
+    raw.motherNationalId,
+    raw.motherQualification,
+    raw.motherOccupation,
+    raw.motherPhone,
+    raw.motherAddress,
+  ]);
+  const hasGuardianData = hasAnyValue([
+    raw.guardianName,
+    raw.guardianRelationship,
+    raw.guardianNationalId,
+    raw.guardianQualification,
+    raw.guardianOccupation,
+    raw.guardianPhone,
+    raw.guardianEmail,
+    raw.guardianAddress,
+  ]);
+  if (hasFatherData && !fatherName) addPlaceholder(placeholders, 'fatherName');
+  if (hasMotherData && !motherName) addPlaceholder(placeholders, 'motherName');
+  if (hasGuardianData && !legalGuardianName) addPlaceholder(placeholders, 'guardianName');
+
+  const linkedGuardians: string[] = [];
+  if (fatherName) {
+    const father = await findOrCreateGuardianInTransaction(tx, context, {
+      branchId,
+      nameEn: fatherName,
+      nameAr: fatherName,
+      nationalId: normalizeIdentifier(raw.fatherNationalId),
+      qualification: normalizeIdentifier(raw.fatherQualification),
+      occupation: normalizeIdentifier(raw.fatherOccupation),
+      phone: normalizeIdentifier(raw.fatherPhone),
+      address: normalizeIdentifier(raw.fatherAddress),
+      relationship: 'FATHER',
+    });
+    await linkGuardianInTransaction(tx, context, student, father, {
+      relationship: 'FATHER',
+      isPrimary: !legalGuardianName,
+      isEmergency: true,
+      isAuthorizedPickup: true,
+      canReceiveCommunications: true,
+    });
+    linkedGuardians.push('father');
+  }
+
+  if (motherName) {
+    const mother = await findOrCreateGuardianInTransaction(tx, context, {
+      branchId,
+      nameEn: motherName,
+      nameAr: motherName,
+      nationalId: normalizeIdentifier(raw.motherNationalId),
+      qualification: normalizeIdentifier(raw.motherQualification),
+      occupation: normalizeIdentifier(raw.motherOccupation),
+      phone: normalizeIdentifier(raw.motherPhone),
+      address: normalizeIdentifier(raw.motherAddress),
+      relationship: 'MOTHER',
+    });
+    await linkGuardianInTransaction(tx, context, student, mother, {
+      relationship: 'MOTHER',
+      isPrimary: !legalGuardianName && !fatherName,
+      isEmergency: true,
+      isAuthorizedPickup: true,
+      canReceiveCommunications: true,
+    });
+    linkedGuardians.push('mother');
+  }
+
+  if (legalGuardianName) {
+    const guardian = await findOrCreateGuardianInTransaction(tx, context, {
+      branchId,
+      nameEn: legalGuardianName,
+      nameAr: legalGuardianName,
+      nationalId: normalizeIdentifier(raw.guardianNationalId),
+      qualification: normalizeIdentifier(raw.guardianQualification),
+      occupation: normalizeIdentifier(raw.guardianOccupation),
+      phone: normalizeIdentifier(raw.guardianPhone),
+      email: normalizeIdentifier(raw.guardianEmail)?.toLowerCase() ?? null,
+      address: normalizeIdentifier(raw.guardianAddress),
+      relationship: normalizeIdentifier(raw.guardianRelationship),
+    });
+    await linkGuardianInTransaction(tx, context, student, guardian, {
+      relationship: normalizeIdentifier(raw.guardianRelationship) || 'LEGAL_GUARDIAN',
+      isPrimary: true,
+      isEmergency: true,
+      isAuthorizedPickup: true,
+      canReceiveCommunications: true,
+    });
+    linkedGuardians.push('guardian');
+  }
+  if (linkedGuardians.length === 0) addPlaceholder(placeholders, 'guardian');
+  return linkedGuardians;
+}
+
+async function enrichExistingStudentFromImport(
+  tx: TransactionClient,
+  existing: ExistingStudentRecord,
+  raw: Record<string, string>,
+  normalizedGender: string | null,
+  birthDate: Date | null,
+  rawName: string,
+): Promise<string[]> {
+  const updatedFields: string[] = [];
+  const data: Prisma.StudentUncheckedUpdateInput = {};
+  const set = (field: string, current: unknown, value: string | Date | null): void => {
+    if (!current && value) {
+      (data as Record<string, unknown>)[field] = value;
+      updatedFields.push(field);
+    }
+  };
+
+  set('schoolStudentCode', existing.schoolStudentCode, normalizeIdentifier(raw.schoolStudentCode));
+  set('nationalId', existing.nationalId, normalizeIdentifier(raw.nationalId));
+  set('studentCode', existing.studentCode, normalizeIdentifier(raw.studentCode));
+  set(
+    'registrationNumber',
+    existing.registrationNumber,
+    normalizeIdentifier(raw.registrationNumber),
+  );
+  set('placeOfBirth', existing.placeOfBirth, normalizeIdentifier(raw.placeOfBirth));
+  set('nationality', existing.nationality, normalizeIdentifier(raw.originalNationality));
+  set('address', existing.address, normalizeIdentifier(raw.address));
+  set('phone', existing.phone, normalizeIdentifier(raw.phone));
+  set('email', existing.email, normalizeIdentifier(raw.email)?.toLowerCase() ?? null);
+  set('previousSchool', existing.previousSchool, normalizeIdentifier(raw.previousSchool));
+  set(
+    'nonEgyptianBirthDate',
+    existing.nonEgyptianBirthDate,
+    parseRegistrationDate(raw.nonEgyptianBirthDate),
+  );
+  set(
+    'originalNationality',
+    existing.originalNationality,
+    normalizeIdentifier(raw.originalNationality),
+  );
+  set('countryComingFrom', existing.countryComingFrom, normalizeIdentifier(raw.countryComingFrom));
+  set('otherNationality', existing.otherNationality, normalizeIdentifier(raw.otherNationality));
+  set('religion', existing.religion, normalizeIdentifier(raw.religion));
+  set('registrationType', existing.registrationType, normalizeIdentifier(raw.registrationType));
+  set('inclusionStatus', existing.inclusionStatus, normalizeIdentifier(raw.inclusionStatus));
+  set(
+    'educationalGovernorate',
+    existing.educationalGovernorate,
+    normalizeIdentifier(raw.educationalGovernorate),
+  );
+  set(
+    'guardianshipReason',
+    existing.guardianshipReason,
+    normalizeIdentifier(raw.guardianshipReason),
+  );
+  set('chronicDiseases', existing.chronicDiseases, normalizeIdentifier(raw.chronicDiseases));
+  if (birthDate && existing.dateOfBirth.getTime() === FORCE_IMPORT_PLACEHOLDER_DOB.getTime()) {
+    data.dateOfBirth = birthDate;
+    updatedFields.push('dateOfBirth');
+  }
+  if (normalizedGender && existing.gender === 'UNSPECIFIED') {
+    data.gender = normalizedGender;
+    updatedFields.push('gender');
+  }
+  if (Object.keys(data).length > 0) {
+    await tx.student.update({ where: { id: existing.id }, data });
+  }
+  if (!existing.personProfile.nameAr?.trim() && rawName) {
+    await tx.personProfile.update({
+      where: { id: existing.personProfileId },
+      data: { nameAr: rawName },
+    });
+    updatedFields.push('nameAr');
+  }
+  return updatedFields;
+}
+
+async function recordForcedImport(
+  tx: TransactionClient,
+  context: AuthContext,
+  input: {
+    batchId: string;
+    branchId: string;
+    studentId: string;
+    rowNumber: number;
+    placeholders: string[];
+    errors: RegistrationValidationError[];
+    raw: Record<string, string>;
+    duplicateStudentId: string | null;
+    duplicateReason: string | null;
+    linkedGuardians: string[];
+    matchedExistingStudentId: string | null;
+    updatedFields: string[];
+    enrollment: {
+      sectionId: string;
+      sectionName: string;
+      gradeId: string;
+      enrollmentDate: string;
+      enrollmentType: string;
+    } | null;
+  },
+): Promise<void> {
+  await tx.studentAdministrativeNote.create({
+    data: {
+      organizationId: context.user.organizationId,
+      branchId: input.branchId,
+      studentId: input.studentId,
+      category: 'GENERAL',
+      title: 'بيانات استيراد قسري / Forced import data',
+      content: JSON.stringify({
+        batchId: input.batchId,
+        rowNumber: input.rowNumber,
+        placeholders: input.placeholders,
+        errors: input.errors,
+        raw: input.raw,
+        duplicateStudentId: input.duplicateStudentId,
+        duplicateReason: input.duplicateReason,
+        linkedGuardians: input.linkedGuardians,
+        matchedExistingStudentId: input.matchedExistingStudentId,
+        updatedFields: input.updatedFields,
+        enrollment: input.enrollment,
+      }),
+      confidentiality: 'NORMAL',
+      authorId: context.user.id,
+    },
+  });
+  await tx.auditLog.create({
+    data: {
+      organizationId: context.user.organizationId,
+      branchId: input.branchId,
+      actorType: 'USER',
+      actorId: context.user.id,
+      action: SECURITY_AUDIT_ACTIONS.studentImportForced,
+      entityType: 'Student',
+      entityId: input.studentId,
+      details: JSON.stringify({
+        batchId: input.batchId,
+        rowNumber: input.rowNumber,
+        placeholders: input.placeholders,
+        duplicateStudentId: input.duplicateStudentId,
+        linkedGuardians: input.linkedGuardians,
+        matchedExistingStudentId: input.matchedExistingStudentId,
+        updatedFields: input.updatedFields,
+        enrollmentPending: input.enrollment !== null,
+      }),
+    },
+  });
+}
+
 async function forceImportStudentRow(
   context: AuthContext,
   batch: {
@@ -666,35 +942,6 @@ async function forceImportStudentRow(
   const enrollmentDate = parseRegistrationDate(raw.enrollmentDate);
   const enrollmentType = normalizeEnrollmentType(raw.enrollmentType);
   const canEnroll = Boolean(section && grade && enrollmentDate);
-  const fatherName = guardianDisplayName(raw.fatherName);
-  const motherName = guardianDisplayName(raw.motherName);
-  const legalGuardianName = guardianDisplayName(raw.guardianName);
-  const hasFatherData = hasAnyValue([
-    raw.fatherName,
-    raw.fatherNationalId,
-    raw.fatherQualification,
-    raw.fatherOccupation,
-    raw.fatherPhone,
-    raw.fatherAddress,
-  ]);
-  const hasMotherData = hasAnyValue([
-    raw.motherName,
-    raw.motherNationalId,
-    raw.motherQualification,
-    raw.motherOccupation,
-    raw.motherPhone,
-    raw.motherAddress,
-  ]);
-  const hasGuardianData = hasAnyValue([
-    raw.guardianName,
-    raw.guardianRelationship,
-    raw.guardianNationalId,
-    raw.guardianQualification,
-    raw.guardianOccupation,
-    raw.guardianPhone,
-    raw.guardianEmail,
-    raw.guardianAddress,
-  ]);
 
   const base = await withSqliteRetry(() =>
     prisma.$transaction(async (tx) => {
@@ -703,9 +950,6 @@ async function forceImportStudentRow(
       if (!birthDate) placeholders.push('dateOfBirth');
       if (!validNationalId) placeholders.push('nationalId');
       if (!canEnroll) placeholders.push('enrollment');
-      if (hasFatherData && !fatherName) placeholders.push('fatherName');
-      if (hasMotherData && !motherName) placeholders.push('motherName');
-      if (hasGuardianData && !legalGuardianName) placeholders.push('guardianName');
 
       const identifiers = [
         ...(validNationalId ? [{ nationalId: validNationalId }] : []),
@@ -713,177 +957,119 @@ async function forceImportStudentRow(
         ...(studentCode ? [{ studentCode }] : []),
         ...(registrationNumber ? [{ registrationNumber }] : []),
       ];
-      const duplicate =
+      const matches =
         identifiers.length > 0
-          ? await tx.student.findFirst({
+          ? await tx.student.findMany({
               where: {
                 organizationId: context.user.organizationId,
                 OR: identifiers,
               },
-              select: { id: true },
+              include: { personProfile: true },
+              take: 20,
             })
-          : null;
-      if (duplicate) placeholders.push('duplicateIdentifiers');
-      const keepIdentifiers = duplicate === null;
+          : [];
+      if (matches.length > 1) {
+        throw conflict(
+          'The imported identifiers match more than one student; correct the file',
+          'ambiguous_import_identifiers',
+        );
+      }
+      const existing = matches[0] ?? null;
+      if (existing && existing.branchId !== batch.branchId) {
+        throw conflict(
+          'The matching student belongs to another branch; import in that branch',
+          'existing_student_other_branch',
+        );
+      }
 
-      const settings = await ensureAdmissionSettings(tx, context.user.organizationId);
-      const studentNumber = formatNumber(
-        settings.studentPrefix,
-        await nextSequence(tx, context.user.organizationId, 'STUDENT'),
-        batch.academicYear.startsOn.getUTCFullYear(),
+      let target: ExistingStudentRecord;
+      let updatedFields: string[] = [];
+      let matchedExistingStudentId: string | null = null;
+      if (existing) {
+        target = existing;
+        matchedExistingStudentId = existing.id;
+        updatedFields = await enrichExistingStudentFromImport(
+          tx,
+          existing,
+          raw,
+          normalizedGender,
+          birthDate,
+          rawName,
+        );
+      } else {
+        const settings = await ensureAdmissionSettings(tx, context.user.organizationId);
+        const studentNumber = formatNumber(
+          settings.studentPrefix,
+          await nextSequence(tx, context.user.organizationId, 'STUDENT'),
+          batch.academicYear.startsOn.getUTCFullYear(),
+        );
+        target = await createStudentRecordInTransaction(tx, context, {
+          branchId: batch.branchId,
+          studentNumber,
+          nameEn: rawName,
+          nameAr: rawName,
+          dateOfBirth: birthDate ?? FORCE_IMPORT_PLACEHOLDER_DOB,
+          placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
+          gender: normalizedGender ?? 'UNSPECIFIED',
+          nationality: normalizeIdentifier(raw.originalNationality),
+          address: normalizeIdentifier(raw.address),
+          phone: normalizeIdentifier(raw.phone),
+          email: normalizeIdentifier(raw.email)?.toLowerCase() ?? null,
+          previousSchool: normalizeIdentifier(raw.previousSchool),
+          schoolStudentCode,
+          nationalId: validNationalId,
+          studentCode,
+          registrationNumber,
+          nonEgyptianBirthDate: parseRegistrationDate(raw.nonEgyptianBirthDate),
+          originalNationality: normalizeIdentifier(raw.originalNationality),
+          countryComingFrom: normalizeIdentifier(raw.countryComingFrom),
+          otherNationality: normalizeIdentifier(raw.otherNationality),
+          religion: normalizeIdentifier(raw.religion),
+          registrationType: normalizeIdentifier(raw.registrationType),
+          inclusionStatus: normalizeIdentifier(raw.inclusionStatus),
+          educationalGovernorate: normalizeIdentifier(raw.educationalGovernorate),
+          guardianshipReason: normalizeIdentifier(raw.guardianshipReason),
+          chronicDiseases: normalizeIdentifier(raw.chronicDiseases),
+          source: 'EXCEL_IMPORT',
+          status: 'INACTIVE',
+          statusReason:
+            'Force-imported from Excel with validation errors; review and complete data.',
+        });
+      }
+
+      const linkedGuardians = await linkImportedGuardians(
+        tx,
+        context,
+        target,
+        raw,
+        batch.branchId,
+        placeholders,
       );
-      const created = await createStudentRecordInTransaction(tx, context, {
+      await recordForcedImport(tx, context, {
+        batchId: batch.id,
         branchId: batch.branchId,
-        studentNumber,
-        nameEn: rawName,
-        nameAr: rawName,
-        dateOfBirth: birthDate ?? FORCE_IMPORT_PLACEHOLDER_DOB,
-        placeOfBirth: normalizeIdentifier(raw.placeOfBirth),
-        gender: normalizedGender ?? 'UNSPECIFIED',
-        nationality: normalizeIdentifier(raw.originalNationality),
-        address: normalizeIdentifier(raw.address),
-        phone: normalizeIdentifier(raw.phone),
-        email: normalizeIdentifier(raw.email)?.toLowerCase() ?? null,
-        previousSchool: normalizeIdentifier(raw.previousSchool),
-        schoolStudentCode: keepIdentifiers ? schoolStudentCode : null,
-        nationalId: keepIdentifiers ? validNationalId : null,
-        studentCode: keepIdentifiers ? studentCode : null,
-        registrationNumber: keepIdentifiers ? registrationNumber : null,
-        nonEgyptianBirthDate: parseRegistrationDate(raw.nonEgyptianBirthDate),
-        originalNationality: normalizeIdentifier(raw.originalNationality),
-        countryComingFrom: normalizeIdentifier(raw.countryComingFrom),
-        otherNationality: normalizeIdentifier(raw.otherNationality),
-        religion: normalizeIdentifier(raw.religion),
-        registrationType: normalizeIdentifier(raw.registrationType),
-        inclusionStatus: normalizeIdentifier(raw.inclusionStatus),
-        educationalGovernorate: normalizeIdentifier(raw.educationalGovernorate),
-        guardianshipReason: normalizeIdentifier(raw.guardianshipReason),
-        chronicDiseases: normalizeIdentifier(raw.chronicDiseases),
-        source: 'EXCEL_IMPORT',
-        status: 'INACTIVE',
-        statusReason: 'Force-imported from Excel with validation errors; review and complete data.',
+        studentId: target.id,
+        rowNumber: row.rowNumber,
+        placeholders,
+        errors,
+        raw,
+        duplicateStudentId: existing?.id ?? row.duplicateStudentId,
+        duplicateReason: row.duplicateReason,
+        linkedGuardians,
+        matchedExistingStudentId,
+        updatedFields,
+        enrollment:
+          section && grade && enrollmentDate
+            ? {
+                sectionId: section.id,
+                sectionName: section.nameAr || section.nameEn,
+                gradeId: grade.id,
+                enrollmentDate: enrollmentDate.toISOString(),
+                enrollmentType,
+              }
+            : null,
       });
-
-      const linkedGuardians: string[] = [];
-      if (fatherName) {
-        const father = await findOrCreateGuardianInTransaction(tx, context, {
-          branchId: batch.branchId,
-          nameEn: fatherName,
-          nameAr: fatherName,
-          nationalId: normalizeIdentifier(raw.fatherNationalId),
-          qualification: normalizeIdentifier(raw.fatherQualification),
-          occupation: normalizeIdentifier(raw.fatherOccupation),
-          phone: normalizeIdentifier(raw.fatherPhone),
-          address: normalizeIdentifier(raw.fatherAddress),
-          relationship: 'FATHER',
-        });
-        await linkGuardianInTransaction(tx, context, created, father, {
-          relationship: 'FATHER',
-          isPrimary: !legalGuardianName,
-          isEmergency: true,
-          isAuthorizedPickup: true,
-          canReceiveCommunications: true,
-        });
-        linkedGuardians.push('father');
-      }
-
-      if (motherName) {
-        const mother = await findOrCreateGuardianInTransaction(tx, context, {
-          branchId: batch.branchId,
-          nameEn: motherName,
-          nameAr: motherName,
-          nationalId: normalizeIdentifier(raw.motherNationalId),
-          qualification: normalizeIdentifier(raw.motherQualification),
-          occupation: normalizeIdentifier(raw.motherOccupation),
-          phone: normalizeIdentifier(raw.motherPhone),
-          address: normalizeIdentifier(raw.motherAddress),
-          relationship: 'MOTHER',
-        });
-        await linkGuardianInTransaction(tx, context, created, mother, {
-          relationship: 'MOTHER',
-          isPrimary: !legalGuardianName && !fatherName,
-          isEmergency: true,
-          isAuthorizedPickup: true,
-          canReceiveCommunications: true,
-        });
-        linkedGuardians.push('mother');
-      }
-
-      if (legalGuardianName) {
-        const guardian = await findOrCreateGuardianInTransaction(tx, context, {
-          branchId: batch.branchId,
-          nameEn: legalGuardianName,
-          nameAr: legalGuardianName,
-          nationalId: normalizeIdentifier(raw.guardianNationalId),
-          qualification: normalizeIdentifier(raw.guardianQualification),
-          occupation: normalizeIdentifier(raw.guardianOccupation),
-          phone: normalizeIdentifier(raw.guardianPhone),
-          email: normalizeIdentifier(raw.guardianEmail)?.toLowerCase() ?? null,
-          address: normalizeIdentifier(raw.guardianAddress),
-          relationship: normalizeIdentifier(raw.guardianRelationship),
-        });
-        await linkGuardianInTransaction(tx, context, created, guardian, {
-          relationship: normalizeIdentifier(raw.guardianRelationship) || 'LEGAL_GUARDIAN',
-          isPrimary: true,
-          isEmergency: true,
-          isAuthorizedPickup: true,
-          canReceiveCommunications: true,
-        });
-        linkedGuardians.push('guardian');
-      }
-      if (linkedGuardians.length === 0) placeholders.push('guardian');
-
-      await tx.studentAdministrativeNote.create({
-        data: {
-          organizationId: context.user.organizationId,
-          branchId: batch.branchId,
-          studentId: created.id,
-          category: 'GENERAL',
-          title: 'بيانات استيراد قسري / Forced import data',
-          content: JSON.stringify({
-            batchId: batch.id,
-            rowNumber: row.rowNumber,
-            placeholders,
-            errors,
-            raw,
-            duplicateStudentId: duplicate?.id ?? row.duplicateStudentId,
-            duplicateReason: row.duplicateReason,
-            linkedGuardians,
-            enrollment:
-              section && grade && enrollmentDate
-                ? {
-                    sectionId: section.id,
-                    sectionName: section.nameAr || section.nameEn,
-                    gradeId: grade.id,
-                    enrollmentDate: enrollmentDate.toISOString(),
-                    enrollmentType,
-                  }
-                : null,
-          }),
-          confidentiality: 'NORMAL',
-          authorId: context.user.id,
-        },
-      });
-      await tx.auditLog.create({
-        data: {
-          organizationId: context.user.organizationId,
-          branchId: batch.branchId,
-          actorType: 'USER',
-          actorId: context.user.id,
-          action: SECURITY_AUDIT_ACTIONS.studentImportForced,
-          entityType: 'Student',
-          entityId: created.id,
-          details: JSON.stringify({
-            batchId: batch.id,
-            rowNumber: row.rowNumber,
-            placeholders,
-            duplicateStudentId: duplicate?.id ?? null,
-            linkedGuardians,
-            enrollmentPending: canEnroll,
-          }),
-        },
-      });
-      return { studentId: created.id, placeholders };
+      return { studentId: target.id, placeholders };
     }),
   );
 
@@ -896,6 +1082,72 @@ async function forceImportStudentRow(
           where: { id: base.studentId, organizationId: context.user.organizationId },
           select: { status: true },
         });
+        const activeEnrollment = await tx.studentEnrollment.findFirst({
+          where: {
+            organizationId: context.user.organizationId,
+            studentId: base.studentId,
+            status: 'ACTIVE',
+          },
+          select: {
+            id: true,
+            academicYearId: true,
+            enrollmentRegistrationType: true,
+            enrollmentNote: true,
+            foreignLanguage: true,
+            secondLanguage: true,
+            exemptions: true,
+            specialization: true,
+            notes: true,
+          },
+        });
+        if (activeEnrollment) {
+          if (activeEnrollment.academicYearId !== importContext.academicYearId) {
+            throw conflict(
+              'The student already has an active enrollment in another academic year',
+              'active_enrollment_other_year',
+            );
+          }
+          const enrollmentData: Prisma.StudentEnrollmentUncheckedUpdateInput = {};
+          if (
+            !activeEnrollment.enrollmentRegistrationType &&
+            normalizeIdentifier(raw.enrollmentRegistrationType)
+          ) {
+            enrollmentData.enrollmentRegistrationType = normalizeIdentifier(
+              raw.enrollmentRegistrationType,
+            );
+          }
+          if (!activeEnrollment.enrollmentNote && normalizeIdentifier(raw.enrollmentNote)) {
+            enrollmentData.enrollmentNote = normalizeIdentifier(raw.enrollmentNote);
+          }
+          if (!activeEnrollment.foreignLanguage && normalizeIdentifier(raw.foreignLanguage)) {
+            enrollmentData.foreignLanguage = normalizeIdentifier(raw.foreignLanguage);
+          }
+          if (!activeEnrollment.secondLanguage && normalizeIdentifier(raw.secondLanguage)) {
+            enrollmentData.secondLanguage = normalizeIdentifier(raw.secondLanguage);
+          }
+          if (!activeEnrollment.exemptions && normalizeIdentifier(raw.exemptions)) {
+            enrollmentData.exemptions = normalizeIdentifier(raw.exemptions);
+          }
+          if (!activeEnrollment.specialization && normalizeIdentifier(raw.specialization)) {
+            enrollmentData.specialization = normalizeIdentifier(raw.specialization);
+          }
+          if (!activeEnrollment.notes && normalizeIdentifier(raw.notes)) {
+            enrollmentData.notes = normalizeIdentifier(raw.notes);
+          }
+          if (Object.keys(enrollmentData).length > 0) {
+            await tx.studentEnrollment.update({
+              where: { id: activeEnrollment.id },
+              data: enrollmentData,
+            });
+          }
+          return;
+        }
+        if (!['ACTIVE', 'INACTIVE'].includes(student.status)) {
+          throw conflict(
+            'The student status does not allow force enrollment',
+            'force_enrollment_status',
+          );
+        }
         if (student.status !== 'ACTIVE') {
           await tx.student.update({
             where: { id: base.studentId },
@@ -936,26 +1188,6 @@ async function forceImportStudentRow(
     const message = error instanceof Error ? error.message : 'Enrollment failed';
     await withSqliteRetry(() =>
       prisma.$transaction(async (tx) => {
-        const student = await tx.student.findFirst({
-          where: { id: base.studentId, organizationId: context.user.organizationId },
-          select: { status: true },
-        });
-        if (student?.status === 'ACTIVE') {
-          await tx.student.update({
-            where: { id: base.studentId },
-            data: { status: 'INACTIVE' },
-          });
-          await tx.studentStatusHistory.create({
-            data: {
-              organizationId: context.user.organizationId,
-              studentId: base.studentId,
-              fromStatus: 'ACTIVE',
-              toStatus: 'INACTIVE',
-              reason: `Force import enrollment failed: ${message.slice(0, 200)}`,
-              changedBy: context.user.id,
-            },
-          });
-        }
         await tx.studentAdministrativeNote.create({
           data: {
             organizationId: context.user.organizationId,
@@ -1226,21 +1458,10 @@ export async function confirmStudentImport(
   }
 
   for (const row of rows) {
-    if (row.status === 'DUPLICATE') {
-      if (strategy === 'SKIP') {
-        await withSqliteRetry(() =>
-          prisma.studentImportRow.update({ where: { id: row.id }, data: { status: 'SKIPPED' } }),
-        );
-        skipped += 1;
-      } else {
-        await withSqliteRetry(() =>
-          prisma.studentImportRow.update({ where: { id: row.id }, data: { status: 'FAILED' } }),
-        );
-        failed += 1;
-      }
-      continue;
-    }
-    if (forceImport && (row.status === 'INVALID' || !row.normalizedData)) {
+    if (
+      forceImport &&
+      (row.status === 'DUPLICATE' || row.status === 'INVALID' || !row.normalizedData)
+    ) {
       const raw = parseRawData(row.rawData);
       if (!(raw.studentName ?? '').trim()) {
         await withSqliteRetry(() =>
@@ -1267,13 +1488,30 @@ export async function confirmStudentImport(
         await withSqliteRetry(() =>
           prisma.studentImportRow.update({
             where: { id: row.id },
-            data: { status: 'IMPORTED_WITH_ERRORS', studentId: created.studentId },
+            data: {
+              status: row.errorsJson ? 'IMPORTED_WITH_ERRORS' : 'IMPORTED',
+              studentId: created.studentId,
+            },
           }),
         );
         imported += 1;
         forced += 1;
       } catch (error) {
         await failRow(row.id, error);
+        failed += 1;
+      }
+      continue;
+    }
+    if (row.status === 'DUPLICATE') {
+      if (strategy === 'SKIP') {
+        await withSqliteRetry(() =>
+          prisma.studentImportRow.update({ where: { id: row.id }, data: { status: 'SKIPPED' } }),
+        );
+        skipped += 1;
+      } else {
+        await withSqliteRetry(() =>
+          prisma.studentImportRow.update({ where: { id: row.id }, data: { status: 'FAILED' } }),
+        );
         failed += 1;
       }
       continue;

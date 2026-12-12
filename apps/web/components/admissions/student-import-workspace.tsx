@@ -57,13 +57,13 @@ const UI = {
   forceAr: 'استيراد كل الصفوف (قسري)',
   forceEn: 'Import all rows (force)',
   forceConfirmAr:
-    'سيتم إنشاء ملفات طلاب غير مكتملة للصفوف غير الصالحة باستخدام بيانات بديلة، مع استيراد بيانات الأسرة والقيد عند توفرها. الصفوف التي لا تحتوي على اسم الطالب لن تُستورد. هل تريد المتابعة؟',
+    'سيتم استيراد البيانات المتاحة لكل الصفوف. إذا كان الطالب موجودًا مسبقًا فسيتم تحديث بياناته بدل إنشاء نسخة مكررة، وسيتم إنشاء القيد عند توفر الشعبة والصف وتاريخ الالتحاق. الصفوف التي لا تحتوي على اسم الطالب لن تُستورد. هل تريد المتابعة؟',
   forceConfirmEn:
-    'Incomplete student profiles will be created for invalid rows using placeholder data, and family/enrollment data will be imported when available. Rows without a student name will not be imported. Continue?',
+    'Available data will be imported for all rows. Existing students will be updated instead of duplicated, and enrollment will be created when section, grade, and enrollment date are valid. Rows without a student name will not be imported. Continue?',
   forceHintAr:
-    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. تُستورد البيانات المتاحة، ويتم القيد إذا كانت الشعبة والصف وتاريخ الالتحاق صالحة. تبقى الصفوف المكررة متجاهلة، ولا تُستورد الصفوف التي ينقصها اسم الطالب.',
+    'الاستيراد القسري يستورد البيانات المتاحة لكل الصفوف، ويحدّث الطلاب الموجودين بدل تكرارهم. يتم القيد إذا كانت الشعبة والصف وتاريخ الالتحاق صالحة، ولا تُستورد الصفوف التي ينقصها اسم الطالب.',
   forceHintEn:
-    'Force import creates incomplete student profiles for invalid rows for later correction. Available data is imported, and enrollment is created when section, grade, and enrollment date are valid. Duplicate rows remain skipped, and rows without a student name are not imported.',
+    'Force import imports all available data and updates existing students instead of duplicating them. Enrollment is created when section, grade, and enrollment date are valid, and rows without a student name are not imported.',
   forceResultAr: 'تم الاستيراد القسري. راجع الصفوف ذات الحالة «تم استيراده مع أخطاء» لتصحيحها.',
   forceResultEn:
     'Force import completed. Review rows marked "Imported with errors" and correct them.',
