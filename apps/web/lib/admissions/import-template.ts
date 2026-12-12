@@ -5,7 +5,7 @@ import { withSqliteRetry } from '../sqlite-retry';
 import { requirePermissionForService } from './shared';
 import { assertBranchAccess } from '../security/authorization';
 import type { AuthContext } from '../security/session';
-import { GENDER_OPTIONS, REGISTRATION_FIELD_BY_ORDER } from './registration-fields';
+import { ALL_REGISTRATION_FIELD_BY_ORDER, GENDER_OPTIONS } from './registration-fields';
 
 export const IMPORT_TEMPLATE_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -101,10 +101,10 @@ export async function buildStudentRegistrationTemplate(
   const students = workbook.addWorksheet('Students', {
     views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }],
   });
-  const headers = REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr);
+  const headers = ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => field.labelAr);
   students.addRow(headers);
   styleHeader(students.getRow(1));
-  for (const field of REGISTRATION_FIELD_BY_ORDER) {
+  for (const field of ALL_REGISTRATION_FIELD_BY_ORDER) {
     const column = students.getColumn(field.order);
     column.width = field.key === 'studentName' ? 28 : field.type === 'textarea' ? 34 : 20;
     column.alignment = { vertical: 'top', wrapText: true };
@@ -156,7 +156,7 @@ export async function buildStudentRegistrationTemplate(
   });
   instructions.addRow(['#', 'الحقل بالعربية', 'Field in English', 'مطلوب', 'Required', 'ملاحظات']);
   styleHeader(instructions.getRow(1));
-  for (const field of REGISTRATION_FIELD_BY_ORDER) {
+  for (const field of ALL_REGISTRATION_FIELD_BY_ORDER) {
     instructions.addRow([
       field.order,
       field.labelAr,
@@ -240,8 +240,15 @@ export async function buildStudentRegistrationTemplate(
     ['sectionId', references.sections[0]?.label ?? 'شعبة أ'],
     ['exemptions', ''],
     ['specialization', ''],
+    ['phone', '01000000000'],
+    ['email', 'student@example.com'],
+    ['address', 'القاهرة'],
+    ['previousSchool', 'مدرسة سابقة'],
+    ['enrollmentType', 'NEW'],
+    ['guardianEmail', 'guardian@example.com'],
+    ['notes', ''],
   ]);
-  sample.addRow(REGISTRATION_FIELD_BY_ORDER.map((field) => sampleValues.get(field.key) ?? ''));
+  sample.addRow(ALL_REGISTRATION_FIELD_BY_ORDER.map((field) => sampleValues.get(field.key) ?? ''));
   sample.eachRow((row, rowNumber) => {
     row.eachCell((cell) => {
       cell.alignment = { vertical: 'top', wrapText: true };
@@ -249,7 +256,7 @@ export async function buildStudentRegistrationTemplate(
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } };
     });
   });
-  for (const field of REGISTRATION_FIELD_BY_ORDER) {
+  for (const field of ALL_REGISTRATION_FIELD_BY_ORDER) {
     sample.getColumn(field.order).width = students.getColumn(field.order).width;
   }
 

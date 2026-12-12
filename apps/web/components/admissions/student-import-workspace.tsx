@@ -57,13 +57,13 @@ const UI = {
   forceAr: 'استيراد كل الصفوف (قسري)',
   forceEn: 'Import all rows (force)',
   forceConfirmAr:
-    'سيتم إنشاء ملفات طلاب غير مكتملة وغير نشطة للصفوف غير الصالحة باستخدام بيانات بديلة، ما عدا الصفوف التي لا تحتوي على اسم الطالب فلن تُستورد. هل تريد المتابعة؟',
+    'سيتم إنشاء ملفات طلاب غير مكتملة للصفوف غير الصالحة باستخدام بيانات بديلة، مع استيراد بيانات الأسرة والقيد عند توفرها. الصفوف التي لا تحتوي على اسم الطالب لن تُستورد. هل تريد المتابعة؟',
   forceConfirmEn:
-    'Incomplete inactive student profiles will be created for invalid rows using placeholder data. Rows without a student name will not be imported. Continue?',
+    'Incomplete student profiles will be created for invalid rows using placeholder data, and family/enrollment data will be imported when available. Rows without a student name will not be imported. Continue?',
   forceHintAr:
-    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. لن يتم قيدها في الصفوف، وتبقى الصفوف المكررة متجاهلة. لا تُستورد الصفوف التي ينقصها اسم الطالب.',
+    'الاستيراد القسري ينشئ ملفات غير مكتملة للصفوف غير الصالحة لتصحيحها لاحقًا. تُستورد البيانات المتاحة، ويتم القيد إذا كانت الشعبة والصف وتاريخ الالتحاق صالحة. تبقى الصفوف المكررة متجاهلة، ولا تُستورد الصفوف التي ينقصها اسم الطالب.',
   forceHintEn:
-    'Force import creates incomplete student profiles for invalid rows for later correction. They will not be enrolled, duplicate rows remain skipped, and rows without a student name are not imported.',
+    'Force import creates incomplete student profiles for invalid rows for later correction. Available data is imported, and enrollment is created when section, grade, and enrollment date are valid. Duplicate rows remain skipped, and rows without a student name are not imported.',
   forceResultAr: 'تم الاستيراد القسري. راجع الصفوف ذات الحالة «تم استيراده مع أخطاء» لتصحيحها.',
   forceResultEn:
     'Force import completed. Review rows marked "Imported with errors" and correct them.',
@@ -133,8 +133,8 @@ const UI = {
   noPreviewEn: 'Select a branch, academic year, and workbook, then preview.',
   fileTypeAr: 'يُسمح بملفات .xlsx حتى 5 ميجابايت وبحد أقصى 1000 صف.',
   fileTypeEn: '.xlsx workbooks up to 5 MB and 1000 data rows are allowed.',
-  headerWarningsAr: 'عناوين مكررة تم تجاهلها',
-  headerWarningsEn: 'Duplicate headers ignored',
+  headerWarningsAr: 'عناوين تم تجاهلها',
+  headerWarningsEn: 'Ignored headers',
   duplicateSkippedAr: 'سيتم تخطي الصفوف المكررة تلقائيًا.',
   duplicateSkippedEn: 'Duplicate rows will be skipped automatically.',
   resultAr: 'اكتملت المعالجة.',
